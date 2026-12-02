@@ -6,16 +6,70 @@
 \newblock LoRa Alliance.
 \newblock Standard Document.
 
+\bibitem[Abad et~al. 2025]{11206224}
+Abad, T.~B., Rao, V., Kouvelas, N., Prasad, V., Ramamoorthy, K., and Narayana,
+  S. (2025).
+\newblock Sfmac: Bleeps that enable high-density lorawans.
+\newblock In {\em 2025 IEEE 22nd International Conference on Mobile Ad-Hoc and
+  Smart Systems (MASS)}, pages 246--254.
+
 \bibitem[Adelantado et~al. 2017]{adelantado2017understanding}
 Adelantado, F., Vilajosana, X., Tuset-Peiro, P., Martinez, B.,
   Meli{\a}-Segu{\'\i}, J., and Watteyne, T. (2017).
 \newblock Understanding the limits of {LoRaWAN}.
 \newblock {\em IEEE Communications Magazine}, 55(9):34--40.
 
+\bibitem[Aimi et~al. 2026]{11726810}
+Aimi, A., Brigadoi, M., Sabbioni, A., and Bujari, A. (2026).
+\newblock Kubernetes-based real-time lorawan emulation toward network digital
+  twins.
+\newblock In {\em 2026 30th International Symposium on Distributed Simulation
+  and Real Time Applications (DS-RT)}, pages 1--8.
+
+\bibitem[Amor et~al. 2025]{10978526}
+Amor, M. A.~H., Bennis, I., Saleh~Abakar, K., Abouaissa, A., and Lorenz, P.
+  (2025).
+\newblock Llnrm: Lorawan loss node relay mechanism for smart cities.
+\newblock In {\em 2025 IEEE Wireless Communications and Networking Conference
+  (WCNC)}, pages 1--6.
+
 \bibitem[Bor et~al. 2016]{bor2016lora}
 Bor, M., Roedig, U., Voigt, T., and Alonso, J.~M. (2016).
 \newblock Do {LoRa} low-power wide-area networks scale?
 \newblock pages 59--67.
+
+\bibitem[Chen et~al. 2023]{10400320}
+Chen, S., Zhao, H., Zhang, Z., Gong, Y., Li, R., and Wang, L. (2023).
+\newblock Improved adr and initial sf allocation in lorawan network and their
+  simulation on ns3.
+\newblock In {\em 2023 IEEE International Conference on Signal Processing,
+  Communications and Computing (ICSPCC)}, pages 1--5.
+
+\bibitem[E. and U. 2024]{10616711}
+E., S. and U., S.~K. (2024).
+\newblock Performance analysis of low power long range protocol lorawan for
+  embedded applications.
+\newblock In {\em 2024 International Conference on Advancements in Power,
+  Communication and Intelligent Systems (APCI)}, pages 1--5.
+
+\bibitem[Finnegan et~al. 2020]{9044872}
+Finnegan, J., Farrell, R., and Brown, S. (2020).
+\newblock Analysis and enhancement of the lorawan adaptive data rate scheme.
+\newblock {\em IEEE Internet of Things Journal}, 7(8):7171--7180.
+
+\bibitem[Francisco et~al. 2021]{9435570}
+Francisco, S., Pinho, P., and Luís, M. (2021).
+\newblock Improving lora network simulator for a more realistic approach on
+  lorawan.
+\newblock In {\em 2021 Telecoms Conference (ConfTELE)}, pages 1--6.
+
+\bibitem[Ilarizky et~al. 2021]{9656523}
+Ilarizky, A., Kurniawan, A., Subagyo, E.~P., Harwahyu, R., and Sari, R.~F.
+  (2021).
+\newblock Performance analysis of adaptive data rate scheme at network-server
+  side in lorawan network.
+\newblock In {\em 2021 2nd International Conference on ICT for Rural
+  Development (IC-ICTRuDev)}, pages 1--5.
 
 \bibitem[Jain 1991]{jain1991art}
 Jain, R. (1991).
@@ -23,11 +77,34 @@ Jain, R. (1991).
   Experimental Design, Measurement, Simulation, and Modeling}.
 \newblock John Wiley \& Sons, New York, USA.
 
+\bibitem[Jasim~Alzubaidi et~al. 2024]{10498522}
+Jasim~Alzubaidi, L.~H., Sunil, G., Praveena, H.~D., Sathishkumar, N., and M,
+  M.~B. (2024).
+\newblock Enhancing quality-of-service in lora low-power wide-area networks via
+  multi-hop optimized radio resource management.
+\newblock In {\em 2024 International Conference on Integrated Circuits and
+  Communication Systems (ICICACS)}, pages 1--5.
+
 \bibitem[Magrin et~al. 2017]{magrin2017performance}
 Magrin, D., Centenaro, M., and Zanella, A. (2017).
 \newblock Performance evaluation of {LoRa} networks in a smart city scenario.
 \newblock {\em IEEE Transactions on Wireless Communications},
   16(12):8147--8159.
+
+\bibitem[Masek et~al. 2022]{9851311}
+Masek, P., Younesian, E., Bahna, M., Mozny, R., Mikulasek, M., Stusek, M.,
+  Ometov, A., Hosek, J., Fujdiak, R., and Mlynek, P. (2022).
+\newblock Performance analysis of different lorawan frequency bands for mmtc
+  scenarios.
+\newblock In {\em 2022 45th International Conference on Telecommunications and
+  Signal Processing (TSP)}, pages 417--420.
+
+\bibitem[Sari et~al. 2019]{9042485}
+Sari, E.~K., Wirara, A., Harwahyu, R., and Sari, R.~F. (2019).
+\newblock Lora characteristics analysis for iot application using ns3
+  simulator.
+\newblock In {\em 2019 IEEE R10 Humanitarian Technology Conference
+  (R10-HTC)(47129)}, pages 205--210.
 
 \bibitem[Stallings 2005]{stallings2005wireless}
 Stallings, W. (2005).
@@ -38,5 +115,18 @@ Stallings, W. (2005).
 Tanenbaum, A.~S., Feamster, N., and Wetherall, D.~J. (2021).
 \newblock {\em Redes de Computadores}.
 \newblock Pearson, São Paulo, Brasil, 6ª edition.
+
+\bibitem[To and Duda 2020]{9148701}
+To, T.-H. and Duda, A. (2020).
+\newblock Timemaps for improving performance of lorawan.
+\newblock In {\em ICC 2020 - 2020 IEEE International Conference on
+  Communications (ICC)}, pages 1--7.
+
+\bibitem[Tolio et~al. 2020]{9149174}
+Tolio, A., Boem, D., Marchioro, T., and Badia, L. (2020).
+\newblock Spreading factor allocation in lora networks through a game theoretic
+  approach.
+\newblock In {\em ICC 2020 - 2020 IEEE International Conference on
+  Communications (ICC)}, pages 1--6.
 
 \end{thebibliography}

@@ -5,45 +5,45 @@ The style file: sbc.bst
 Database file #1: referencias.bib
 Warning--to sort, need author or key in lorawan_spec_v103
 Warning--empty journal in bor2016lora
-You've used 7 entries,
+You've used 20 entries,
             1935 wiz_defined-function locations,
-            517 strings with 4853 characters,
-and the built_in function-call counts, 2628 in all, are:
-= -- 252
-> -- 106
-< -- 3
-+ -- 38
-- -- 36
-* -- 218
-:= -- 459
-add.period$ -- 22
-call.type$ -- 7
-change.case$ -- 51
-chr.to.int$ -- 7
-cite$ -- 10
-duplicate$ -- 104
-empty$ -- 185
-format.name$ -- 42
-if$ -- 510
+            585 strings with 7976 characters,
+and the built_in function-call counts, 9457 in all, are:
+= -- 894
+> -- 440
+< -- 17
++ -- 156
+- -- 154
+* -- 760
+:= -- 1560
+add.period$ -- 61
+call.type$ -- 20
+change.case$ -- 175
+chr.to.int$ -- 20
+cite$ -- 23
+duplicate$ -- 406
+empty$ -- 667
+format.name$ -- 177
+if$ -- 1960
 int.to.chr$ -- 1
 int.to.str$ -- 0
-missing$ -- 9
-newline$ -- 39
-num.names$ -- 18
-pop$ -- 55
+missing$ -- 22
+newline$ -- 104
+num.names$ -- 57
+pop$ -- 223
 preamble$ -- 1
-purify$ -- 53
+purify$ -- 177
 quote$ -- 0
-skip$ -- 76
+skip$ -- 286
 stack$ -- 0
-substring$ -- 161
-swap$ -- 14
-text.length$ -- 1
+substring$ -- 536
+swap$ -- 99
+text.length$ -- 13
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 36
+type$ -- 114
 warning$ -- 2
-while$ -- 19
+while$ -- 70
 width$ -- 0
-write$ -- 93
+write$ -- 262
 (There were 2 warnings)
