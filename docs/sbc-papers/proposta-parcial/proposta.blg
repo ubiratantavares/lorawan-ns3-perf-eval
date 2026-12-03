@@ -3,47 +3,44 @@ Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: proposta.aux
 The style file: sbc.bst
 Database file #1: referencias.bib
-Warning--to sort, need author or key in lorawan_spec_v103
-Warning--empty journal in bor2016lora
 You've used 20 entries,
             1935 wiz_defined-function locations,
-            585 strings with 7976 characters,
-and the built_in function-call counts, 9457 in all, are:
-= -- 894
-> -- 440
-< -- 17
-+ -- 156
-- -- 154
-* -- 760
-:= -- 1560
-add.period$ -- 61
+            585 strings with 7978 characters,
+and the built_in function-call counts, 9519 in all, are:
+= -- 899
+> -- 447
+< -- 18
++ -- 158
+- -- 156
+* -- 761
+:= -- 1576
+add.period$ -- 60
 call.type$ -- 20
-change.case$ -- 175
+change.case$ -- 176
 chr.to.int$ -- 20
-cite$ -- 23
-duplicate$ -- 406
-empty$ -- 667
-format.name$ -- 177
-if$ -- 1960
+cite$ -- 20
+duplicate$ -- 410
+empty$ -- 671
+format.name$ -- 180
+if$ -- 1973
 int.to.chr$ -- 1
 int.to.str$ -- 0
 missing$ -- 22
-newline$ -- 104
-num.names$ -- 57
-pop$ -- 223
+newline$ -- 103
+num.names$ -- 60
+pop$ -- 224
 preamble$ -- 1
-purify$ -- 177
+purify$ -- 178
 quote$ -- 0
-skip$ -- 286
+skip$ -- 289
 stack$ -- 0
-substring$ -- 536
-swap$ -- 99
+substring$ -- 535
+swap$ -- 100
 text.length$ -- 13
 text.prefix$ -- 0
 top$ -- 0
 type$ -- 114
-warning$ -- 2
-while$ -- 70
+warning$ -- 0
+while$ -- 72
 width$ -- 0
 write$ -- 262
-(There were 2 warnings)

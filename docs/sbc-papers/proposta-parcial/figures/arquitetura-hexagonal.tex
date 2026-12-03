@@ -1,0 +1,59 @@
+% Figura 2 - Arquitetura Hexagonal (Ports & Adapters) da plataforma de simulação e análise
+\resizebox{0.84\linewidth}{!}{%
+\begin{tikzpicture}[
+    font=\scriptsize,
+    >={Stealth[length=2mm]},
+    port/.style={draw=black, fill=white, rounded corners=2pt, align=center, font=\tiny\bfseries, minimum width=29mm, minimum height=6mm},
+    adapter/.style={draw=black, fill=gray!25, align=center, font=\tiny, minimum width=29mm, minimum height=7mm},
+    ext/.style={draw=black, dashed, align=center, font=\tiny, fill=gray!5, minimum width=25mm, minimum height=8mm}
+]
+  % Hexágono do Domínio Central (Core)
+  \node[draw=black, thick, regular polygon, regular polygon sides=6, minimum size=56mm, fill=gray!8] (core) at (0,0) {};
+  \node[align=center, text width=3.9cm] at (0,0) {
+    \textbf{Domínio Central (Core)}\\[1mm]
+    \tiny\textbf{Entidades:} \texttt{EndDevice},\\[-0.5mm]
+    \tiny\texttt{Gateway}, \texttt{NetworkServer}\\[0.5mm]
+    \tiny\textbf{Métricas HB/LB:} PDR, Goodput,\\[-0.5mm]
+    \tiny Colisão, Atraso, Energia\\[0.5mm]
+    \tiny\textbf{Motor Estatístico:} JFI,\\[-0.5mm]
+    \tiny IC 95\% ($t$-Student), Teste $t$
+  };
+
+  % Portas de Entrada (Driving Ports)
+  \node[port] (p_orch) at (-3.8, 0.8) {IExperimentOrchestrator};
+  \node[port] (p_ana)  at (-3.8,-0.8) {IAnalysisService};
+
+  % Portas de Saída (Driven Ports)
+  \node[port] (p_sim)  at (3.8, 0.8) {INs3SimulationRunner};
+  \node[port] (p_repo) at (3.8,-0.8) {IResultsRepository};
+
+  % Adaptadores Concretos (Adapters)
+  \node[adapter] (ad_cli) at (-7.4, 0) {\textbf{CLI / Orquestrador Python}\\Invocação de Campanhas};
+  \node[adapter] (ad_ns3) at (7.5, 0.8) {\textbf{SubprocessNs3Adapter}\\Driver de Execução ns-3};
+  \node[adapter] (ad_fs)  at (7.5,-0.8) {\textbf{FileSystemResultsAdapter}\\Persistência CSV / JSON};
+
+  % Sistemas Externos / Infraestrutura
+  \node[ext] (sys_ns3) at (11.1, 0.8) {\textbf{Motor C++}\\\texttt{ns-3.48} / \texttt{lorawan} 0.3.7};
+  \node[ext] (sys_data) at (11.1,-0.8) {\textbf{Repositório de Dados}\\\texttt{data/raw/}, \texttt{data/processed/}};
+
+  % Relações e Fluxos de Controle
+  \draw[->, thick] (ad_cli) -- node[above, font=\tiny, sloped]{Invocação} (p_orch);
+  \draw[->, thick] (ad_cli) -- node[below, font=\tiny, sloped]{Análise} (p_ana);
+  
+  \draw[->, dashed, thick] (ad_ns3) -- node[below, font=\tiny]{DIP} (p_sim);
+  \draw[->, dashed, thick] (ad_fs)  -- node[above, font=\tiny]{DIP} (p_repo);
+
+  \draw[<->, thick] (ad_ns3) -- (sys_ns3);
+  \draw[<->, thick] (ad_fs)  -- (sys_data);
+
+  % Anotações dos Contratos Formais
+  \node[fill=white, draw=black, font=\tiny, inner sep=1.5pt] at (5.65, 1.45) {Contrato CT-001 (CLI)};
+  \node[fill=white, draw=black, font=\tiny, inner sep=1.5pt] at (5.65,-1.45) {Contrato CT-002 / CT-003};
+
+  % Legenda Geral Inferior
+  \node[align=center, font=\tiny] at (1.8, -2.85) {
+    Setas sólidas: invocação de caso de uso \quad\quad Setas tracejadas: implementação de contrato de saída (DIP)\\[0.5mm]
+    \textbf{CT-001:} Parâmetros do Cenário \quad\textbf{CT-002:} Metadados de Execução \quad\textbf{CT-003:} Métricas Brutas (\texttt{packets.csv})
+  };
+\end{tikzpicture}%
+}

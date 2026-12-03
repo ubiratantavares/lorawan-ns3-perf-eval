@@ -1,11 +1,5 @@
 \begin{thebibliography}{}
 
-\bibitem[lor 2018]{lorawan_spec_v103}
- (2018).
-\newblock {\em {LoRaWAN} 1.0.3 Specification}.
-\newblock LoRa Alliance.
-\newblock Standard Document.
-
 \bibitem[Abad et~al. 2025]{11206224}
 Abad, T.~B., Rao, V., Kouvelas, N., Prasad, V., Ramamoorthy, K., and Narayana,
   S. (2025).
@@ -15,7 +9,7 @@ Abad, T.~B., Rao, V., Kouvelas, N., Prasad, V., Ramamoorthy, K., and Narayana,
 
 \bibitem[Adelantado et~al. 2017]{adelantado2017understanding}
 Adelantado, F., Vilajosana, X., Tuset-Peiro, P., Martinez, B.,
-  Meli{\a}-Segu{\'\i}, J., and Watteyne, T. (2017).
+  Meli{\`a}-Segu{\'i}, J., and Watteyne, T. (2017).
 \newblock Understanding the limits of {LoRaWAN}.
 \newblock {\em IEEE Communications Magazine}, 55(9):34--40.
 
@@ -36,7 +30,9 @@ Amor, M. A.~H., Bennis, I., Saleh~Abakar, K., Abouaissa, A., and Lorenz, P.
 \bibitem[Bor et~al. 2016]{bor2016lora}
 Bor, M., Roedig, U., Voigt, T., and Alonso, J.~M. (2016).
 \newblock Do {LoRa} low-power wide-area networks scale?
-\newblock pages 59--67.
+\newblock In {\em Proceedings of the 19th ACM International Conference on
+  Modeling, Analysis and Simulation of Wireless and Mobile Systems (MSWiM)},
+  pages 59--67.
 
 \bibitem[Chen et~al. 2023]{10400320}
 Chen, S., Zhao, H., Zhang, Z., Gong, Y., Li, R., and Wang, L. (2023).
@@ -84,6 +80,11 @@ Jasim~Alzubaidi, L.~H., Sunil, G., Praveena, H.~D., Sathishkumar, N., and M,
   multi-hop optimized radio resource management.
 \newblock In {\em 2024 International Conference on Integrated Circuits and
   Communication Systems (ICICACS)}, pages 1--5.
+
+\bibitem[{LoRa Alliance} 2018]{lorawan_spec_v103}
+{LoRa Alliance} (2018).
+\newblock {\em {LoRaWAN} 1.0.3 Specification}.
+\newblock Standard Document.
 
 \bibitem[Magrin et~al. 2017]{magrin2017performance}
 Magrin, D., Centenaro, M., and Zanella, A. (2017).

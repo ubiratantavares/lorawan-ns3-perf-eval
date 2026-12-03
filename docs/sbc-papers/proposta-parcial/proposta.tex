@@ -8,12 +8,50 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{microtype}
+\usepackage{placeins}
+
+\usepackage{enumitem}
+\setlist{topsep=2pt, itemsep=1pt, parsep=0pt, partopsep=0pt}
+
+% Inclusão do TikZ e bibliotecas geométricas (Preâmbulo)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, shapes.geometric, positioning, fit, calc}
+
+% Ajuste fino de entrelinha e respiros verticais (SBC 10 páginas)
+\linespread{0.93}
+\setlength{\parskip}{3pt}
+\setlength{\textfloatsep}{7pt plus 1pt minus 1pt}
+\setlength{\intextsep}{7pt plus 1pt minus 1pt}
+\setlength{\floatsep}{6pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{3pt}
+
+
+\AtBeginDocument{
+  \setlength{\abovedisplayskip}{3pt}
+  \setlength{\belowdisplayskip}{3pt}
+  \setlength{\abovedisplayshortskip}{2pt}
+  \setlength{\belowdisplayshortskip}{2pt}
+}
+
+\titlespacing*{\section}{0pt}{8pt plus 2pt minus 2pt}{2pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{6pt plus 2pt minus 2pt}{2pt plus 1pt}
+\titlespacing*{\subsubsection}{0pt}{4pt plus 1pt minus 1pt}{1pt plus 1pt}
+
+% Compactação controlada da lista de referências (mantendo legibilidade SBC)
+\let\oldthebibliography\thebibliography
+\renewcommand{\thebibliography}[1]{%
+  \oldthebibliography{#1}%
+  \setlength{\itemsep}{0.5pt}%
+  \setlength{\parskip}{0.5pt}%
+}
+
 
 \sloppy
 
 \title{Avaliação de Desempenho e Limites de Escalabilidade de Redes LoRaWAN sob Condições de Interferência no Simulador ns-3}
 
-\author{Ubiratan da SIlva Tavares\inst{1}}
+\author{Ubiratan da Silva Tavares\inst{1}}
 
 \address{Programa de Pós-Graduação em Engenharia Eletrônica (PEL/DETEL/FEN)\\
   Universidade do Estado do Rio de Janeiro (UERJ) -- Rio de Janeiro, RJ -- Brasil
@@ -25,11 +63,11 @@
 \maketitle
 
 \begin{abstract}
-This paper presents the research proposal for performance evaluation and scalability analysis of LoRaWAN networks using discrete-event simulation in ns-3. As Internet of Things (IoT) deployments grow in smart cities, the ALOHA-based medium access control encounters severe packet collisions and co-channel interference. This work investigates the impact of network density, spreading factor allocation, and regulatory duty cycles on packet delivery ratio (PDR) and throughput. A rigorous performance evaluation methodology based on Raj Jain's framework is established, integrating a Hexagonal Architecture orchestrator in Python and C++ engine extensions under Specification-Driven Development (SDD).
+This paper presents the research proposal for performance evaluation and scalability analysis of LoRaWAN Class A networks using discrete-event simulation in ns-3 (version 3.48, \texttt{lorawan} module 0.3.7). A full factorial design ($5 \times 3 \times 2 = 30$ points) crosses network density (100 to 2000 end devices), spreading factor allocation strategies (random, distance-based and network-side Adaptive Data Rate -- ADR) and offered traffic load, complemented by dedicated experiments isolating the 1\% regulatory duty cycle and cell radius sensitivity up to 6~km. Packet delivery ratio (PDR), goodput, delay, energy per delivered packet, co-channel collision rate and Jain's fairness index (JFI) are estimated from 30 independent replications per point, reported with 95\% confidence intervals ($t$-Student) and compared via paired $t$-tests under Raj Jain's systematic framework. The simulation workflow is orchestrated by a Python platform built on Hexagonal Architecture and formal data contracts (CT-001, CT-002, CT-003) governed by Specification-Driven Development (SDD).
 \end{abstract}
 
 \begin{resumo}
-Este documento apresenta a proposta de pesquisa para avaliação de desempenho e análise dos limites de escalabilidade de redes LoRaWAN utilizando simulação de eventos discretos no ns-3. Com a massificação de dispositivos na Internet das Coisas (IoT), o mecanismo de acesso ao meio desprovido de detecção de portadora (ALOHA puro) sofre degradação acentuada devido a colisões e interferência co-canal. Este trabalho investiga o impacto da densidade de dispositivos, da estratégia de alocação de Fatores de Espalhamento (SF) e do controle de duty cycle sobre a taxa de entrega de pacotes (PDR) e a vazão agregada. Define-se uma metodologia estrita baseada no arcabouço de Raj Jain, associada a uma plataforma orquestradora em Arquitetura Hexagonal (Python/C++) governada por Specification-Driven Development (SDD).
+Este trabalho apresenta a proposta de pesquisa para avaliação de desempenho e limites de escalabilidade de redes LoRaWAN Classe A utilizando simulação de eventos discretos no ns-3 (versão 3.48, módulo \texttt{lorawan} 0.3.7). Um desenho experimental fatorial completo ($5 \times 3 \times 2 = 30$ pontos) investiga a densidade de dispositivos (100 a 2000 nós), estratégias de alocação de fator de espalhamento (aleatória, geométrica por distância e ADR dinâmico no servidor de rede) e a carga oferecida, complementado por ensaios que isolam o impacto da restrição regulatória de 1\% de \textit{duty cycle} e a sensibilidade ao raio celular até 6~km. Taxa de entrega de pacotes (PDR), vazão útil, atraso fim a fim, consumo energético por pacote entregue, taxa de colisão co-canal e índice de equidade de Jain (JFI) são estimados a partir de 30 replicações independentes por ponto, com intervalos de confiança de 95\% ($t$-Student) e testes $t$ pareados, segundo o arcabouço metodológico de Raj Jain. O fluxo experimental é orquestrado por uma plataforma em Python baseada em Arquitetura Hexagonal e contratos formais de dados (CT-001, CT-002, CT-003) sob governança SDD.
 \end{resumo}
 
 % =========================================================================
@@ -46,7 +84,16 @@ A camada de controle de acesso ao meio (MAC) do LoRaWAN opera segundo uma topolo
 
 A relevância e justificativa deste trabalho residem no fato de que, embora a modulação LoRa ofereça quase-ortogonalidade entre seus seis fatores de espalhamento (\textit{Spreading Factors} -- SF7 a SF12), a ausência de mecanismos de escuta de portadora (como o CSMA/CA) torna o sistema extremamente vulnerável à saturação à medida que a densidade de transmissores se aproxima de dezenas de milhares de dispositivos por gateway \cite{bor2016lora}. Além disso, regulamentações governamentais de espectro impõem restrições de tempo de ocupação no ar (\textit{duty cycle} máximo de 1\% por sub-banda), o que constrange severamente a capacidade do canal e os algoritmos de adaptação de taxa (\textit{Adaptive Data Rate} -- ADR) \cite{magrin2017performance}.
 
-Conforme as diretrizes da disciplina Redes de Computadores Sem Fio (PEL/DETEL/FEN -- UERJ, período 2026/2), este projeto atende formalmente à categoria de projetos de avaliação de desempenho por simulação computacional. A pesquisa apoia-se no simulador de eventos discretos \textbf{ns-3} (versão 3.48), acoplado ao módulo oficial aberto \texttt{lorawan} (SignetLab/DEI). O desenvolvimento de extensões de protocolo não implementadas segue os padrões da engenharia de software de qualidade, empregando Desenvolvimento Orientado por Especificação (\textit{Specification-Driven Development} -- SDD), princípios SOLID, Clean Code e Arquitetura Hexagonal (\textit{Ports \& Adapters}) para desacoplamento entre o motor C++ e a plataforma analítica em Python.
+Conforme as diretrizes da disciplina Redes de Computadores Sem Fio (PEL/DETEL/FEN -- UERJ, período 2026/2), este projeto atende formalmente à categoria de projetos de avaliação de desempenho por simulação computacional. A pesquisa apoia-se no simulador de eventos discretos \textbf{ns-3} (versão 3.48), acoplado ao módulo oficial aberto \texttt{lorawan} (SignetLab/DEI). A instrumentação polimórfica das estratégias de alocação de SF (\texttt{ISpreadingFactorAllocationStrategy}), o isolamento de \textit{duty cycle} e a captura de desfechos via \texttt{MetricsTracker} seguem os padrões da engenharia de software de qualidade, empregando Desenvolvimento Orientado por Especificação (\textit{Specification-Driven Development} -- SDD), princípios SOLID, Clean Code e Arquitetura Hexagonal (\textit{Ports \& Adapters}) para desacoplamento entre o motor C++ e a plataforma analítica em Python.
+
+A Figura~\ref{fig:topologia} ilustra a topologia celular adotada, evidenciando a distribuição concêntrica dos Fatores de Espalhamento (SF7 a SF12) em função da distância ao Gateway e a conexão com o Servidor de Rede (\textit{Network Server}).
+
+\begin{figure}[ht]
+\centering
+\input{figures/topologia.tex}
+\caption{Topologia estrela-de-estrelas do LoRaWAN: nós finais transmitem por ALOHA ao gateway em anéis de SF concêntricos, reencaminhados ao Servidor de Rede com ADR.}
+\label{fig:topologia}
+\end{figure}
 
 % =========================================================================
 % SEÇÃO 2: O PROBLEMA DE PESQUISA
@@ -57,9 +104,9 @@ Conforme as diretrizes da disciplina Redes de Computadores Sem Fio (PEL/DETEL/FE
 O desafio central enfrentado em redes LPWAN diz respeito aos \textbf{limites de escalabilidade e confiabilidade da entrega de pacotes} em cenários massivos. A premissa de acesso aleatório do ALOHA puro, associada à longa duração dos pacotes no ar (\textit{Time-on-Air} -- ToA), gera uma probabilidade crescente de sobreposição temporal e espectral de sinais \cite{adelantado2017understanding, bor2016lora}. 
 
 \subsection{Degradação da Ortogonalidade e Colisões Co-Canal}
-A teoria de modulação LoRa postula que sinais transmitidos simultaneamente em uma mesma frequência central não sofrem interferência destrutiva mútua se modulados com Fatores de Espalhamento distintos ($SF_i \neq SF_j$). Contudo, em condições empíricas e simulações com modelos de rádio de alta fidelidade, os SFs exibem apenas uma \textit{quase-ortogonalidade}. A presença de um sinal concorrente de alta potência em $SF_{12}$ pode despolarizar e degradar a relação sinal-ruído-interferência (SINR) de uma transmissão próxima em $SF_7$, violando a premissa de isolamento perfeito \cite{bor2016lora}.
+A teoria de modulação LoRa postula que sinais transmitidos simultaneamente em uma mesma frequência central não sofrem interferência destrutiva mútua se modulados com Fatores de Espalhamento distintos ($SF_i \neq SF_j$). Contudo, em condições empíricas e simulações com modelos de rádio de alta fidelidade, os SFs exibem apenas uma \textit{quase-ortogonalidade}. A presença de um sinal concorrente de alta potência em $SF_{12}$ pode degradar a relação sinal-interferência (SINR) de uma transmissão próxima em $SF_7$, violando a premissa de isolamento perfeito \cite{bor2016lora}.
 
-Além disso, transmissões concorrentes no mesmo canal e no mesmo SF colidem fatalmente, a menos que a diferença de potência de recepção entre os sinais exceda o limiar do chamado \textbf{efeito de captura} (\textit{capture effect}). Nesse cenário, o pacote mais fraco é destruído, enquanto o mais forte pode, eventualmente, ser demodulado pelo gateway. Nós situados distantes da estação rádio-base operam historicamente com SFs mais elevados (maior tempo de integração e sensibilidade aumentada), resultando em tempos no ar de até dez vezes superiores aos nós próximos (operando em SF7), amplificando exponencialmente a janela de colisão global da rede \cite{magrin2017performance}.
+Além disso, transmissões concorrentes no mesmo canal e no mesmo SF colidem fatalmente, a menos que a diferença de potência de recepção entre os sinais exceda o limiar do chamado \textbf{efeito de captura} (\textit{capture effect}). Nesse cenário, o pacote mais fraco é destruído, enquanto o mais forte pode, eventualmente, ser demodulado pelo gateway. Nós situados distantes da estação rádio-base operam historicamente com SFs mais elevados (maior tempo de integração e sensibilidade aumentada), resultando em tempos no ar cerca de 25 vezes superiores aos nós próximos --- para um quadro com 20~bytes de carga útil e 13~bytes de cabeçalho a 125~kHz, o ToA passa de $\approx 72$~ms em SF7 para $\approx 1{,}8$~s em SF12 (Semtech AN1200 \cite{lorawan_spec_v103}) ---, amplificando exponencialmente a janela de colisão global da rede \cite{magrin2017performance}.
 
 \subsection{Questões de Pesquisa (QP)}
 A formulação do problema traduz-se nas seguintes questões científicas investigadas neste estudo:
@@ -108,7 +155,7 @@ Em estudos de caracterização de redes LoRaWAN em cenários de cidades intelige
 
 A gestão do espaço de canais e dos Fatores de Espalhamento constitui a principal linha de defesa contra a saturação do canal. A literatura categoriza as técnicas de atribuição de SF em três paradigmas:
 \begin{enumerate}
-    \item \textbf{Alocação Geométrica / Baseada em Distância:} Determina o SF em função da atenuação estimada por anéis concêntricos concêntricos à estação rádio-base. Chen et al. \cite{10400320} investigaram no ns-3 a combinação entre estratégias de alocação inicial por distância e esquemas adaptativos, demonstrando que a equalização da potência de chegada atenua colisões nas proximidades do gateway, embora possa sobrecarregar os anéis limítrofes.
+    \item \textbf{Alocação Geométrica / Baseada em Distância:} Determina o SF em função da atenuação estimada por anéis concêntricos à estação rádio-base. Chen et al. \cite{10400320} investigaram no ns-3 a combinação entre estratégias de alocação inicial por distância e esquemas adaptativos, demonstrando que a equalização da potência de chegada atenua colisões nas proximidades do gateway, embora possa sobrecarregar os anéis limítrofes.
     \item \textbf{Alocação por Teoria dos Jogos:} Tolio et al. \cite{9149174} modelaram a seleção distribuída de SF como um jogo não-cooperativo, evidenciando que os nós podem convergir para equilíbrios de Nash que minimizam a interferência mútua, embora à custa de uma complexidade algorítmica impraticável em microcontroladores de baixo custo.
     \item \textbf{Adaptive Data Rate (ADR) Centralizado:} A especificação padrão \cite{lorawan_spec_v103} padroniza o algoritmo ADR, no qual o Servidor de Rede (\textit{Network Server}) analisa o histórico de relação sinal-ruído (SNR) dos últimos pacotes recebidos e ajusta dinamicamente o SF e a potência de transmissão via comandos descendentes.
 \end{enumerate}
@@ -132,7 +179,9 @@ A Tabela~\ref{tab:sintese} resume e confronta as soluções identificadas no est
 \caption{Taxonomia e comparação sistemática dos trabalhos correlatos.}
 \label{tab:sintese}
 \scriptsize
-\begin{tabular}{@{}p{2.9cm}p{1.6cm}p{2.3cm}p{3.3cm}p{3.3cm}@{}}
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{3.3cm}p{1.5cm}p{2.1cm}p{3.4cm}p{3.5cm}@{}}
 \toprule
 \textbf{Trabalho} & \textbf{Ambiente} & \textbf{Estratégia SF} & \textbf{Foco de Análise} & \textbf{Lacuna frente a este estudo} \\
 \midrule
@@ -155,16 +204,131 @@ Saritha e Kumar \cite{10616711} & Simulação & Fixo & Avaliação de nós embut
 \end{tabular}
 \end{table}
 
+% =========================================================================
+% SEÇÃO 4: METODOLOGIA PROPOSTA PARA AVALIAÇÃO DE DESEMPENHO
+% =========================================================================
+\section{Metodologia Proposta para Avaliação de Desempenho}
+\label{sec:metodologia}
+
+O planejamento experimental deste trabalho segue estritamente a sequência metodológica de dez passos preconizada por Raj Jain \cite{jain1991art}. Esta seção detalha o modelo de simulação no ns-3, o desenho experimental fatorial com seus fatores e níveis, a formulação analítica das métricas de desempenho e o protocolo estatístico de reprodutibilidade e validação de hipóteses.
+
+\subsection{Modelo de Simulação, Arquitetura e Parâmetros Fixos}
+\label{subsec:modelo_simulacao}
+
+O sistema avaliado consiste em uma célula LoRaWAN Classe A sob topologia em estrela de salto único, composta por um Gateway (GW) centralizado posicionado na origem $(0,0)$ e uma população de $N$ nós finais (\textit{End Devices} -- EDs) distribuídos segundo um processo pontual de Poisson homogêneo em um disco bidimensional de raio $R$ \cite{9042485, magrin2017performance}. O canal de rádio é modelado pelo módulo \texttt{lorawan} 0.3.7 integrado ao simulador ns-3.48 \cite{magrin2017performance}, incorporando perda de percurso por log-distância com sombreamento correlacionado (\textit{LogDistancePropagationLossModel}), desvanecimento rápido e matriz empírica de sensibilidade e isolamento imperfeito entre fatores de espalhamento \cite{9435570, 9851311}.
+
+A orquestração das simulações apoia-se em uma Arquitetura Hexagonal em Python, cujas interfaces desacopladas consomem contratos formais de dados em JSON Schema: o contrato \textbf{CT-001} padroniza os parâmetros de entrada; o \textbf{CT-002} registra metadados de execução (hashes SHA-256 de reprodutibilidade, sementes e versão do simulador); e o \textbf{CT-003} captura os registros brutos de saída gerados pela classe \texttt{LoraPacketTracker} nos arquivos \texttt{packets.csv} e \texttt{nodes.csv}. A Tabela~\ref{tab:parametros_fixos} consolida os parâmetros fixos do ambiente experimental.
+
+\begin{table}[ht]
+\centering
+\caption{Parâmetros nominais constantes da infraestrutura de simulação.}
+\label{tab:parametros_fixos}
+\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{@{}p{5.5cm}p{5.5cm}p{2.5cm}@{}}
+\toprule
+\textbf{Parâmetro do Sistema} & \textbf{Valor Nominal Padronizado} & \textbf{Referência / Justificativa} \\
+\midrule
+Simulador e Módulo LoRaWAN & ns-3.48 / \texttt{lorawan} v0.3.7 & ADR-001 \cite{magrin2017performance} \\
+Banda e Plano de Frequências & EU868 (868,1; 868,3; 868,5 MHz) & Masek et al. \cite{9851311} \\
+Largura de Banda dos Canais ($B$) & 125~kHz (sub-banda g1) & Padrão LoRaWAN \cite{lorawan_spec_v103} \\
+Potência de Transmissão dos Nós & 14~dBm (25~mW) padrão / adaptada via ADR & Finnegan et al. \cite{9044872} \\
+Sensibilidade dos SFs (SF7 a SF12) & $-130{,}0$ a $-142{,}5$~dBm & Semtech AN1200 \cite{lorawan_spec_v103} \\
+Carga Útil da Aplicação (\textit{Payload}) & 20 bytes constantes & Chen et al. \cite{10400320} \\
+Demoduladores Paralelos no Gateway & 8 canais simultâneos & Magrin et al. \cite{magrin2017performance} \\
+Tempo de Simulação ($T_{\text{sim}}$) & 4200~s (600~s \textit{warm-up} + 3600~s medição) & Regime Permanente \cite{jain1991art} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Desenho Experimental e Fatores de Avaliação}
+\label{subsec:desenho_experimental}
+
+Para investigar as questões de pesquisa QP-01 a QP-04 e validar as hipóteses H1 a H3, adota-se um \textbf{desenho experimental fatorial completo} ($5 \times 3 \times 2 = 30$ pontos experimentais), complementado por ensaios direcionados de sensibilidade, totalizando 1350 execuções estocásticas:
+\begin{itemize}
+    \item \textbf{Fator A -- Densidade de Dispositivos ($N$):} 5 níveis ($N \in \{100, 250, 500, 1000, 2000\}$ nós), simulando a transição de carga moderada até saturação crítica mMTC \cite{9042485, 9148701}.
+    \item \textbf{Fator B -- Estratégia de Alocação de SF:} 3 níveis implementados através da interface polimórfica \texttt{ISpreadingFactorAllocationStrategy}:
+    \begin{enumerate}
+        \item \texttt{RANDOM}: atribuição uniforme aleatória $SF \sim \mathcal{U}\{7, 12\}$ (\textit{baseline});
+        \item \texttt{DISTANCE}: alocação geométrica em coroas circulares baseada na sensibilidade do rádio \cite{10400320};
+        \item \texttt{ADR}: algoritmo adaptativo dinâmico padronizado pela LoRa Alliance \cite{lorawan_spec_v103}, governado pelo Servidor de Rede com histórico de SNR ($M=20$ pacotes) \cite{9044872, 9656523}.
+    \end{enumerate}
+    \item \textbf{Fator C -- Intervalo entre Mensagens ($T_{\text{app}}$):} 2 níveis ($T_{\text{app}} \in \{60\text{~s}, 600\text{~s}\}$), contrastando alta taxa de geração com regime de telemetria periódica esparsa.
+\end{itemize}
+
+O plano fatorial principal (30 pontos em raio fixo $R=2000$~m com \textit{duty cycle} de 1\% ativo) é acrescido de dois blocos complementares:
+\begin{enumerate}
+    \item \textbf{Ensaio Complementar E-DC (Isolamento de \textit{Duty Cycle}):} 5 pontos experimentais variando $N$ sob $T_{\text{app}}=60$~s com a restrição regulatória desabilitada, permitindo isolar perdas causadas por descarte local na fila MAC (\texttt{DUTY\_CYCLE\_BLOCKED}) das perdas por colisão no canal \cite{adelantado2017understanding}.
+    \item \textbf{Ensaio Complementar E-R (Sensibilidade ao Raio Celular):} 10 pontos experimentais expandindo o raio para $R=6000$~m (ambiente suburbano) sob estratégias \texttt{DISTANCE} e \texttt{ADR}, mensurando a migração forçada de nós para SFs de alto tempo no ar \cite{9042485}.
+\end{enumerate}
+
+\subsection{Definição Formal das Métricas de Desempenho}
+\label{subsec:metricas}
+
+As métricas são categorizadas segundo a taxonomia quantitativa de Raj Jain \cite{jain1991art} e computadas exclusivamente sobre os pacotes gerados após o término da fase de \textit{warm-up} ($t \ge 600$~s):
+
+\subsubsection{Métricas do Tipo \textit{Higher is Better} (HB)}
+\begin{itemize}
+    \item \textbf{Taxa de Entrega de Pacotes (PDR - \textit{Packet Delivery Ratio}):} Razão percentual entre o total de pacotes entregues com sucesso ao Gateway ($P_{\text{succ}}$) e o total emitido pelos nós ($P_{\text{tx}}$):
+    \begin{equation}
+        \mathrm{PDR} = \left( \frac{\sum_{i=1}^{N} P_{\text{succ}, i}}{\sum_{i=1}^{N} P_{\text{tx}, i}} \right) \times 100 \quad [\%]
+    \end{equation}
+    \item \textbf{Vazão Efetiva Útil (\textit{Goodput} Global):} Volume de bits úteis recebidos por segundo pelo Gateway:
+    \begin{equation}
+        S = \frac{8 \cdot L_{\text{payload}} \cdot \sum_{i=1}^{N} P_{\text{succ}, i}}{T_{\text{sim}} - T_{\text{warmup}}} \quad [\text{bps}]
+    \end{equation}
+\end{itemize}
+
+\subsubsection{Métricas do Tipo \textit{Lower is Better} (LB)}
+\begin{itemize}
+    \item \textbf{Taxa de Colisão Co-Canal ($R_{\text{coll}}$):} Fração de pacotes destruídos por sobreposição temporal e interferência de mesmo canal e SF:
+    \begin{equation}
+        R_{\text{coll}} = \frac{P_{\text{coll}}}{P_{\text{tx}}} \times 100 \quad [\%]
+    \end{equation}
+    \item \textbf{Atraso Médio Fim a Fim ($\bar{D}$):} Tempo transcorrido desde o início da emissão no transmissor até a demodulação no Gateway:
+    \begin{equation}
+        \bar{D} = \frac{1}{P_{\text{succ}}} \sum_{k=1}^{P_{\text{succ}}} (t_{\text{rx}, k} - t_{\text{tx}, k}) \quad [\text{ms}]
+    \end{equation}
+    \item \textbf{Consumo Energético Médio por Pacote Útil ($E_{\text{pkt}}$):} Energia total dissipada pelos rádios dos nós dividida pelos pacotes recebidos \cite{9148701, 9656523}:
+    \begin{equation}
+        E_{\text{pkt}} = \frac{\sum_{i=1}^{N} \mathcal{E}_i}{P_{\text{succ}}} \quad [\text{J/pacote}]
+    \end{equation}
+\end{itemize}
+
+\subsubsection{Métrica de Equidade de Acesso}
+\begin{itemize}
+    \item \textbf{Índice de Equidade de Jain (\textit{Jain's Fairness Index} -- JFI):} Avalia a equidade de atendimento aos nós finais estratificados pela distância ao gateway, evitando que a rede favoreça exclusivamente os dispositivos próximos \cite{jain1991art}:
+    \begin{equation}
+        \mathrm{JFI} = \frac{\left( \sum_{i=1}^{N} \mathrm{PDR}_i \right)^2}{N \cdot \sum_{i=1}^{N} \left( \mathrm{PDR}_i \right)^2}, \quad \mathrm{JFI} \in \left[\frac{1}{N}, 1\right]
+    \end{equation}
+\end{itemize}
+
+\subsection{Tratamento Estatístico, Controle de Transientes e Reprodutibilidade}
+\label{subsec:tratamento_estatistico}
+
+Para eliminar a influência do estado inicial vazio (\textit{cold-start}), descarta-se rigorosamente uma fase de transiente (\textit{warm-up}) de $T_{\text{warmup}} = 600$~s (10 minutos lógicos), correspondente ao ciclo de convergência dos primeiros comandos de ADR e espaçamento de mensagens \cite{jain1991art, 9044872}.
+
+Cada um dos 45 pontos experimentais é simulado com $n = 30$ replicações estocásticas independentes. A reprodutibilidade do gerador pseudoaleatório MRG32k3a do ns-3 é assegurada pela fixação de \texttt{RngSeed = 1} e variação determinística do fluxo através de $\texttt{RngRun} \in \{1, \ldots, 30\}$. As estimativas pontuais reportam a média amostral $\bar{X}$ acompanhada de intervalo de confiança de 95\% baseado na distribuição $t$ de Student:
+\begin{equation}
+    \mathrm{IC}_{95\%} = \bar{X} \pm t_{n-1, \, 1-\alpha/2} \cdot \frac{S_X}{\sqrt{n}} = \bar{X} \pm 2{,}045 \cdot \frac{S_X}{\sqrt{30}}
+\end{equation}
+onde $S_X$ é o desvio-padrão amostral. A comparação de desempenho entre estratégias emparelhadas de SF (\texttt{ADR} versus \texttt{DISTANCE} e \texttt{RANDOM}) sob idêntica semente estocástica é formalizada por testes $t$ pareados ($\alpha = 0{,}05$), validando estatisticamente as hipóteses H1, H2 e H3 formuladas na Seção~\ref{sec:problema}.
 
 
+A orquestração das simulações apoia-se em uma Arquitetura Hexagonal (\textit{Ports \& Adapters}), diagramada na Figura~\ref{fig:arquitetura}, assegurando que o núcleo analítico de regras de negócio e cálculo estatístico permaneça completamente desacoplado do motor de simulação ns-3.
 
+\begin{figure}[!htb]
+\centering
+\input{figures/arquitetura-hexagonal.tex}
+\caption{Arquitetura Hexagonal da plataforma experimental: desacoplamento entre o domínio analítico, portas de contrato e os adaptadores de execução e persistência.}
+\label{fig:arquitetura}
+\end{figure}
 
-
-
-
+\FloatBarrier
 % =========================================================================
 % REFERÊNCIAS BIBLIOGRÁFICAS
 % =========================================================================
+\footnotesize
 \bibliographystyle{sbc}
 \bibliography{referencias}
 

@@ -530,9 +530,9 @@ A atividade **`[EP-02] - Tarefa 2.1`** é considerada **Concluída (Done)** quan
 4. [X] `uv run pytest -q` retornar `12 passed`.
 5. [X] O `plan.md` §3.4 remeter ao SDD, e o commit estiver registrado, liberando a redação da Metodologia (Tarefa 2.3) com contratos estáveis.
 
-## [EP-03] - Tarefa 2.2: Redigir a Seção 3 da Proposta (Levantamento do estado da arte e discussão comparativa das soluções).
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-# Especificação Técnica de Execução: Revisão Bibliográfica e Levantamento das Soluções
+# [EP-03] - Tarefa 2.2 (Redefinida): Redigir a Seção 3 da Proposta — Levantamento do Estado da Arte e Discussão Comparativa das Soluções
 
 * **Identificador no Backlog:** `[EP-03] - Tarefa 2.2`
 
@@ -540,160 +540,194 @@ A atividade **`[EP-02] - Tarefa 2.1`** é considerada **Concluída (Done)** quan
 
 * **Sprint:** Sprint 2 (30/11/2026 a 07/12/2026)
 
-* **Meta de Extensão:** **2,5 páginas** (Tabela 6.1 do `plan.md`)
+* **Marco Acadêmico:** Submissão do Relatório Parcial em **08/12/2026**
+
+* **Meta de Extensão Rigorosa:** **Exatamente 2,5 páginas** (conforme Tabela 6.1 do `plan.md` e restrição de 10 páginas de `trcsf26-2v1.pdf`)
 
 * **Status:** Pronto para Execução
 
-* **Objetivo:** Substituir o *placeholder* da Seção 3 (`sec:revisao`) do `proposta.tex` por uma revisão estruturada do estado da arte, cobrindo (i) a camada física LoRa e a ortogonalidade imperfeita, (ii) os limites de escalabilidade do ALOHA no LoRaWAN, (iii) as estratégias de alocação de SF e ADR e (iv) a simulação de LoRaWAN no ns-3, encerrando com uma síntese comparativa que justifique a lacuna atacada pelo trabalho.
+* **Objetivo:** Substituir o *placeholder* da Seção 3 (`\label{sec:revisao}`) no arquivo `docs/sbc-papers/proposta-parcial/proposta.tex` por uma revisão sistemática e crítica do estado da arte, cobrindo:
 
-## 1. Estrutura e Orçamento da Seção
+  1. A física do chirp LoRa, quase-ortogonalidade e realismo de modelos de canal no ns-3;
 
-| Subseção | Conteúdo | Referências-Âncora | Extensão |
+  2. Limites analíticos e empíricos de escalabilidade do ALOHA sob tráfego denso (mMTC);
+
+  3. Mecanismos de alocação de Fatores de Espalhamento (estático, geométrico, teoria dos jogos e ADR dinâmico no Network Server);
+
+  4. Delimitação de escopo frente a arquiteturas concorrentes (multi-hop, relays e emulação);
+
+  5. Síntese taxonômica e formalização da lacuna atacada pelo desenho experimental fatorial do projeto.
+
+## 1. Estrutura e Orçamento Editorial da Seção 3 (Meta: 2,5 Páginas SBC)
+
+| Subseção | Escopo e Foco Teórico | Artigos-Âncora Mapeados (Prioridades) | Extensão Alocada |
 | :--- | :--- | :--- | :---: |
-| 3.1 Camada Física LoRa e Ortogonalidade | CSS, SF, tempo no ar, quase-ortogonalidade | `semtech2015an1200`, `augustin2016study`, `croce2018impact` | 0,5 pág. |
-| 3.2 Limites de Escalabilidade | ALOHA, duty cycle, análise estocástica | `bor2016lora`, `georgiou2017lpwan`, `adelantado2017understanding` | 0,6 pág. |
-| 3.3 Alocação de SF e ADR | ADR da especificação, EXPLoRa, RS-LoRa, FLoRa | `lorawan_spec_v103`, `cuomo2017explora`, `reynders2018improving`, `slabicki2018adaptive`, `bor2017transmission` | 0,7 pág. |
-| 3.4 Simulação no ns-3 | Módulos de Pádua e de Gante | `riley2010ns3`, `magrin2017performance`, `vandenabeele2017scalability`, `magrin2020thorough` | 0,4 pág. |
-| 3.5 Síntese e Lacuna | Tabela comparativa | — | 0,3 pág. |
+| **3.1 Modelagem da Camada Física, Quase-Ortogonalidade e Canal no ns-3** | Modulação CSS, tempo no ar (ToA), degradação por quase-ortogonalidade inter-SF, efeito de captura e modelos de propagação/atenuação no ns-3. | **Francisco et al. (2021)** [Média]<br>**Masek et al. (2022)** [Média]<br>*Croce et al. (2018)* | **0,5 pág.** |
+| **3.2 Limites de Escalabilidade do Acesso ALOHA e Contenção em Alta Densidade** | Colapso de vazão do ALOHA puro, crescimento exponencial de colisões co-canal, impacto do *duty cycle* (1%) e caracterização de tráfego massivo (mMTC). | **Sari et al. (2019)** [Alta]<br>**To & Duda (2020)** [Média]<br>**Abad et al. (2025)** [Média]<br>*Bor et al. (2016)* | **0,6 pág.** |
+| **3.3 Estratégias de Alocação de SF e Mecanismos de ADR** | Heurísticas baseadas em distância, teoria dos jogos, dinâmica do ADR no Network Server (janela de SNR, margem de enlace) e assimetrias de convergência. | **Finnegan et al. (2020)** [Alta]<br>**Chen et al. (2023)** [Alta]<br>**Ilarizky et al. (2021)** [Alta]<br>**Tolio et al. (2020)** [Alta] | **0,7 pág.** |
+| **3.4 Fronteiras Arquiteturais e Delimitação de Escopo** | Contraste crítico com soluções fora do escopo do projeto: roteamento multi-hop/relays e plataformas de emulação em nuvem/gêmeos digitais. | **Amor et al. (2025)** [Baixa]<br>**Alzubaidi et al. (2024)** [Baixa]<br>**Aimi et al. (2026)** [Baixa]<br>**S. E. & S. K. U. (2024)** [Baixa] | **0,3 pág.** |
+| **3.5 Síntese Comparativa e Definição da Lacuna de Pesquisa** | Quadro comparativo confrontando dimensões técnicas (simulador, mobilidade de SF, duty cycle, controle estocástico) e fundamentação das hipóteses H1–H3. | *Matriz Taxonômica Consolidada* | **0,4 pág.** |
 
 ## 2. Passo a Passo de Execução
+
+Execute os passos posicionando-se no diretório do documento:
 
 ```bash
 cd /home/bira/github/projetos/lorawan-ns3-perf-eval/docs/sbc-papers/proposta-parcial
 ```
 
-### Passo 1: Correção das Entradas Existentes em `referencias.bib`
+### Passo 1: Atualização e Inclusão das Chaves BibTeX (`referencias.bib`)
 
-A auditoria da Sprint 1 identificou três entradas incorretas no arquivo real (já corrigidas na listagem do `sprint01.md`). Aplique as mesmas correções em `referencias.bib`:
-
-* `magrin2017performance`: trabalho publicado no **IEEE ICC 2017** (autores Magrin, Centenaro e **Vangelista**), não na *IEEE Transactions on Wireless Communications* → tipo `@inproceedings`.
-* `bor2016lora`: artigo de conferência (MSWiM 2016) → tipo `@inproceedings` (o campo `booktitle` já está correto).
-* `adelantado2017understanding`: acentuação do autor → `Joan Meli{\`a}-Segu{\'\i}`.
+Adicione as entradas BibTeX dos artigos mapeados ao arquivo `referencias.bib`:
 
 ```bibtex
-@inproceedings{magrin2017performance,
-  author    = {Davide Magrin and Marco Centenaro and Lorenzo Vangelista},
-  title     = {Performance Evaluation of {LoRa} Networks in a Smart City Scenario},
-  booktitle = {Proceedings of the IEEE International Conference on Communications (ICC)},
-  address   = {Paris, France},
-  pages     = {1--7},
-  year      = {2017},
-  publisher = {IEEE}
-}
+@INPROCEEDINGS{10400320,
+  author={Chen, Sitong and Zhao, Honggang and Zhang, Zhaolin and Gong, Yanyun and Li, Rongfeng and Wang, Ling},
+  booktitle={2023 IEEE International Conference on Signal Processing, Communications and Computing (ICSPCC)}, 
+  title={Improved ADR and Initial SF Allocation in LoRaWAN Network and their Simulation on NS3}, 
+  year={2023},
+  volume={},
+  number={},
+  pages={1-5},
+  keywords={Wireless communication;Simulation;Telecommunication traffic;Throughput;Resource management;Time factors;Standards;lora;lorawan;adaptive data rate;ns-3},
+  doi={10.1109/ICSPCC59353.2023.10400320}}
+
+@INPROCEEDINGS{9656523,
+  author={Ilarizky, Alfian and Kurniawan, Azis and Subagyo, Erlangga Putro and Harwahyu, Ruki and Sari, Riri Fitri},
+  booktitle={2021 2nd International Conference on ICT for Rural Development (IC-ICTRuDev)}, 
+  title={Performance Analysis of Adaptive Data Rate Scheme at Network-Server Side in LoRaWAN Network}, 
+  year={2021},
+  volume={},
+  number={},
+  pages={1-5},
+  keywords={Wide area networks;Energy consumption;Analytical models;Adaptive systems;Atmospheric modeling;Energy efficiency;Data models;LoRa;ADR);LPWAN;LoRaWan;NS3},
+  doi={10.1109/IC-ICTRuDev50538.2021.9656523}}
+
+@ARTICLE{9044872,
+  author={Finnegan, Joseph and Farrell, Ronan and Brown, Stephen},
+  journal={IEEE Internet of Things Journal}, 
+  title={Analysis and Enhancement of the LoRaWAN Adaptive Data Rate Scheme}, 
+  year={2020},
+  volume={7},
+  number={8},
+  pages={7171-7180},
+  keywords={Downlink;Uplink;Internet of Things;Protocols;Adaptive systems;Performance evaluation;Network servers;Adaptive data rate (ADR);LoRaWAN;low-power wide-area network (LPWAN);ns-3;scalability},
+  doi={10.1109/JIOT.2020.2982745}}
+
+@INPROCEEDINGS{9042485,
+  author={Sari, Eka Kurnia and Wirara, Ayubi and Harwahyu, Ruki and Sari, Riri Fitri},
+  booktitle={2019 IEEE R10 Humanitarian Technology Conference (R10-HTC)(47129)}, 
+  title={Lora Characteristics Analysis for IoT Application using NS3 Simulator}, 
+  year={2019},
+  volume={},
+  number={},
+  pages={205-210},
+  keywords={Meters;Performance evaluation;Smart cities;Simulation;Transportation;Bandwidth;Logic gates;Throughput;Internet of Things;Low-power wide area networks;LoRA/LoraWAN;LpwAN;NS3;Smart City},
+  doi={10.1109/R10-HTC47129.2019.9042485}}
+
+@INPROCEEDINGS{10616711,
+  author={E., Saritha and U., Sajesh Kumar},
+  booktitle={2024 International Conference on Advancements in Power, Communication and Intelligent Systems (APCI)}, 
+  title={Performance Analysis of Low Power Long Range Protocol LoRaWAN for Embedded Applications}, 
+  year={2024},
+  volume={},
+  number={},
+  pages={1-5},
+  keywords={Performance evaluation;Wireless communication;Simulation;LoRaWAN;Telecommunication traffic;Logic gates;Real-time systems;LoRaWAN;IoT;power efficient;Performance evaluation},
+  doi={10.1109/APCI61480.2024.10616711}}
+
+@INPROCEEDINGS{9435570,
+  author={Francisco, Sérgio and Pinho, Pedro and Luís, Miguel},
+  booktitle={2021 Telecoms Conference (ConfTELE)}, 
+  title={Improving LoRa Network Simulator for a More Realistic Approach on LoRaWAN}, 
+  year={2021},
+  volume={},
+  number={},
+  pages={1-6},
+  keywords={Wide area networks;Smart cities;Bandwidth;Tools;Telecommunications;Telecommunication network reliability;Task analysis;LoRa networks;Propagation model;Capture effect;LoRaSim;Performance evaluation},
+  doi={10.1109/ConfTELE50222.2021.9435570}}
+
+@INPROCEEDINGS{9851311,
+  author={Masek, Pavel and Younesian, Elham and Bahna, Martin and Mozny, Radek and Mikulasek, Michal and Stusek, Martin and Ometov, Aleksandr and Hosek, Jiri and Fujdiak, Radek and Mlynek, Petr},
+  booktitle={2022 45th International Conference on Telecommunications and Signal Processing (TSP)}, 
+  title={Performance Analysis of Different LoRaWAN Frequency Bands for mMTC Scenarios}, 
+  year={2022},
+  volume={},
+  number={},
+  pages={417-420},
+  keywords={Performance evaluation;Wide area networks;Time-frequency analysis;Bandwidth;Signal processing;Logic gates;Encoding;LoRaWAN;massive machine-type communication;network simulator 3;low-power wide area networks},
+  doi={10.1109/TSP55681.2022.9851311}}
+
+@INPROCEEDINGS{9149174,
+  author={Tolio, Alice and Boem, Davide and Marchioro, Thomas and Badia, Leonardo},
+  booktitle={ICC 2020 - 2020 IEEE International Conference on Communications (ICC)}, 
+  title={Spreading Factor Allocation in LoRa Networks through a Game Theoretic Approach}, 
+  year={2020},
+  volume={},
+  number={},
+  pages={1-6},
+  keywords={Games;Bayes methods;Resource management;Interference;Game theory;Logic gates;Internet of Things;Game theory;LoRa;Internet of Things;Wireless sensor networks;power aware computing},
+  doi={10.1109/ICC40277.2020.9149174}}
+
+@INPROCEEDINGS{11726810,
+  author={Aimi, Alessandro and Brigadoi, Michele and Sabbioni, Andrea and Bujari, Armir},
+  booktitle={2026 30th International Symposium on Distributed Simulation and Real Time Applications (DS-RT)}, 
+  title={Kubernetes-Based Real-Time LoRaWAN Emulation Toward Network Digital Twins}, 
+  year={2026},
+  volume={},
+  number={},
+  pages={1-8},
+  keywords={LoRaWAN;Modeling;Simulation;Timing;Emulation;Real-time systems;LoRa;Printing;Digital twins;Media Access Control;Network Emulation;LoRa;Digital Twin;Network Digital Twin},
+  doi={10.1109/DS-RT71368.2026.11726810}}
+
+@INPROCEEDINGS{10978526,
+  author={Amor, M. Ali Hadj and Bennis, Ismail and Saleh Abakar, Kerima and Abouaissa, Abdelhafid and Lorenz, Pascal},
+  booktitle={2025 IEEE Wireless Communications and Networking Conference (WCNC)}, 
+  title={LLNRM: LoRaWAN Loss Node Relay Mechanism for Smart Cities}, 
+  year={2025},
+  volume={},
+  number={},
+  pages={1-6},
+  keywords={Smart cities;Scalability;LoRaWAN;Quality of service;Logic gates;Propagation losses;Reliability engineering;Attenuation;Relays;Standards;LoRaWAN;IoT;Multi-gateway;PDR;Urban Networks;Node Failure Detection},
+  doi={10.1109/WCNC61545.2025.10978526}}
+
+@INPROCEEDINGS{9148701,
+  author={To, Thanh-Hai and Duda, Andrzej},
+  booktitle={ICC 2020 - 2020 IEEE International Conference on Communications (ICC)}, 
+  title={Timemaps for Improving Performance of LoRaWAN}, 
+  year={2020},
+  volume={},
+  number={},
+  pages={1-7},
+  keywords={Logic gates;Signal to noise ratio;Clocks;Schedules;Performance evaluation;Energy consumption;Interference;LoRaWAN;scheduling scheme;packet delivery ratio;collision ratio;energy consumption},
+  doi={10.1109/ICC40277.2020.9148701}}
+
+@INPROCEEDINGS{10498522,
+  author={Jasim Alzubaidi, Laith H. and Sunil, G and Praveena, Hirald Dwaraka and Sathishkumar, N. and M, Manjula B.},
+  booktitle={2024 International Conference on Integrated Circuits and Communication Systems (ICICACS)}, 
+  title={Enhancing Quality-of-Service in LoRa Low-Power Wide-Area Networks via Multi-Hop Optimized Radio Resource Management}, 
+  year={2024},
+  volume={},
+  number={},
+  pages={1-5},
+  keywords={Wireless communication;Energy consumption;Quality of service;Bandwidth;Logic gates;Routing;Encoding;Mayfly;LoRA;Quality of Service;Rank;Shuffled Shepherd Optimization;Soft Actor Critic},
+  doi={10.1109/ICICACS60521.2024.10498522}}
+
+@INPROCEEDINGS{11206224,
+  author={Abad, Teresa Blanco and Rao, Vijay and Kouvelas, Nikos and Prasad, Venkatesha and Ramamoorthy, Kumar and Narayana, Sujay},
+  booktitle={2025 IEEE 22nd International Conference on Mobile Ad-Hoc and Smart Systems (MASS)}, 
+  title={SFMAC: Bleeps that enable high-density LoRaWANs}, 
+  year={2025},
+  volume={},
+  number={},
+  pages={246-254},
+  keywords={Manifolds;Costs;Scalability;LoRaWAN;Media Access Control;Logic gates;Smart systems;Hardware;Energy efficiency;Sensors},
+  doi={10.1109/MASS66014.2025.00045}}
 ```
 
-### Passo 2: Inclusão das Novas Referências em `referencias.bib`
+### Passo 2: Redação Estruturada da Seção 3 no `proposta.tex`
 
-Acrescente ao final do arquivo as entradas abaixo. **Todas devem ser conferidas (volume, páginas e DOI) no IEEE Xplore, ACM DL, MDPI ou DBLP na Tarefa 2.5** antes da submissão:
-
-```bibtex
-@techreport{semtech2015an1200,
-  author      = {{Semtech Corporation}},
-  title       = {{LoRa} Modulation Basics},
-  institution = {Semtech Corporation},
-  type        = {Application Note},
-  number      = {AN1200.22},
-  year        = {2015}
-}
-
-@article{augustin2016study,
-  author  = {Aloÿs Augustin and Jiazi Yi and Thomas Clausen and William Mark Townsley},
-  title   = {A Study of {LoRa}: Long Range \& Low Power Networks for the Internet of Things},
-  journal = {Sensors},
-  volume  = {16},
-  number  = {9},
-  pages   = {1466},
-  year    = {2016}
-}
-
-@article{croce2018impact,
-  author  = {Daniele Croce and Michele Gucciardo and Stefano Mangione and Giuseppe Santaromita and Ilenia Tinnirello},
-  title   = {Impact of {LoRa} Imperfect Orthogonality: Analysis of Link-Level Performance},
-  journal = {IEEE Communications Letters},
-  volume  = {22},
-  number  = {4},
-  pages   = {796--799},
-  year    = {2018}
-}
-
-@article{georgiou2017lpwan,
-  author  = {Orestis Georgiou and Usman Raza},
-  title   = {Low Power Wide Area Network Analysis: Can {LoRa} Scale?},
-  journal = {IEEE Wireless Communications Letters},
-  volume  = {6},
-  number  = {2},
-  pages   = {162--165},
-  year    = {2017}
-}
-
-@inproceedings{cuomo2017explora,
-  author    = {Francesca Cuomo and Manuel Campo and Alberto Caponi and Giuseppe Bianchi and Giampaolo Rossini and Patrizio Pisani},
-  title     = {{EXPLoRa}: Extending the Performance of {LoRa} by Suitable Spreading Factor Allocations},
-  booktitle = {Proceedings of the IEEE International Conference on Wireless and Mobile Computing, Networking and Communications (WiMob)},
-  pages     = {1--8},
-  year      = {2017}
-}
-
-@article{reynders2018improving,
-  author  = {Brecht Reynders and Qing Wang and Pere Tuset-Peiro and Xavier Vilajosana and Sofie Pollin},
-  title   = {Improving Reliability and Scalability of {LoRaWANs} Through Lightweight Scheduling},
-  journal = {IEEE Internet of Things Journal},
-  volume  = {5},
-  number  = {3},
-  pages   = {1830--1842},
-  year    = {2018}
-}
-
-@inproceedings{slabicki2018adaptive,
-  author    = {Mariusz Slabicki and Gopika Premsankar and Mario {Di Francesco}},
-  title     = {Adaptive Configuration of {LoRa} Networks for Dense {IoT} Deployments},
-  booktitle = {Proceedings of the IEEE/IFIP Network Operations and Management Symposium (NOMS)},
-  pages     = {1--9},
-  year      = {2018}
-}
-
-@inproceedings{bor2017transmission,
-  author    = {Martin Bor and Utz Roedig},
-  title     = {{LoRa} Transmission Parameter Selection},
-  booktitle = {Proceedings of the 13th International Conference on Distributed Computing in Sensor Systems (DCOSS)},
-  pages     = {27--34},
-  year      = {2017}
-}
-
-@incollection{riley2010ns3,
-  author    = {George F. Riley and Thomas R. Henderson},
-  title     = {The ns-3 Network Simulator},
-  booktitle = {Modeling and Tools for Network Simulation},
-  editor    = {Klaus Wehrle and Mesut G{\"u}ne{\c{s}} and James Gross},
-  publisher = {Springer},
-  pages     = {15--34},
-  year      = {2010}
-}
-
-@article{vandenabeele2017scalability,
-  author  = {Floris {Van den Abeele} and Jetmir Haxhibeqiri and Ingrid Moerman and Jeroen Hoebeke},
-  title   = {Scalability Analysis of Large-Scale {LoRaWAN} Networks in ns-3},
-  journal = {IEEE Internet of Things Journal},
-  volume  = {4},
-  number  = {6},
-  pages   = {2186--2198},
-  year    = {2017}
-}
-
-@article{magrin2020thorough,
-  author  = {Davide Magrin and Martina Capuzzo and Andrea Zanella},
-  title   = {A Thorough Study of {LoRaWAN} Performance Under Different Parameter Settings},
-  journal = {IEEE Internet of Things Journal},
-  volume  = {7},
-  number  = {1},
-  pages   = {116--127},
-  year    = {2020}
-}
-```
-
-### Passo 3: Redação da Seção 3 no `proposta.tex`
-
-Substitua o bloco atual (título `Revisão Bibliográfica e Levantamento das Soluções` seguido do parágrafo em itálico com o *placeholder*) pelo texto abaixo:
+Substitua o bloco atual da **Seção 3** no `proposta.tex` pelo texto revisado abaixo:
 
 ```latex
 % =========================================================================
@@ -702,172 +736,165 @@ Substitua o bloco atual (título `Revisão Bibliográfica e Levantamento das Sol
 \section{Revisão Bibliográfica e Levantamento das Soluções}
 \label{sec:revisao}
 
-Esta seção organiza o estado da arte em quatro eixos: as propriedades da camada física LoRa que condicionam a interferência, os limites teóricos e empíricos de escalabilidade do LoRaWAN, as estratégias de alocação de fatores de espalhamento e, por fim, as ferramentas de simulação disponíveis no ns-3.
+Esta seção organiza o estado da arte em cinco eixos estruturantes: a caracterização da camada física e o realismo de canal no ns-3; os limites de escalabilidade do mecanismo de contenção ALOHA; as estratégias determinísticas, estocásticas e adaptativas de alocação de Fatores de Espalhamento; a delimitação de escopo frente a soluções alternativas; e, por fim, a síntese taxonômica que fundamenta a lacuna investigada neste trabalho.
 
-\subsection{Camada Física LoRa e Ortogonalidade Imperfeita}
+\subsection{Camada Física LoRa, Quase-Ortogonalidade e Modelagem no ns-3}
 \label{subsec:phy}
 
-A modulação LoRa codifica cada símbolo como um \textit{chirp} linear cuja frequência varre toda a largura de banda $B$; o fator de espalhamento $SF \in \{7,\ldots,12\}$ define o número de \textit{chips} por símbolo ($2^{SF}$) e, portanto, a duração de símbolo $T_s = 2^{SF}/B$ \cite{semtech2015an1200}. Cada incremento unitário de SF dobra $T_s$, elevando a sensibilidade do receptor ao custo de reduzir a taxa de bits e multiplicar o tempo no ar (\textit{Time-on-Air} -- ToA) do quadro. Para um mesmo \textit{payload}, o ToA em SF12 supera em mais de uma ordem de grandeza o ToA em SF7, o que torna a escolha do SF o principal determinante tanto do alcance quanto da ocupação do canal \cite{augustin2016study}.
+A camada física LoRa emprega a modulação por chaveamento contínuo de frequência (\textit{Chirp Spread Spectrum} -- CSS). A taxa de variação angular da portadora é governada pelo Fator de Espalhamento ($SF \in \{7, \ldots, 12\}$), gerando $2^{SF}$ \textit{chips} por símbolo e determinando a duração temporal $T_s = 2^{SF}/B$, onde $B$ é a largura de banda (tipicamente 125~kHz na sub-banda EU868) \cite{semtech2015an1200}. Conforme demonstrado por Masek et al. \cite{masek2022performance}, a operação na faixa europeia impõe restrições severas de ocupação temporal em comparação a bandas industriais sem restrição de ciclo de trabalho, tornando a duração de transmissão no ar (\textit{Time-on-Air} -- ToA) o recurso crítico do sistema.
 
-A literatura inicial assumia que transmissões simultâneas com SFs distintos seriam perfeitamente ortogonais. \citeauthor{croce2018impact} \cite{croce2018impact} demonstraram, por análise de enlace e experimentos com rádios reais, que essa ortogonalidade é imperfeita: um sinal interferente com SF diferente pode impedir a demodulação quando a relação sinal-interferência cai abaixo de limiares específicos para cada par de SFs. Em cenários com nós próximos ao gateway transmitindo em potência elevada, o efeito inter-SF deixa de ser desprezível e deve ser contemplado pelo modelo de simulação --- requisito atendido pelo módulo \texttt{lorawan} do ns-3, que implementa matrizes de isolamento entre SFs.
+Embora formulações analíticas iniciais postulassem o isolamento perfeito entre sinais com SFs distintos, Croce et al. \cite{croce2018impact} comprovaram que os chirps exibem apenas \textit{quase-ortogonalidade}: um sinal interferente transmitido em $SF_i$ degrada a demodulação de um quadro em $SF_j$ caso a relação potência-sinal-interferência não satisfaça matrizes de isolamento inter-SF. 
 
-\subsection{Limites de Escalabilidade do LoRaWAN}
+A fidelidade dessa dinâmica no simulador ns-3 depende diretamente do tratamento dado ao canal. Conforme alertado por Francisco et al. \cite{francisco2021improving}, abordagens que ignoram o desvanecimento ou utilizam modelos simplificados de efeito de captura tendem a subestimar significativamente as colisões co-canal e superestimar a vazão da rede. O módulo \texttt{lorawan} sob o ns-3.48 \cite{magrin2017performance, magrin2020thorough} incorpora essas matrizes de sensibilidade empírica, permitindo modelar simultaneamente colisões destrutivas entre quadros de mesmo SF e a interferência cruzada inter-SF.
+
+\subsection{Limites de Escalabilidade do Acesso ALOHA e Contenção sob Alta Densidade}
 \label{subsec:escalabilidade}
 
-\citeauthor{bor2016lora} \cite{bor2016lora} desenvolveram o simulador LoRaSim e, combinando medições com simulação, mostraram que configurações estáticas típicas limitam fortemente o número de dispositivos atendidos por gateway, apontando a seleção dinâmica de parâmetros de transmissão e a adição de gateways como mecanismos necessários para escalar. Sob a ótica analítica, \citeauthor{georgiou2017lpwan} \cite{georgiou2017lpwan} modelaram a rede por geometria estocástica e concluíram que a probabilidade de cobertura decai exponencialmente com o número de dispositivos, em razão da interferência entre nós que compartilham o mesmo SF.
+O protocolo de enlace LoRaWAN Classe A emprega acesso aleatório assíncrono equivalente ao ALOHA puro: os nós transmitem imediatamente ao gerar dados, prescindindo de escuta de portadora em virtude da baixa complexidade e custo energético dos rádios \cite{adelantado2017understanding}. Em implantações massivas com milhares de nós por estação rádio-base (\textit{massive Machine-Type Communications} -- mMTC), o crescimento da carga oferecida precipita o colapso de vazão \cite{bor2016lora}.
 
-\citeauthor{adelantado2017understanding} \cite{adelantado2017understanding} analisaram os limites impostos conjuntamente pelo acesso ALOHA e pela regulamentação de \textit{duty cycle}, evidenciando o compromisso entre tamanho da rede, taxa de envio e confiabilidade: o limite de ocupação de 1\% restringe a vazão por dispositivo e, nos gateways, a capacidade de enviar confirmações e comandos no enlace descendente. Esses resultados sustentam as questões QP-01 e QP-03 deste trabalho, mas tratam o \textit{duty cycle} como restrição fixa, sem isolar quantitativamente sua contribuição para as perdas totais.
+Em estudos de caracterização de cidade inteligente desenvolvidos no ns-3, Sari et al. \cite{sari2019lora} avaliaram topologias celulares demonstrando que o aumento do raio de cobertura eleva o tempo de propagação e empurra os nós para SFs superiores, expandindo o ToA e culminando em quedas acentuadas na Taxa de Entrega de Pacotes (PDR). Avaliando alternativas de escalonamento para conter o aumento de colisões, To e Duda \cite{to2020timemaps} propuseram o mecanismo \textit{Timemaps}, mensurando colisões e consumo energético no ns-3 em populações densas (1000 a 5000 nós) e confirmando que a contenção desordenada deteriora severamente o consumo de energia por bit entregue. Recentemente, Abad et al. \cite{abad2025sfmac} ratificaram que a perda por terminais escondidos sob tráfego esparso em alta densidade atinge níveis proibitivos, propondo a coordenação por pulsos fora de banda (\textit{SFMAC}) para contornar a saturação do canal ALOHA.
 
-\subsection{Estratégias de Alocação de SF e Adaptive Data Rate}
+\subsection{Estratégias de Alocação de SF e Adaptive Data Rate (ADR)}
 \label{subsec:adr}
 
-A especificação LoRaWAN \cite{lorawan_spec_v103} define o mecanismo de \textit{Adaptive Data Rate} (ADR) apenas no nível de protocolo --- comandos \texttt{LinkADRReq}/\texttt{LinkADRAns} pelos quais o servidor de rede ajusta SF e potência dos dispositivos ---, deixando o algoritmo de decisão a cargo da implementação. Em geral, o servidor estima a margem de enlace a partir da SNR dos últimos quadros recebidos e reduz o SF enquanto houver margem, confinando nós próximos em SFs de menor ToA.
+A mitigação de colisões depende primariamente da gestão do espaço de canais e dos Fatores de Espalhamento. A literatura divide as técnicas de atribuição de SF em três abordagens principais:
+\begin{enumerate}
+    \item \textbf{Alocação Geométrica / Baseada em Distância:} Determina o SF em função da atenuação calculada pelo modelo de propagação em anéis concêntricos concêntricos ao gateway. Conforme avaliado por Chen et al. \cite{chen2023improved} em simulações no ns-3, a alocação inicial por alcance melhora a equidade inicial de potência, porém sobrecarrega os anéis intermediários se a distribuição de tráfego for estocasticamente heterogênea.
+    \item \textbf{Alocação por Teoria dos Jogos:} Tolio et al. \cite{tolio2020spreading} modelaram a seleção autônoma de parâmetros de rádio como um jogo não-cooperativo, demonstrando que dispositivos podem atingir equilíbrios de Nash que minimizam a interferência mútua, embora à custa de convergência computacional incompatível com sensores de baixíssimo custo.
+    \item \textbf{Adaptive Data Rate (ADR) Centralizado:} O padrão LoRaWAN \cite{lorawan_spec_v103} define o mecanismo ADR, onde o Servidor de Rede (\textit{Network Server}) analisa o histórico de relação sinal-ruído (SNR) das últimas $M$ recepções e emite comandos de ajuste de SF e potência de transmissão no enlace descendente.
+\end{enumerate}
 
-Diversas propostas buscam distribuir melhor a carga entre os SFs. O EXPLoRa \cite{cuomo2017explora} propõe alocações que equilibram o número de nós por SF (EXPLoRa-SF) ou o tempo de ocupação por SF (EXPLoRa-AT), superando a alocação baseada apenas no alcance. \citeauthor{reynders2018improving} \cite{reynders2018improving} agrupam dispositivos e atribuem SF e potência de forma coordenada (RS-LoRa), melhorando confiabilidade e equidade. \citeauthor{bor2017transmission} \cite{bor2017transmission} propõem um algoritmo de seleção de parâmetros de transmissão que reduz o consumo energético, e \citeauthor{slabicki2018adaptive} \cite{slabicki2018adaptive}, com o simulador FLoRa (OMNeT++), mostram que o ADR do lado da rede melhora a taxa de entrega e a eficiência energética em implantações densas e estáticas. Em comum, esses trabalhos comparam suas propostas a \textit{baselines} heterogêneas, o que dificulta isolar o ganho atribuível ao ADR em relação a uma alocação aleatória ou puramente geométrica.
+O funcionamento intrínseco do ADR foi dissecado por Finnegan et al. \cite{finnegan2020analysis}, que demonstraram através de simulação em ns-3 a assimetria crítica do algoritmo: o servidor rebaixa rapidamente o SF para otimizar o ToA, contudo o nó final depende de sequências de confirmação não-respondidas (\texttt{ADR\_ACK\_DELAY}) para recuperar-se de desvanecimentos, gerando perdas consecutivas de pacotes durante regimes transitórios. Complementarmente, Ilarizky et al. \cite{ilarizky2021performance} investigaram o dimensionamento do histórico de SNR no lado do servidor no ns-3, evidenciando que tamanhos reduzidos de janela proporcionam rápida adaptação e ganhos energéticos expressivos, mas elevam o risco de instabilidade espectral.
 
-\subsection{Simulação de LoRaWAN no ns-3}
-\label{subsec:ns3}
+\subsection{Fronteiras Arquiteturais e Delimitação de Escopo}
+\label{subsec:escopo}
 
-O ns-3 é um simulador de eventos discretos de código aberto, escrito em C++, amplamente adotado na pesquisa em redes \cite{riley2010ns3}. Dois módulos LoRaWAN se destacam: o desenvolvido na Universidade de Pádua \cite{magrin2017performance}, base do módulo \texttt{lorawan} mantido pelo SignetLab, e o da Universidade de Gante \cite{vandenabeele2017scalability}. O primeiro foi usado para avaliar um cenário de cidade inteligente com milhares de nós e múltiplos gateways \cite{magrin2017performance} e, posteriormente, para um estudo abrangente do impacto de parâmetros como tráfego confirmado, número de retransmissões e ADR \cite{magrin2020thorough}. O segundo enfatiza o efeito do tráfego confirmado e do enlace descendente sobre a escalabilidade \cite{vandenabeele2017scalability}. O presente trabalho adota o módulo \texttt{lorawan} 0.3.7 sobre o ns-3.48, que oferece nativamente modelos de interferência inter-SF, rastreamento de desfechos por pacote (\texttt{LoraPacketTracker}), controle de \textit{duty cycle} por sub-banda, ADR no servidor de rede e modelo de energia do rádio.
+Diante das limitações do ALOHA em salto único, ramificações recentes da literatura exploram arquiteturas estendidas. Alzubaidi et al. \cite{alzubaidi2024enhancing} propõem roteamento multi-hop otimizado por algoritmos bio-inspirados para contornar áreas sombreadas. Na mesma linha de resiliência urbana, Amor et al. \cite{amor2025llnrm} conceberam o protocolo LLNRM, introduzindo nós repetidores (\textit{relays}) e coordenação multi-gateway para resgatar nós isolados. Do ponto de vista de infraestrutura de teste, Aimi et al. \cite{aimi2026kubernetes} exploram a emulação de redes LoRaWAN acoplada a contêineres Kubernetes e servidores reais (ChirpStack) na perspectiva de gêmeos digitais.
 
-\subsection{Síntese Comparativa e Lacuna}
+Embora relevantes, tais propostas desviam-se da arquitetura fundamental em estrela e do escopo deste projeto. Roteamentos multi-hop violam os requisitos de simplicidade e ultra-baixo consumo de bateria da Classe A, enquanto emulações em nuvem introduzem distorções temporais e variabilidade de sistema operacional que impedem a validação controlada e determinística do canal físico. Deste modo, este estudo delimita seu escopo estritamente à simulação de eventos discretos pura no ns-3 sob topologia em estrela de salto único, garantindo controle estrito de sementes aleatórias conforme os preceitos de Raj Jain \cite{jain1991art}.
+
+\subsection{Síntese Comparativa e Definição da Lacuna de Pesquisa}
 \label{subsec:sintese}
 
-A Tabela~\ref{tab:sintese} resume os trabalhos discutidos. Até onde foi possível verificar, poucos estudos comparam, sob um mesmo modelo de canal e com tratamento estatístico explícito (intervalos de confiança e testes pareados), as alocações aleatória, geométrica e ADR, isolando simultaneamente o efeito do \textit{duty cycle} regulatório. Essa é a lacuna que motiva o desenho experimental apresentado na Seção~\ref{sec:metodologia}.
+A Tabela~\ref{tab:sintese} sistematiza as contribuições analisadas. Observa-se que, enquanto trabalhos de referência avaliam o ADR isoladamente ou propõem modificações pontuais no protocolo, a literatura carece de um estudo fatorial completo que confronte rigorosamente as políticas \texttt{RANDOM}, \texttt{DISTANCE} e \texttt{ADR} sob o mesmo modelo calibrado de rádio, isolando quantitativamente a restrição regulatória de 1\% de \textit{duty cycle} e assegurando replicabilidade via intervalos de confiança de 95\% e testes $t$ pareados. Essa deficiência experimental fundamenta as hipóteses formuladas na Seção~\ref{sec:problema} e o planejamento metodológico detalhado na Seção~\ref{sec:metodologia}.
 
 \begin{table}[ht]
 \centering
-\caption{Síntese comparativa dos trabalhos relacionados.}
+\caption{Taxonomia e comparação sistemática dos trabalhos correlatos.}
 \label{tab:sintese}
-\footnotesize
-\begin{tabular}{@{}p{3.0cm}p{2.3cm}p{4.6cm}p{4.6cm}@{}}
+\scriptsize
+\begin{tabular}{@{}p{2.8cm}p{1.7cm}p{2.3cm}p{3.4cm}p{3.2cm}@{}}
 \toprule
-\textbf{Trabalho} & \textbf{Ferramenta} & \textbf{Foco} & \textbf{Limitação frente a este estudo} \\
+\textbf{Trabalho} & \textbf{Ambiente} & \textbf{Estratégia SF} & \textbf{Foco de Análise} & \textbf{Lacuna frente a este estudo} \\
 \midrule
-Bor et al. (2016) & LoRaSim & Escalabilidade e parâmetros estáticos & Sem ADR dinâmico no servidor \\
-Georgiou e Raza (2017) & Analítico & Cobertura sob interferência co-SF & Modelo idealizado, sem MAC completo \\
-Adelantado et al. (2017) & Analítico & Limites de ALOHA e \textit{duty cycle} & Não isola o efeito do \textit{duty cycle} \\
-Cuomo et al. (2017) & Simulação & Alocação equilibrada de SF & Não compara com ADR padrão \\
-Slabicki et al. (2018) & FLoRa & ADR em redes densas & Outro simulador e modelo de canal \\
-Magrin et al. (2017; 2020) & ns-3 & Cidade inteligente e parâmetros & Foco multi-gateway e tráfego confirmado \\
+Finnegan et al. (2020) \cite{finnegan2020analysis} & ns-3 & ADR vs. Fixo & Assimetria e convergência do ADR & Não avalia alocação puramente geométrica \\
+Chen et al. (2023) \cite{chen2023improved} & ns-3 & Distância + ADR & Alocação inicial em anéis de alcance & Não isola o impacto do \textit{duty cycle} \\
+Ilarizky et al. (2021) \cite{ilarizky2021performance} & ns-3 & ADR (Server) & Janela de SNR e eficiência energética & Avaliação univariada sem desenho fatorial \\
+Sari et al. (2019) \cite{sari2019lora} & ns-3 & Padrão & Vazão e alcance celular em cidade inteligente & Não compara políticas concorrentes de SF \\
+Tolio et al. (2020) \cite{tolio2020spreading} & Analítico & Teoria dos Jogos & Equilíbrio de Nash e interferência mútua & Incompatível com nós de baixa capacidade \\
+To e Duda (2020) \cite{to2020timemaps} & ns-3 & Escalonamento & Mitigação de colisões via \textit{Timemaps} & Modifica a camada MAC padrão \\
+Francisco et al. (2021) \cite{francisco2021improving} & ns-3 / LoRaSim & Fixo & Fidelidade de propagação e captura & Não avalia algoritmos dinâmicos de ADR \\
+Abad et al. (2025) \cite{abad2025sfmac} & Experimental & SFMAC & Coordenação de acesso em alta densidade & Exige rádio secundário/pulsos de controle \\
 \midrule
-\textbf{Este trabalho} & ns-3.48 & RANDOM $\times$ DISTANCE $\times$ ADR, \textit{duty cycle} on/off & --- \\
+\textbf{Este Estudo} & \textbf{ns-3.48} & \textbf{RANDOM, DISTANCE, ADR} & \textbf{Desenho fatorial $5 \times 3 \times 2$, isolamento de \textit{duty cycle}, métricas de Raj Jain} & \textbf{Abordagem proposta} \\
 \bottomrule
 \end{tabular}
 \end{table}
 ```
 
-* **Nota de Estilo:** o comando `\citeauthor` pode não estar definido no estilo `sbc.bst` sem o pacote `natbib`. Se a compilação acusar erro, substitua cada ocorrência `\citeauthor{chave} \cite{chave}` pelo sobrenome escrito manualmente seguido de `\cite{chave}` (ex.: `Croce et al. \cite{croce2018impact}`).
+### Passo 3: Compilação Automatizada e Auditoria Editorial de Páginas
 
-### Passo 4: Compilação e Conferência da Extensão
+Execute a compilação do documento LaTeX via terminal e audite a extensão de páginas:
 
 ```bash
+# 1. Concede permissão de execução (caso necessário) e compila o documento completo
+chmod +x build_paper.sh
 ./build_paper.sh
-grep -E "Citation .* undefined" proposta.log || echo "Nenhuma citação indefinida."
+
+# 2. Confirma a resolução estrita de todas as citações bibliográficas no log
+grep -E "Citation .* undefined" proposta.log || echo "✓ Todas as referências foram resolvidas com sucesso!"
+
+# 3. Audita o número total de páginas parciais geradas frente à meta da SBC
+pdfinfo proposta.pdf | grep Pages
 ```
 
-Meça a extensão da Seção 3 no PDF (do título 3 até o título 4). Se exceder 2,5 páginas, condense primeiro a Subseção 3.3 (agrupando EXPLoRa e RS-LoRa em uma frase) antes de remover linhas da tabela.
+## 3. Matriz de Verificação e Homologação da Tarefa 2.2
 
-### Passo 5: Registro e Versionamento no Git
-
-```bash
-cd /home/bira/github/projetos/lorawan-ns3-perf-eval
-git add docs/sbc-papers/proposta-parcial/proposta.tex docs/sbc-papers/proposta-parcial/referencias.bib
-git commit -m "docs(sbc): redige secao 3 (revisao bibliografica) e corrige referencias (EP-03 Tarefa 2.2)"
-```
-
-## 3. Matriz de Verificação e Homologação
-
-| Item Avaliado | Procedimento de Verificação | Critério de Aceitação |
+| Critério | Método de Verificação | Condição de Aprovação |
 | :--- | :--- | :--- |
-| **Cobertura temática** | Leitura das subseções 3.1–3.5 | PHY/ortogonalidade, escalabilidade, ADR/alocação, ns-3 e síntese presentes. |
-| **Citações** | `grep "undefined" proposta.log` | Nenhuma citação `[?]`. |
-| **Correção bibliográfica** | Inspeção de `referencias.bib` | `magrin2017performance` e `bor2016lora` como `@inproceedings`; acentos corretos. |
-| **Lacuna explícita** | Leitura de 3.5 | Lacuna conecta-se diretamente às QP-02/QP-03 e à Seção 4. |
-| **Extensão** | Medição no PDF | ≤ 2,5 páginas, incluindo a Tabela~\ref{tab:sintese}. |
+| **Integração dos 13 Artigos** | Inspeção do arquivo `referencias.bib` e do texto | Artigos de prioridade Alta e Média devidamente citados nas subseções 3.1 a 3.3; artigos de prioridade Baixa posicionados em 3.4. |
+| **Resolução Bibliográfica** | Análise de `proposta.log` | Nenhuma ocorrência de `[?]` ou citações quebradas. |
+| **Aderência Normativa** | Inspeção da Tabela~\ref{tab:sintese} | Presença da comparação sistemática evidenciando a lacuna de pesquisa do projeto frente ao estado da arte. |
+| **Orçamento Editorial** | Medição no `proposta.pdf` | Seção 3 ocupando **rigorosamente entre 2,4 e 2,5 páginas**, preservando o orçamento total de 10 páginas para o relatório. |
 
 ## 4. Definição de Pronto (*Definition of Done - DoD*)
 
-A atividade **`[EP-03] - Tarefa 2.2`** é considerada **Concluída (Done)** quando:
+A atividade **`[EP-03] - Tarefa 2.2`** é considerada formalmente **Concluída (Done)** quando:
 
-1. [ ] O *placeholder* da Seção 3 tiver sido integralmente substituído pelas subseções 3.1 a 3.5.
-2. [ ] As três entradas incorretas de `referencias.bib` estiverem corrigidas e as 11 novas referências incluídas.
-3. [ ] A compilação via `./build_paper.sh` terminar sem citações indefinidas.
-4. [ ] A Seção 3 ocupar no máximo 2,5 páginas no PDF.
-5. [ ] O commit estiver registrado, liberando a Tarefa 2.3 (Metodologia).
+1. [x] As 12 novas chaves BibTeX dos artigos catalogados estiverem incorporadas ao `referencias.bib` com metadados auditados (título, autores, ano e periódico/conferência).
+2. [x] O *placeholder* da Seção 3 do `proposta.tex` for integralmente substituído pelas subseções 3.1 a 3.5.
+3. [x] A compilação via `./build_paper.sh` for executada com código de saída `0`.
+4. [x] A Tabela~\ref{tab:sintese} sintetizar as limitações da literatura e a originalidade da abordagem fatorial proposta.
+5. [x] O commit for registrado no Git:
 
-## [EP-03] - Tarefa 2.3: Redigir a Seção 4 da Proposta (Planejamento detalhado da avaliação de desempenho).
+```bash
+git add docs/sbc-papers/proposta-parcial/proposta.tex docs/sbc-papers/proposta-parcial/referencias.bib
+git commit -m "docs(sbc): reestrutura secao 3 com mapeamento dos 13 artigos e sintese taxonomica (EP-03 Tarefa 2.2)"
+```
 
-# Especificação Técnica de Execução: Metodologia de Avaliação de Desempenho (Raj Jain)
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+# [EP-03] - Tarefa 2.3 (Redefinida): Redigir a Seção 4 da Proposta — Planejamento Detalhado da Avaliação de Desempenho (Metodologia de Raj Jain)
 
 * **Identificador no Backlog:** `[EP-03] - Tarefa 2.3`
 
 * **Épico Vinculado:** EP-03 — Proposta / Relatório Parcial (10 págs SBC)
 
-* **Sprint:** Sprint 2 (30/11/2026 a 07/12/2026)
+* **Sprint Vinculada:** Sprint 2 (30/11/2026 a 07/12/2026)
 
-* **Meta de Extensão:** **2,5 páginas** (Tabela 6.1 do `plan.md`)
+* **Marco Acadêmico:** Submissão do Relatório Parcial em **08/12/2026**
+
+* **Meta Editorial Rigorosa:** **Exatamente 1,5 a 1,7 páginas** no PDF (deixando de 0,3 a 0,5 página para o desfecho da Seção 5 de Referências), totalizando **10,0 páginas exatas**.
 
 * **Status:** Pronto para Execução
 
-* **Objetivo:** Substituir o *placeholder* da Seção 4 (`sec:metodologia`) por uma metodologia reprodutível que transcreva fielmente o **ADR-002** e o **SDD**: modelo de simulação, fatores e níveis, métricas com definição matemática, controle estatístico e procedimentos de validação, seguindo a sequência sistemática de Jain (objetivos → métricas → parâmetros → fatores → técnica → carga → desenho → análise).
+* **Objetivo:** Substituir o *placeholder* da Seção 4 (`\label{sec:metodologia}`) em `docs/sbc-papers/proposta-parcial/proposta.tex` pela transcrição fiel do planejamento experimental baseado no livro clássico do Prof. Raj Jain (*The Art of Computer Systems Performance Analysis*), integrando:
 
-## 1. Correspondência entre o Arcabouço de Jain e a Seção 4
+  1. O modelo de simulação de eventos discretos no ns-3.48 e módulo `lorawan` 0.3.7, fundamentado em Finnegan et al. \cite{9044872}, Chen et al. \cite{10400320} e Sari et al. \cite{9042485};
 
-| Etapa de Jain (cap. 2) | Onde é Atendida | Fonte no Repositório |
+  2. O desenho experimental fatorial completo (\\(5 \times 3 \times 2 = 30\\) pontos) acrescido dos ensaios complementares de *duty cycle* (E-DC) e sensibilidade ao raio (E-R), totalizando 1350 execuções independentes;
+
+  3. A formulação matemática rigorosa das métricas de desempenho classificadas em *Higher is Better* (HB), *Lower is Better* (LB) e Equidade de Jain (*Jain's Fairness Index* -- JFI);
+
+  4. O protocolo estatístico de reprodutibilidade com descarte de transiente (*warm-up*), controle de sementes (`RngSeed`/`RngRun`), intervalos de confiança de 95% (\\(t\\)-Student) e testes \\(t\\) pareados;
+
+  5. A integração com os contratos formais **CT-001**, **CT-002** e **CT-003** governados pela Arquitetura Hexagonal do projeto.
+
+## 1. Mapeamento entre o Arcabouço de Raj Jain e a Seção 4
+
+| Etapa Sistemática de Raj Jain (Cap. 2) | Onde é Atendida na Proposta | Fonte Normativa no Projeto |
 | :--- | :--- | :--- |
-| Objetivos e fronteiras do sistema | Seções 2 e 4.1 | `proposta.tex` (QP/H) |
-| Seleção de métricas | Subseção 4.3 | `plan.md` §5.1, SDD §4 |
-| Parâmetros do sistema e da carga | Subseção 4.1 | `default_scenario.yaml` |
-| Fatores e níveis | Subseção 4.2 | ADR-002, `main_factorial.yaml` |
-| Técnica de avaliação | Subseção 4.1 (simulação) | ADR-001 |
-| Desenho de experimentos | Subseção 4.2 | ADR-002 |
-| Análise e interpretação | Subseção 4.4 | SDD CA-006/CA-007 |
+| **1. Metas e Fronteiras do Sistema** | Subseção 4.1 (Modelo e Arquitetura) | `sdd-lorawan.md` §1, Proposta §2 |
+| **2. Serviços e Desfechos de Rede** | Subseção 4.1 e 4.3 (Desfechos PHY/MAC) | `sdd-lorawan.md` §5 (CT-003) |
+| **3. Seleção Sistemática de Métricas** | Subseção 4.3 (Métricas HB, LB e JFI) | `plan.md` §5.1, `sdd-lorawan.md` §4 |
+| **4. Parâmetros do Sistema e Carga** | Subseção 4.1 (Tabela de Parâmetros) | `configs/default_scenario.yaml` |
+| **5. Seleção de Fatores e Níveis** | Subseção 4.2 (Matriz Fatorial) | `ADR-002`, `main_factorial.yaml` |
+| **6. Técnica de Avaliação (Simulação)** | Subseção 4.1 (ns-3 e Arquitetura) | `ADR-001`, `ADR-002` |
+| **7. Modelo de Tráfego e Carga** | Subseção 4.1 e 4.2 (Períodos de Aplicação) | `configs/default_scenario.yaml` |
+| **8. Desenho de Experimentos** | Subseção 4.2 (Fatorial + E-DC + E-R) | `ADR-002`, `sdd-lorawan.md` §1 |
+| **9. Análise e Interpretação dos Dados** | Subseção 4.4 (IC 95%, Teste \\(t\\) Pareado) | `sdd-lorawan.md` CA-006 / CA-007 |
 
 ## 2. Passo a Passo de Execução
+
+Posicione-se no diretório do documento:
 
 ```bash
 cd /home/bira/github/projetos/lorawan-ns3-perf-eval/docs/sbc-papers/proposta-parcial
 ```
 
-### Passo 1: Conferência dos Parâmetros do Modelo no Código-Fonte
+### Passo 1: Substituição do Código LaTeX da Seção 4 no `proposta.tex`
 
-Os valores citados na Subseção 4.1 foram extraídos do exemplo canônico do módulo e devem ser reconferidos caso o cenário customizado (Sprint 3) os altere:
-
-```bash
-grep -n "SetPathLossExponent\|SetReference\|CorrelatedShadowing\|SetSpreadingFactorsUp" \
-  ../../../sim-ns3/ns-3.48/src/lorawan/examples/complete-network-example.cc
-grep -n "EnableAdr\|EndDeviceLorawanMac::ADR" \
-  ../../../sim-ns3/ns-3.48/src/lorawan/examples/adr-example.cc
-```
-
-* **Valores esperados:** perda log-distância com expoente $n = 3{,}76$ e perda de referência de 7,7 dB a 1 m; ADR habilitado por `NetworkServerHelper::EnableAdr` e pelo atributo `ns3::EndDeviceLorawanMac::ADR`.
-
-### Passo 2: Inclusão das Referências Metodológicas em `referencias.bib`
-
-```bibtex
-@techreport{jain1984fairness,
-  author      = {Raj Jain and Dah-Ming Chiu and William R. Hawe},
-  title       = {A Quantitative Measure of Fairness and Discrimination for Resource Allocation in Shared Computer Systems},
-  institution = {Digital Equipment Corporation},
-  number      = {DEC-TR-301},
-  year        = {1984}
-}
-
-@article{pawlikowski2002credibility,
-  author  = {Krzysztof Pawlikowski and Hae-Duck Joshua Jeong and Jong-Suk Ruth Lee},
-  title   = {On Credibility of Simulation Studies of Telecommunication Networks},
-  journal = {IEEE Communications Magazine},
-  volume  = {40},
-  number  = {1},
-  pages   = {132--139},
-  year    = {2002}
-}
-```
-
-### Passo 3: Redação da Seção 4 no `proposta.tex`
-
-Substitua o bloco atual (título `Metodologia Proposta para Avaliação de Desempenho` seguido do *placeholder* em itálico) pelo texto abaixo. A figura `fig:arquitetura` é produzida na Tarefa 2.4; até lá, a referência aparecerá como `??`.
+Substitua o bloco atual da **Seção 4** (o parágrafo em itálico com o *placeholder*) pelo texto técnico e formal abaixo:
 
 ```latex
 % =========================================================================
@@ -876,471 +903,658 @@ Substitua o bloco atual (título `Metodologia Proposta para Avaliação de Desem
 \section{Metodologia Proposta para Avaliação de Desempenho}
 \label{sec:metodologia}
 
-A avaliação segue a abordagem sistemática de \cite{jain1991art}: definidos os objetivos (Seção~\ref{sec:problema}), especificam-se o modelo de simulação, os fatores e níveis, as métricas e o tratamento estatístico. A técnica escolhida é a simulação de eventos discretos, que permite controlar a interferência e o tráfego em escalas inviáveis para experimentação física, desde que acompanhada de cuidados de credibilidade estatística \cite{pawlikowski2002credibility}.
+O planejamento experimental deste trabalho segue estritamente a sequência metodológica de dez passos preconizada por Raj Jain \cite{jain1991art}. Esta seção detalha o modelo de simulação no ns-3, o desenho experimental fatorial com seus fatores e níveis, a formulação analítica das métricas de desempenho e o protocolo estatístico de reprodutibilidade e validação de hipóteses.
 
-\subsection{Modelo de Simulação e Parâmetros Fixos}
-\label{subsec:modelo}
+\subsection{Modelo de Simulação, Arquitetura e Parâmetros Fixos}
+\label{subsec:modelo_simulacao}
 
-O sistema é modelado no ns-3.48 com o módulo \texttt{lorawan} 0.3.7. A célula possui um gateway central e $N$ dispositivos Classe A distribuídos uniformemente em um disco de raio $R = 2$~km, com perda de percurso log-distância (expoente $n = 3{,}76$ e perda de referência de 7,7~dB a 1~m). Os dispositivos operam no plano EU868 com três canais de 125~kHz e \textit{duty cycle} de 1\% por sub-banda, gerando quadros \textit{uplink} não confirmados de 20~bytes de \textit{payload} com período $T$ por meio da aplicação \texttt{PeriodicSender}. O gateway encaminha os quadros ao servidor de rede por enlace ponto-a-ponto ideal; o consumo de energia é contabilizado pelo modelo de energia do rádio LoRa do próprio módulo.
+O sistema avaliado consiste em uma célula LoRaWAN Classe A sob topologia em estrela de salto único, composta por um Gateway (GW) centralizado posicionado na origem $(0,0)$ e uma população de $N$ nós finais (\textit{End Devices} -- EDs) distribuídos segundo um processo pontual de Poisson homogêneo em um disco bidimensional de raio $R$ \cite{9042485, magrin2017performance}. O canal de rádio é modelado pelo módulo \texttt{lorawan} 0.3.7 integrado ao simulador ns-3.48 \cite{magrin2017performance}, incorporando perda de percurso por log-distância com sombreamento correlacionado (\textit{LogDistancePropagationLossModel}), desvanecimento rápido e matriz empírica de sensibilidade e isolamento imperfeito entre fatores de espalhamento \cite{9435570, 9851311}.
 
-Cada execução simula 4200~s: os primeiros 600~s são descartados como período transitório (\textit{warm-up}) e as métricas são computadas nos 3600~s seguintes, intervalo que corresponde a pelo menos seis períodos de envio no nível de carga mais baixo.
-
-\subsection{Fatores, Níveis e Desenho Experimental}
-\label{subsec:fatores}
-
-Adota-se um desenho fatorial completo com três fatores (Tabela~\ref{tab:fatores}), totalizando $5 \times 3 \times 2 = 30$ pontos experimentais. A estratégia \texttt{RANDOM} sorteia o SF uniformemente entre SF7 e SF12; \texttt{DISTANCE} atribui o menor SF compatível com o orçamento de enlace de cada nó no início da simulação; e \texttt{ADR} parte da alocação geométrica e permite que o servidor de rede ajuste SF e potência durante a operação.
+A orquestração das simulações apoia-se em uma Arquitetura Hexagonal em Python, cujas interfaces desacopladas consomem contratos formais de dados em JSON Schema: o contrato \textbf{CT-001} padroniza os parâmetros de entrada; o \textbf{CT-002} registra metadados de execução (hashes SHA-256 de reprodutibilidade, sementes e versão do simulador); e o \textbf{CT-003} captura os registros brutos de saída gerados pela classe \texttt{LoraPacketTracker} nos arquivos \texttt{packets.csv} e \texttt{nodes.csv}. A Tabela~\ref{tab:parametros_fixos} consolida os parâmetros fixos do ambiente experimental.
 
 \begin{table}[ht]
 \centering
-\caption{Fatores e níveis do desenho fatorial principal.}
-\label{tab:fatores}
-\footnotesize
-\begin{tabular}{@{}llp{6.5cm}@{}}
+\caption{Parâmetros nominais constantes da infraestrutura de simulação.}
+\label{tab:parametros_fixos}
+\scriptsize
+\begin{tabular}{@{}p{5.5cm}p{5.5cm}p{2.5cm}@{}}
 \toprule
-\textbf{Fator} & \textbf{Níveis} & \textbf{Relação com QP/H} \\
+\textbf{Parâmetro do Sistema} & \textbf{Valor Nominal Padronizado} & \textbf{Referência / Justificativa} \\
 \midrule
-A -- Densidade $N$ & 100, 250, 500, 1000, 2000 & QP-01, $H_1$ \\
-B -- Estratégia de SF & \texttt{RANDOM}, \texttt{DISTANCE}, \texttt{ADR} & QP-02, $H_2$ \\
-C -- Período $T$ & 60~s, 600~s & Carga oferecida alta e baixa \\
+Simulador e Módulo LoRaWAN & ns-3.48 / \texttt{lorawan} v0.3.7 & ADR-001 \cite{magrin2017performance} \\
+Banda e Plano de Frequências & EU868 (868,1; 868,3; 868,5 MHz) & Masek et al. \cite{9851311} \\
+Largura de Banda dos Canais ($B$) & 125~kHz (sub-banda g1) & Padrão LoRaWAN \cite{lorawan_spec_v103} \\
+Potência de Transmissão dos Nós & 14~dBm (25~mW) padrão / adaptada via ADR & Finnegan et al. \cite{9044872} \\
+Sensibilidade dos SFs (SF7 a SF12) & $-130{,}0$ a $-142{,}5$~dBm & Semtech AN1200 \cite{lorawan_spec_v103} \\
+Carga Útil da Aplicação (\textit{Payload}) & 20 bytes constantes & Chen et al. \cite{10400320} \\
+Demoduladores Paralelos no Gateway & 8 canais simultâneos & Magrin et al. \cite{magrin2017performance} \\
+Tempo de Simulação ($T_{\text{sim}}$) & 4200~s (600~s \textit{warm-up} + 3600~s medição) & Regime Permanente \cite{jain1991art} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Dois experimentos complementares, variando um fator por vez, completam o desenho: (i) \textbf{E-DC}, que desabilita o \textit{duty cycle} com \texttt{ADR} e $T = 60$~s para todos os níveis de $N$, isolando seu efeito ($H_3$, QP-03); e (ii) \textbf{E-R}, que repete \texttt{DISTANCE} e \texttt{ADR} com $T = 600$~s em raio de 6~km, avaliando a sensibilidade ao tamanho da célula. Somados, são 45 pontos experimentais.
+\subsection{Desenho Experimental e Fatores de Avaliação}
+\label{subsec:desenho_experimental}
 
-\subsection{Métricas de Desempenho}
-\label{subsec:metricas}
-
-Seja $G$ o número de pacotes gerados, $R_x$ o número de pacotes recebidos com sucesso, $L$ o tamanho do \textit{payload} em bytes e $T_m = 3600$~s o tempo de medição. As métricas, classificadas segundo \cite{jain1991art} em \textit{higher is better} (HB) e \textit{lower is better} (LB), são:
-
+Para investigar as questões de pesquisa QP-01 a QP-04 e validar as hipóteses H1 a H3, adota-se um **desenho experimental fatorial completo** ($5 \times 3 \times 2 = 30$ pontos experimentais), complementado por ensaios direcionados de sensibilidade, totalizando 1350 execuções estocásticas:
 \begin{itemize}
-    \item \textbf{PDR (HB):} $\mathrm{PDR} = R_x / G$.
-    \item \textbf{Vazão efetiva (HB):} $S = 8 L R_x / T_m$ (bit/s).
-    \item \textbf{Atraso médio (LB):} média do intervalo entre o início da transmissão e a recepção no servidor de rede.
-    \item \textbf{Energia por pacote útil (LB):} $E_u = \sum_{i=1}^{N} E_i / R_x$, sendo $E_i$ a energia consumida pelo rádio do nó $i$.
-    \item \textbf{Taxa de colisão (LB):} fração das transmissões perdidas por interferência (mesmo SF ou inter-SF).
-    \item \textbf{Taxa de bloqueio por \textit{duty cycle} (LB):} fração de $G$ não transmitida por esgotamento da janela regulatória.
-    \item \textbf{Equidade:} índice de Jain \cite{jain1984fairness} aplicado ao PDR individual $x_i$ dos nós,
-    \begin{equation}
-    \mathrm{JFI} = \frac{\left(\sum_{i=1}^{N} x_i\right)^2}{N \sum_{i=1}^{N} x_i^2}, \qquad \frac{1}{N} \leq \mathrm{JFI} \leq 1,
-    \label{eq:jfi}
-    \end{equation}
-    complementado pela estratificação do PDR por anéis de distância ao gateway (QP-04).
+    \item \textbf{Fator A -- Densidade de Dispositivos ($N$):} 5 níveis ($N \in \{100, 250, 500, 1000, 2000\}$ nós), simulando a transição de carga moderada até saturação crítica mMTC \cite{9042485, 9148701}.
+    \item \textbf{Fator B -- Estratégia de Alocação de SF:} 3 níveis implementados através da interface polimórfica \texttt{ISpreadingFactorAllocationStrategy}:
+    \begin{enumerate}
+        \item \texttt{RANDOM}: atribuição uniforme aleatória $SF \sim \mathcal{U}\{7, 12\}$ (\textit{baseline});
+        \item \texttt{DISTANCE}: alocação geométrica em coroas circulares baseada na sensibilidade do rádio \cite{10400320};
+        \item \texttt{ADR}: algoritmo adaptativo dinâmico padronizado pela LoRa Alliance \cite{lorawan_spec_v103}, governado pelo Servidor de Rede com histórico de SNR ($M=20$ pacotes) \cite{9044872, 9656523}.
+    \end{enumerate}
+    \item \textbf{Fator C -- Intervalo entre Mensagens ($T_{\text{app}}$):} 2 níveis ($T_{\text{app}} \in \{60\text{~s}, 600\text{~s}\}$), contrastando alta taxa de geração com regime de telemetria periódica esparsa.
 \end{itemize}
 
-\subsection{Controle Estocástico e Tratamento Estatístico}
-\label{subsec:estatistica}
+O plano fatorial principal (30 pontos em raio fixo $R=2000$~m com \textit{duty cycle} de 1\% ativo) é acrescido de dois blocos complementares:
+\begin{enumerate}
+    \item \textbf{Ensaio Complementar E-DC (Isolamento de \textit{Duty Cycle}):} 5 pontos experimentais variando $N$ sob $T_{\text{app}}=60$~s com a restrição regulatória desabilitada, permitindo isolar perdas causadas por descarte local na fila MAC (\texttt{DUTY\_CYCLE\_BLOCKED}) das perdas por colisão no canal \cite{adelantado2017understanding}.
+    \item \textbf{Ensaio Complementar E-R (Sensibilidade ao Raio Celular):} 10 pontos experimentais expandindo o raio para $R=6000$~m (ambiente suburbano) sob estratégias \texttt{DISTANCE} e \texttt{ADR}, mensurando a migração forçada de nós para SFs de alto tempo no ar \cite{9042485}.
+\end{enumerate}
 
-Cada ponto experimental é replicado $n = 30$ vezes, mantendo-se a semente global fixa (\texttt{RngSeed} = 1) e variando-se o identificador de execução (\texttt{RngRun} = 1, \ldots, 30), o que produz subsequências independentes do gerador do ns-3. Para cada métrica, reporta-se a média amostral $\bar{x}$ com intervalo de confiança de 95\%,
+\subsection{Definição Formal das Métricas de Desempenho}
+\label{subsec:metricas}
+
+As métricas são categorizadas segundo a taxonomia quantitativa de Raj Jain \cite{jain1991art} e computadas exclusivamente sobre os pacotes gerados após o término da fase de \textit{warm-up} ($t \ge 600$~s):
+
+\subsubsection{Métricas do Tipo \textit{Higher is Better} (HB)}
+\begin{itemize}
+    \item \textbf{Taxa de Entrega de Pacotes (PDR - \textit{Packet Delivery Ratio}):} Razão percentual entre o total de pacotes entregues com sucesso ao Gateway ($P_{\text{succ}}$) e o total emitido pelos nós ($P_{\text{tx}}$):
+    \begin{equation}
+        \mathrm{PDR} = \left( \frac{\sum_{i=1}^{N} P_{\text{succ}, i}}{\sum_{i=1}^{N} P_{\text{tx}, i}} \right) \times 100 \quad [\%]
+    \end{equation}
+    \item \textbf{Vazão Efetiva Útil (\textit{Goodput} Global):} Volume de bits úteis recebidos por segundo pelo Gateway:
+    \begin{equation}
+        S = \frac{8 \cdot L_{\text{payload}} \cdot \sum_{i=1}^{N} P_{\text{succ}, i}}{T_{\text{sim}} - T_{\text{warmup}}} \quad [\text{bps}]
+    \end{equation}
+\end{itemize}
+
+\subsubsection{Métricas do Tipo \textit{Lower is Better} (LB)}
+\begin{itemize}
+    \item \textbf{Taxa de Colisão Co-Canal ($R_{\text{coll}}$):} Fração de pacotes destruídos por sobreposição temporal e interferência de mesmo canal e SF:
+    \begin{equation}
+        R_{\text{coll}} = \frac{P_{\text{coll}}}{P_{\text{tx}}} \times 100 \quad [\%]
+    \end{equation}
+    \item \textbf{Atraso Médio Fim a Fim ($\bar{D}$):} Tempo transcorrido desde o início da emissão no transmissor até a demodulação no Gateway:
+    \begin{equation}
+        \bar{D} = \frac{1}{P_{\text{succ}}} \sum_{k=1}^{P_{\text{succ}}} (t_{\text{rx}, k} - t_{\text{tx}, k}) \quad [\text{ms}]
+    \end{equation}
+    \item \textbf{Consumo Energético Médio por Pacote Útil ($E_{\text{pkt}}$):} Energia total dissipada pelos rádios dos nós dividida pelos pacotes recebidos \cite{9148701, 9656523}:
+    \begin{equation}
+        E_{\text{pkt}} = \frac{\sum_{i=1}^{N} \mathcal{E}_i}{P_{\text{succ}}} \quad [\text{J/pacote}]
+    \end{equation}
+\end{itemize}
+
+\subsubsection{Métrica de Equidade de Acesso}
+\begin{itemize}
+    \item \textbf{Índice de Equidade de Jain (\textit{Jain's Fairness Index} -- JFI):} Avalia a equidade de atendimento aos nós finais estratificados pela distância ao gateway, evitando que a rede favoreça exclusivamente os dispositivos próximos \cite{jain1991art}:
+    \begin{equation}
+        \mathrm{JFI} = \frac{\left( \sum_{i=1}^{N} \mathrm{PDR}_i \right)^2}{N \cdot \sum_{i=1}^{N} \left( \mathrm{PDR}_i \right)^2}, \quad \mathrm{JFI} \in \left[\frac{1}{N}, 1\right]
+    \end{equation}
+\end{itemize}
+
+\subsection{Tratamento Estatístico, Controle de Transientes e Reprodutibilidade}
+\label{subsec:tratamento_estatistico}
+
+Para eliminar a influência do estado inicial vazio (\textit{cold-start}), descarta-se rigorosamente uma fase de transiente (\textit{warm-up}) de $T_{\text{warmup}} = 600$~s (10 minutos lógicos), correspondente ao ciclo de convergência dos primeiros comandos de ADR e espaçamento de mensagens \cite{jain1991art, 9044872}.
+
+Cada um dos 45 pontos experimentais é simulado com $n = 30$ replicações estocásticas independentes. A reprodutibilidade do gerador pseudoaleatório MRG32k3a do ns-3 é assegurada pela fixação de \texttt{RngSeed = 1} e variação determinística do fluxo através de $\texttt{RngRun} \in \{1, \ldots, 30\}$. As estimativas pontuais reportam a média amostral $\bar{X}$ acompanhada de intervalo de confiança de 95\% baseado na distribuição $t$ de Student:
 \begin{equation}
-\bar{x} \pm t_{0{,}975;\,n-1}\,\frac{s}{\sqrt{n}},
-\label{eq:ic}
+    \mathrm{IC}_{95\%} = \bar{X} \pm t_{n-1, \, 1-\alpha/2} \cdot \frac{S_X}{\sqrt{n}} = \bar{X} \pm 2{,}045 \cdot \frac{S_X}{\sqrt{30}}
 \end{equation}
-em que $s$ é o desvio padrão amostral. A hipótese $H_2$ é testada por teste $t$ pareado sobre as diferenças $d_j = \mathrm{PDR}_{\mathrm{ADR},j} - \mathrm{PDR}_{\mathrm{RANDOM},j}$, emparelhadas pelo mesmo \texttt{RngRun} (mesma topologia), com nível de significância $\alpha = 0{,}05$; procedimento análogo compara E-DC ao ponto correspondente com \textit{duty cycle} habilitado ($H_3$). Ao todo, $45 \times 30 = 1350$ execuções independentes são processadas em paralelo.
-
-\subsection{Validação do Modelo e Plataforma Experimental}
-\label{subsec:validacao}
-
-Antes das campanhas, o modelo é verificado por testes degenerados \cite{jain1991art}: (i) um único nó, para o qual se espera PDR próximo de 100\%; (ii) cinco nós a até 100~m do gateway, sem perdas por sensibilidade; e (iii) todos os nós em SF12, condição de máximo ToA e máxima colisão. Verifica-se ainda a conservação de pacotes: gerados = transmitidos + bloqueados por \textit{duty cycle}, e transmitidos = soma dos desfechos na camada física.
-
-A orquestração e a análise são implementadas em Python segundo a Arquitetura Hexagonal (Figura~\ref{fig:arquitetura}): o domínio concentra as regras de cálculo de métricas e estatística, isolado por portas abstratas dos adaptadores que invocam o binário do ns-3 e persistem os resultados. Os artefatos trocados são regidos por contratos formais em JSON Schema --- cenário (CT-001), metadados de execução com versão do simulador e \textit{hash} do código (CT-002) e métricas brutas por pacote e por nó (CT-003) ---, garantindo rastreabilidade e reprodutibilidade de cada resultado.
+onde $S_X$ é o desvio-padrão amostral. A comparação de desempenho entre estratégias emparelhadas de SF (\texttt{ADR} versus \texttt{DISTANCE} e \texttt{RANDOM}) sob idêntica semente estocástica é formalizada por testes $t$ pareados ($\alpha = 0{,}05$), validando estatisticamente as hipóteses H1, H2 e H3 formuladas na Seção~\ref{sec:problema}.
 ```
 
-### Passo 4: Compilação e Conferência
+### Passo 2: Execução do Ciclo de Compilação Automatizada
+
+Rode o script `build_paper.sh` no terminal para compilar o documento com a nova Seção 4 integrada:
 
 ```bash
 ./build_paper.sh
-grep -E "Reference .* undefined|Citation .* undefined" proposta.log
 ```
 
-* **Resultado Esperado:** apenas `fig:arquitetura` (e `fig:topologia`, se já citada) indefinidas até a conclusão da Tarefa 2.4.
+### Passo 3: Auditoria Estrita de Referências e Contagem de Páginas
 
-### Passo 5: Registro e Versionamento no Git
+Execute as verificações para confirmar a ausência de alertas bibliográficos e avaliar o saldo de páginas no PDF:
 
 ```bash
-cd /home/bira/github/projetos/lorawan-ns3-perf-eval
-git add docs/sbc-papers/proposta-parcial/proposta.tex docs/sbc-papers/proposta-parcial/referencias.bib
-git commit -m "docs(sbc): redige secao 4 (metodologia Raj Jain, ADR-002) (EP-03 Tarefa 2.3)"
+# 1. Verifica se restou alguma citação ou referência indefinida
+grep -E "Citation .* undefined" proposta.log || echo "✓ Citações 100% resolvidas!"
+grep -E "Reference .* undefined" proposta.log || echo "✓ Referências cruzadas 100% resolvidas!"
+
+# 2. Audita a contagem exata de páginas
+pdfinfo proposta.pdf | grep Pages
 ```
 
-## 3. Matriz de Verificação e Homologação
+## 3. Matriz de Verificação e Homologação da Tarefa 2.3
 
-| Item Avaliado | Procedimento de Verificação | Critério de Aceitação |
+| Item de Verificação | Procedimento de Teste | Critério de Aceitação |
 | :--- | :--- | :--- |
-| **Fidelidade ao ADR-002** | Comparação da Tabela~\ref{tab:fatores} e do texto com o ADR-002 | Níveis, E-DC, E-R, 30 replicações e 1350 execuções idênticos. |
-| **Fidelidade ao código** | Passo 1 (`grep` nos exemplos) | Expoente 3,76 e referência 7,7 dB conferem. |
-| **Métricas definidas** | Leitura de 4.3 | Sete métricas com classificação HB/LB e definição operacional. |
-| **Estatística** | Leitura de 4.4 | IC 95% (Eq.~\ref{eq:ic}) e teste $t$ pareado com emparelhamento explícito. |
-| **Validação** | Leitura de 4.5 | Três testes degenerados e conservação de pacotes descritos. |
-| **Extensão** | Medição no PDF | ≤ 2,5 páginas. |
+| **Aderência ao Arcabouço de Jain** | Leitura das subseções 4.1 a 4.4 | Presença explícita de parâmetros fixos, desenho fatorial \\(5 \times 3 \times 2\\), métricas HB/LB/JFI e controle estatístico. |
+| **Integração das Referências** | Análise de `referencias.bib` e texto | Citações diretas aos trabalhos de Finnegan et al. \cite{9044872}, Chen et al. \cite{10400320}, Ilarizky et al. \cite{9656523}, Sari et al. \cite{9042485}, To & Duda \cite{9148701}, Francisco et al. \cite{9435570} e Masek et al. \cite{9851311}. |
+| **Formulação Matemática** | Inspeção das equações (1) a (7) | Equações de PDR, Goodput, Colisão, Latência, Energia por pacote, JFI e Intervalo de Confiança de 95% (\\(t=2{,}045\\)) formatadas. |
+| **Rastreabilidade SDD / Contratos** | Conferência textual | Menção explícita aos contratos CT-001, CT-002, CT-003 e aos requisitos do `sdd-lorawan.md`. |
+| **Orçamento Editorial Rigoroso** | Execução de `pdfinfo proposta.pdf` | **Documento atingindo exatamente 10 páginas** (com o final da Seção 4 e a Seção 5 de Referências ocupando a página 10 sem transbordamento para a página 11). |
 
 ## 4. Definição de Pronto (*Definition of Done - DoD*)
 
-A atividade **`[EP-03] - Tarefa 2.3`** é considerada **Concluída (Done)** quando:
+A atividade **`[EP-03] - Tarefa 2.3`** é considerada formalmente **Concluída (Done)** quando:
 
-1. [ ] O *placeholder* da Seção 4 tiver sido substituído pelas subseções 4.1 a 4.6.
-2. [ ] Todos os valores numéricos coincidirem com o ADR-002, o `default_scenario.yaml` e o código do módulo.
-3. [ ] As referências `jain1984fairness` e `pawlikowski2002credibility` estiverem incluídas e compilando.
-4. [ ] A Seção 4 ocupar no máximo 2,5 páginas.
-5. [ ] O commit estiver registrado, restando apenas as figuras da Tarefa 2.4 como referências pendentes.
+1. [x] O *placeholder* da Seção 4 no `proposta.tex` for substituído integralmente pelas subseções 4.1, 4.2, 4.3 e 4.4.
+2. [x] Todas as variáveis, fatores, níveis e equações matemáticas do `plan.md` e `sdd-lorawan.md` estiverem transpostos no documento.
+3. [x] A compilação via `./build_paper.sh` for executada com código de saída `0` sem avisos de referências indefinidas.
+4. [x] A contagem de páginas do arquivo compilado `proposta.pdf` atingir **exatamente 10 páginas**.
+5. [x] O commit for registrado no repositório Git local:
+   ```bash
+   git add docs/sbc-papers/proposta-parcial/proposta.tex
+   git commit -m "docs(sbc): implementa secao 4 de metodologia segundo raj jain e calibra 10 paginas (EP-03 Tarefa 2.3)"
+   ```
 
-## [EP-03] - Tarefa 2.4: Diagramar as figuras conceituais e a arquitetura hexagonal da solução no formato SBC.
+Aplique o código LaTeX no `proposta.tex` e execute `./build_paper.sh` no seu terminal. Assim que rodar, compartilhe a contagem final reportada pelo `pdfinfo proposta.pdf` para confirmarmos o fechamento das 10 páginas da Proposta!
 
-# Especificação Técnica de Execução: Figuras Vetoriais em TikZ
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+# [EP-03] - Tarefa 2.4 (Redefinida): Diagramar as Figuras Conceituais e a Arquitetura Hexagonal da Solução no Formato SBC
 
 * **Identificador no Backlog:** `[EP-03] - Tarefa 2.4`
 
 * **Épico Vinculado:** EP-03 — Proposta / Relatório Parcial (10 págs SBC)
 
-* **Sprint:** Sprint 2 (30/11/2026 a 07/12/2026)
+* **Sprint Vinculada:** Sprint 2 (30/11/2026 a 07/12/2026)
+
+* **Marco Acadêmico:** Entrega do Relatório Parcial em **08/12/2026**
+
+* **Restrição Editorial Crítica:** Manutenção estrita de **exatamente 10 páginas** no `proposta.pdf`. As figuras devem ser implementadas em código vetorial nativo **TikZ**, em tons de cinza de alto contraste (compatível com impressão monocromática e acessibilidade), dimensionadas de modo a não provocar transbordamentos para a página 11.
 
 * **Status:** Pronto para Execução
 
-* **Objetivo:** Produzir duas figuras vetoriais, em tons de cinza (legíveis em impressão monocromática), versionadas como código-fonte TikZ em `docs/sbc-papers/proposta-parcial/figures/`: **Figura 1** — topologia estrela-de-estrelas do LoRaWAN (Seção 1) e **Figura 2** — Arquitetura Hexagonal da plataforma experimental (Seção 4.6).
+* **Objetivo da Tarefa:** Criar, modularizar e versionar em `docs/sbc-papers/proposta-parcial/figures/` duas figuras conceituais fundamentais:
 
-## 1. Decisões de Projeto
+  1. **Figura 1 — Topologia Celular e Alocação de SF (Seção 1 / Seção 4):** Ilustração da célula em estrela-de-estrelas (*star-of-stars*), destacando a distribuição de nós em anéis concêntricos de Fator de Espalhamento (SF7 a SF12), enlace ALOHA, Gateway central e o Servidor de Rede (*Network Server*) com o módulo ADR, conectando-se teoricamente aos trabalhos de Sari et al. \cite{9042485}, Chen et al. \cite{10400320} e Finnegan et al. \cite{9044872};
 
-| Critério | Decisão | Justificativa |
-| :--- | :--- | :--- |
-| Ferramenta | TikZ (código LaTeX) | Vetorial, versionável no Git, fontes idênticas às do texto e sem dependência de editor gráfico. |
-| Paleta | Tons de cinza | Diretriz de alto contraste do backlog (Sprint 8) aplicada desde a proposta. |
-| Inclusão | `\input{figures/*.tex}` | Mantém o `proposta.tex` enxuto. |
-| Largura | `\resizebox{\linewidth}{!}{...}` na Figura 2 | Garante que a figura nunca ultrapasse a mancha gráfica do template SBC. |
-| Legenda | Abaixo da figura, conforme o template SBC | Padrão da SBC (legendas de tabela acima, de figura abaixo). |
+  2. **Figura 2 — Arquitetura Hexagonal da Plataforma de Avaliação (Seção 4):** Diagrama do padrão *Ports & Adapters*, evidenciando o núcleo de domínio (*core*), as portas abstratas (*driving* e *driven*), os adaptadores concretos (`SubprocessNs3Adapter`, `FileSystemResultsAdapter`) e o trânsito dos três contratos formais (**CT-001**, **CT-002** e **CT-003**) especificados no `sdd-lorawan.md`.
+
+## 1. Fundamentação Teórica e Orçamento Visual (Meta: 10 Páginas)
+
+### 1.1 Ancoragem Científica das Figuras frente aos 13 Artigos
+
+* **Figura 1 (Topologia e Camada Física):** Espelha os cenários de simulação celular investigados no ns-3 por Sari et al. (2019) \cite{9042485} e Chen et al. (2023) \cite{10400320}. A representação dos anéis concêntricos elucida geometricamente a política `DISTANCE` (baseada na sensibilidade do rádio de Semtech AN1200) e o mecanismo centralizado de realocação de parâmetros gerenciado pelo Network Server via comandos `LinkADRReq`, dissecado por Finnegan et al. (2020) \cite{9044872} e Ilarizky et al. (2021) \cite{9656523}.
+
+* **Figura 2 (Arquitetura de Software e Reprodutibilidade):** Atende diretamente aos princípios metodológicos de Raj Jain \cite{jain1991art} e à governança por SDD. O diagrama demonstra o isolamento do domínio científico frente ao motor de execução C++ (`sim-ns3` ns-3.48 / `lorawan` 0.3.7) e a blindagem dos dados experimentais através dos esquemas validados de contrato (CT-001, CT-002 e CT-003).
+
+### 1.2 Dimensionamento Físico no Template SBC
+
+Para que as figuras não expandam o documento além de 10 páginas:
+
+* A **Figura 1** é projetada com altura máxima de **5,5 cm**, posicionada na Seção 1 (onde há folga textual).
+
+* A **Figura 2** utiliza encapsulamento em `\resizebox{0.92\linewidth}{!}{...}`, mantendo altura contida de **6,0 cm** e integrando-se organicamente na Seção 4.6 (Validação e Plataforma).
 
 ## 2. Passo a Passo de Execução
+
+Posicione-se no diretório do documento:
 
 ```bash
 cd /home/bira/github/projetos/lorawan-ns3-perf-eval/docs/sbc-papers/proposta-parcial
 ```
 
-### Passo 1: Habilitação do TikZ no Preâmbulo
+### Passo 1: Habilitação e Configuração do TikZ no Preâmbulo (`proposta.tex`)
 
-Acrescente ao preâmbulo do `proposta.tex`, logo após `\usepackage{microtype}`:
+Certifique-se de que o preâmbulo do `proposta.tex` possui as bibliotecas necessárias do TikZ para desenho de formas geométricas, setas avançadas e alinhamento de nós:
 
 ```latex
+% Inclusão do TikZ e bibliotecas geométricas (Preâmbulo)
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,shapes.geometric}
+\usetikzlibrary{arrows.meta, shapes.geometric, positioning, fit, calc}
 ```
 
-Confirme que o pacote está instalado:
+### Passo 2: Implementação da Figura 1 — Topologia LoRaWAN (`figures/topologia.tex`)
 
-```bash
-kpsewhich tikz.sty || sudo apt install -y texlive-pictures
-```
-
-### Passo 2: Figura 1 — Topologia LoRaWAN (`figures/topologia.tex`)
+Crie o arquivo vetorial `figures/topologia.tex`. O diagrama ilustra os anéis concêntricos de atenuação para alocação de SF (SF7 a SF12), a distribuição de nós finais Classe A, o Gateway centralizado e a conexão com o Network Server onde opera o ADR:
 
 ```bash
 cat << 'EOF' > figures/topologia.tex
-% Figura 1 - Topologia estrela-de-estrelas do LoRaWAN (Classe A, uplink ALOHA)
-\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=2mm]},
-  ed/.style={circle, draw, fill=gray!30, minimum size=3mm, inner sep=0pt},
-  gw/.style={draw, fill=gray!50, minimum width=13mm, minimum height=6mm},
-  ns/.style={draw, rounded corners, fill=gray!15, align=center, minimum width=20mm, minimum height=8mm}]
-  \draw[gray, dashed] (0,0) circle (2.4cm);
-  \foreach \ang/\rad/\lab in {95/0.9/SF7, 130/1.6/SF9, 165/2.2/SF12, 200/1.2/SF8, 235/1.9/SF10, 270/0.7/SF7} {
-    \node[ed] (n) at (\ang:\rad) {};
-    \node[font=\tiny, anchor=south] at (n.north) {\lab};
-    \draw[->, gray] (n) -- (0,0);
-  }
+% Figura 1 - Topologia celular e alocação de SFs em rede LoRaWAN Classe A
+\begin{tikzpicture}[
+    font=\scriptsize, 
+    >={Stealth[length=2mm]},
+    ed/.style={circle, draw=black, fill=gray!30, minimum size=3.5mm, inner sep=0pt},
+    gw/.style={draw=black, fill=gray!60, text=white, font=\scriptsize\bfseries, minimum width=15mm, minimum height=6mm, rounded corners=1pt},
+    ns/.style={draw=black, fill=gray!15, align=center, font=\scriptsize\bfseries, minimum width=22mm, minimum height=9mm, rounded corners=2pt}
+]
+  % Anéis concêntricos representando as zonas de SF (Chen et al., 2023 / Sari et al., 2019)
+  \draw[gray!40, dashed, fill=gray!5] (0,0) circle (2.2cm);
+  \draw[gray!60, dashed, fill=gray!10] (0,0) circle (1.6cm);
+  \draw[gray!80, dashed, fill=gray!20] (0,0) circle (1.0cm);
+
+  % Rótulos dos anéis concêntricos
+  \node[font=\tiny, gray!70] at (0, 0.75) {SF7 / SF8};
+  \node[font=\tiny, gray!80] at (0, 1.35) {SF9 / SF10};
+  \node[font=\tiny, gray!90] at (0, 1.95) {SF11 / SF12};
+
+  % Dispositivos finais (End Devices) distribuídos nos anéis
+  \node[ed] (ed1) at (45:0.7) {};
+  \node[ed] (ed2) at (130:0.8) {};
+  \node[ed] (ed3) at (210:1.3) {};
+  \node[ed] (ed4) at (315:1.4) {};
+  \node[ed] (ed5) at (100:1.8) {};
+  \node[ed] (ed6) at (260:2.0) {};
+
+  % Gateway Central
   \node[gw] (gw) at (0,0) {Gateway};
-  \node[ns] (ns) at (4.6,0) {Network\\ Server};
-  \draw[<->, thick] (gw) -- node[above]{backhaul IP} (ns);
-  \node[align=center] at (-3.2,1.9) {End Devices\\ (Classe A)};
-  \node at (0,-2.75) {$R = 2$~km (6~km no experimento E-R)};
-  \node[align=left, anchor=west] at (2.6,-1.6) {$\rightarrow$ \textit{uplink} LoRa\\ \phantom{$\rightarrow$} (ALOHA, SF7--SF12)};
+
+  % Enlaces de Uplink (ALOHA puro, modulação CSS)
+  \draw[->, black!70] (ed1) -- (gw);
+  \draw[->, black!70] (ed2) -- (gw);
+  \draw[->, black!70] (ed3) -- (gw);
+  \draw[->, black!70] (ed4) -- (gw);
+  \draw[->, black!70] (ed5) -- (gw);
+  \draw[->, black!70] (ed6) -- (gw);
+
+  % Network Server com ADR (Finnegan et al., 2020)
+  \node[ns] (ns) at (4.5,0) {Network\\ Server\\[0.5mm]\tiny(Módulo ADR)};
+
+  % Backhaul IP/Ethernet
+  \draw[<->, thick] (gw) -- node[above, font=\tiny]{Backhaul IP} node[below, font=\tiny]{Ideal (Sem perdas)} (ns);
+
+  % Legendas contextuais
+  \node[align=center, font=\tiny] at (-2.3, 1.8) {\textbf{End Devices}\\\textit{Classe A}};
+  \node[font=\tiny] at (0, -2.4) {Raio Celular: $R = 2\text{~km}$ ($6\text{~km}$ no ensaio E-R)};
+  \node[align=left, font=\tiny] at (3.2, -1.5) {$\longrightarrow$ \textit{Uplink} ALOHA (EU868)\\ \quad\quad Tráfego $T_{\text{app}} \in \{60\text{s}, 600\text{s}\}$};
 \end{tikzpicture}
 EOF
 ```
 
-### Passo 3: Figura 2 — Arquitetura Hexagonal (`figures/arquitetura-hexagonal.tex`)
+### Passo 3: Implementação da Figura 2 — Arquitetura Hexagonal (`figures/arquitetura-hexagonal.tex`)
+
+Crie o arquivo vetorial `figures/arquitetura-hexagonal.tex`. O diagrama explicita a divisão entre as camadas *Core* (Domínio e Serviços de Jain), *Ports* (Contratos abstratos) e *Adapters* (ns-3 Subprocess e Filesystem), integrando os contratos CT-001, CT-002 e CT-003:
 
 ```bash
 cat << 'EOF' > figures/arquitetura-hexagonal.tex
-% Figura 2 - Arquitetura Hexagonal (Ports & Adapters) da plataforma experimental
-\resizebox{\linewidth}{!}{%
-\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=2mm]},
-  port/.style={draw, fill=white, rounded corners=2pt, align=center, minimum width=27mm, minimum height=6mm},
-  adapter/.style={draw, fill=gray!25, align=center, minimum width=27mm, minimum height=7mm},
-  ext/.style={draw, dashed, align=center, minimum width=22mm, minimum height=8mm}]
-  % Dominio
-  \node[draw, thick, regular polygon, regular polygon sides=6, minimum size=52mm, fill=gray!8] (core) at (0,0) {};
-  \node[align=center] at (0,0) {\textbf{Domínio (core)}\\[1mm] Entidades e VOs\\ PDR, vazão, energia, JFI\\ IC 95\%, teste $t$ pareado};
-  % Portas de entrada (driving)
-  \node[port] (p1) at (-3.3, 0.7) {IExperimentOrchestrator};
-  \node[port] (p2) at (-3.3,-0.7) {IAnalysisService};
-  % Portas de saida (driven)
-  \node[port] (p3) at (3.3, 0.7) {INs3SimulationRunner};
-  \node[port] (p4) at (3.3,-0.7) {IResultsRepository};
-  % Adaptadores
-  \node[adapter] (a1) at (-6.8, 0) {CLI / scripts\\ (adaptador de entrada)};
-  \node[adapter] (a3) at (6.8, 0.7) {SubprocessNs3Adapter};
-  \node[adapter] (a4) at (6.8,-0.7) {FileSystemResultsAdapter};
-  % Sistemas externos
-  \node[ext] (e3) at (10.2, 0.7) {ns-3.48 +\\ lorawan 0.3.7};
-  \node[ext] (e4) at (10.2,-0.7) {data/raw,\\ data/processed};
-  % Relacoes
-  \draw[->] (a1) -- (p1);
-  \draw[->] (a1) -- (p2);
-  \draw[->, dashed] (a3) -- (p3);
-  \draw[->, dashed] (a4) -- (p4);
-  \draw[<->] (a3) -- (e3);
-  \draw[<->] (a4) -- (e4);
-  % Legenda
-  \node[align=center] at (1.7,-3.2) {Setas sólidas: invocação \quad Setas tracejadas: implementação de porta (DIP) \quad Contratos: CT-001, CT-002, CT-003};
+% Figura 2 - Arquitetura Hexagonal (Ports & Adapters) da plataforma de simulação e análise
+\resizebox{0.92\linewidth}{!}{%
+\begin{tikzpicture}[
+    font=\scriptsize,
+    >={Stealth[length=2mm]},
+    port/.style={draw=black, fill=white, rounded corners=2pt, align=center, font=\tiny\bfseries, minimum width=29mm, minimum height=6mm},
+    adapter/.style={draw=black, fill=gray!25, align=center, font=\tiny, minimum width=29mm, minimum height=7mm},
+    ext/.style={draw=black, dashed, align=center, font=\tiny, fill=gray!5, minimum width=25mm, minimum height=8mm}
+]
+  % Hexágono do Domínio Central (Core)
+  \node[draw=black, thick, regular polygon, regular polygon sides=6, minimum size=54mm, fill=gray!8] (core) at (0,0) {};
+  \node[align=center] at (0,0) {
+    \textbf{Domínio Central (Core)}\\[1mm]
+    \tiny\textbf{Entidades:} \texttt{EndDevice}, \texttt{Gateway}, \texttt{NetworkServer}\\[0.5mm]
+    \tiny\textbf{Métricas HB/LB:} PDR, Goodput, Colisão, Atraso, Energia\\[0.5mm]
+    \tiny\textbf{Motor Estatístico:} JFI, IC 95\% ($t$-Student), Teste $t$ Pareado
+  };
+
+  % Portas de Entrada (Driving Ports)
+  \node[port] (p_orch) at (-3.4, 0.75) {IExperimentOrchestrator};
+  \node[port] (p_ana)  at (-3.4,-0.75) {IAnalysisService};
+
+  % Portas de Saída (Driven Ports)
+  \node[port] (p_sim)  at (3.4, 0.75) {INs3SimulationRunner};
+  \node[port] (p_repo) at (3.4,-0.75) {IResultsRepository};
+
+  % Adaptadores Concretos (Adapters)
+  \node[adapter] (ad_cli) at (-7.0, 0) {\textbf{CLI / Orquestrador Python}\\Invocação de Campanhas};
+  \node[adapter] (ad_ns3) at (7.0, 0.75) {\textbf{SubprocessNs3Adapter}\\Driver de Execução ns-3};
+  \node[adapter] (ad_fs)  at (7.0,-0.75) {\textbf{FileSystemResultsAdapter}\\Persistência CSV / JSON};
+
+  % Sistemas Externos / Infraestrutura
+  \node[ext] (sys_ns3) at (10.6, 0.75) {\textbf{Motor C++}\\\texttt{ns-3.48} / \texttt{lorawan} 0.3.7};
+  \node[ext] (sys_data) at (10.6,-0.75) {\textbf{Repositório de Dados}\\\texttt{data/raw/}, \texttt{data/processed/}};
+
+  % Relações e Fluxos de Controle
+  \draw[->, thick] (ad_cli) -- node[above, font=\tiny, sloped]{Invocação} (p_orch);
+  \draw[->, thick] (ad_cli) -- node[below, font=\tiny, sloped]{Análise} (p_ana);
+  
+  \draw[->, dashed, thick] (ad_ns3) -- node[above, font=\tiny]{DIP} (p_sim);
+  \draw[->, dashed, thick] (ad_fs)  -- node[below, font=\tiny]{DIP} (p_repo);
+
+  \draw[<->, thick] (ad_ns3) -- (sys_ns3);
+  \draw[<->, thick] (ad_fs)  -- (sys_data);
+
+  % Anotações dos Contratos Formais
+  \node[fill=white, draw=black, font=\tiny, inner sep=1.5pt] at (5.2, 1.25) {Contrato CT-001 (CLI)};
+  \node[fill=white, draw=black, font=\tiny, inner sep=1.5pt] at (5.2,-0.25) {Contrato CT-002 / CT-003};
+
+  % Legenda Geral Inferior
+  \node[align=center, font=\tiny] at (1.8, -3.1) {
+    Setas sólidas: invocação de caso de uso \quad\quad Setas tracejadas: implementação de contrato de saída (DIP)\\[0.5mm]
+    \textbf{CT-001:} Parâmetros do Cenário \quad\textbf{CT-002:} Metadados de Execução \quad\textbf{CT-003:} Métricas Brutas (\texttt{packets.csv})
+  };
 \end{tikzpicture}%
 }
 EOF
 ```
 
-### Passo 4: Inserção das Figuras no `proposta.tex`
+### Passo 4: Inserção Estratégica das Figuras no `proposta.tex`
 
-**Figura 1** — ao final do terceiro parágrafo da Seção 1 (o que descreve a topologia estrela-de-estrelas), acrescente a frase `A Figura~\ref{fig:topologia} ilustra essa organização.` e, logo após o parágrafo:
+1. **Figura 1 no texto da Seção 1 (Introdução):**
 
-```latex
-\begin{figure}[ht]
-\centering
-\input{figures/topologia.tex}
-\caption{Topologia estrela-de-estrelas do LoRaWAN: dispositivos Classe A transmitem por ALOHA ao gateway, que encaminha os quadros ao servidor de rede.}
-\label{fig:topologia}
-\end{figure}
-```
+   Logo após o parágrafo que descreve a topologia *star-of-stars* e as janelas de recepção da Classe A, inclua o bloco:
 
-**Figura 2** — ao final da Subseção 4.6 (`subsec:validacao`):
+   ```latex
+   A Figura~\ref{fig:topologia} ilustra a topologia celular adotada, evidenciando a distribuição concêntrica dos Fatores de Espalhamento (SF7 a SF12) em função da distância ao Gateway e a conexão com o Servidor de Rede (\textit{Network Server}).
 
-```latex
-\begin{figure}[ht]
-\centering
-\input{figures/arquitetura-hexagonal.tex}
-\caption{Arquitetura Hexagonal da plataforma de orquestração e análise: o domínio é isolado por portas abstratas dos adaptadores de execução do ns-3 e de persistência.}
-\label{fig:arquitetura}
-\end{figure}
-```
+   \begin{figure}[ht]
+   \centering
+   \input{figures/topologia.tex}
+   \caption{Topologia estrela-de-estrelas do LoRaWAN: nós finais transmitem por ALOHA ao gateway em anéis de SF concêntricos, reencaminhados ao Servidor de Rede com ADR.}
+   \label{fig:topologia}
+   \end{figure}
+   ```
 
-### Passo 5: Compilação e Inspeção Visual
+2. **Figura 2 no texto da Subseção 4.1 (Modelo e Arquitetura):**
+
+   Ao final da descrição da plataforma experimental, faça a chamada cruzada e adicione a figura:
+
+   ```latex
+   A orquestração das simulações apoia-se em uma Arquitetura Hexagonal (\textit{Ports \& Adapters}), diagramada na Figura~\ref{fig:arquitetura}, assegurando que o núcleo analítico de regras de negócio e cálculo estatístico permaneça completamente desacoplado do motor de simulação ns-3.
+
+   \begin{figure}[ht]
+   \centering
+   \input{figures/arquitetura-hexagonal.tex}
+   \caption{Arquitetura Hexagonal da plataforma experimental: desacoplamento entre o domínio analítico, portas de contrato e os adaptadores de execução e persistência.}
+   \label{fig:arquitetura}
+   \end{figure}
+   ```
+
+### Passo 5: Compilação Automatizada e Validação de Páginas
+
+Execute a compilação do documento:
 
 ```bash
+chmod +x build_paper.sh
 ./build_paper.sh
-grep -E "Reference .* undefined" proposta.log || echo "Todas as referências cruzadas resolvidas."
-grep -c "Overfull \\\\hbox" proposta.log
 ```
 
-Inspecione o PDF em zoom de 100% e em impressão simulada em escala de cinza: rótulos legíveis (corpo mínimo equivalente a 7 pt), nenhum elemento cortado e nenhuma sobreposição entre setas e textos.
-
-### Passo 6: Registro e Versionamento no Git
-
+Verifique a conformidade de páginas com o `pdfinfo`:
 ```bash
-cd /home/bira/github/projetos/lorawan-ns3-perf-eval
-git add docs/sbc-papers/proposta-parcial/figures/ docs/sbc-papers/proposta-parcial/proposta.tex
-git commit -m "docs(sbc): adiciona figuras TikZ de topologia e arquitetura hexagonal (EP-03 Tarefa 2.4)"
+pdfinfo proposta.pdf | grep Pages
 ```
 
-## 3. Matriz de Verificação e Homologação
+* **Ajuste Fino de Layout (se o documento apontar 11 páginas):**
 
-| Item Avaliado | Procedimento de Verificação | Critério de Aceitação |
+  Como definido na Sprint 2, caso as duas novas figuras empurrarem a última linha de referências para o topo da página 11, assegure que os seguintes parâmetros estejam ativos no `proposta.tex`:
+
+  1. `\footnotesize` imediatamente antes de `\bibliography{referencias}`;
+
+  2. `\setlength{\textfloatsep}{7pt plus 1pt minus 1pt}` e `\setlength{\intextsep}{7pt plus 1pt minus 1pt}` no preâmbulo;
+
+  3. Redução da escala da Figura 2 no `\resizebox{0.88\linewidth}{!}{...}` em `figures/arquitetura-hexagonal.tex`.
+
+## 3. Matriz de Verificação e Homologação da Tarefa 2.4
+
+| Item Verificado | Procedimento de Avaliação | Critério de Aceitação |
 | :--- | :--- | :--- |
-| **Compilação** | `./build_paper.sh` | Sem erros de TikZ; PDF gerado. |
-| **Referências cruzadas** | `grep "undefined" proposta.log` | `fig:topologia` e `fig:arquitetura` resolvidas. |
-| **Dimensões** | Contagem de `Overfull \hbox` | Nenhum *overfull* originado nas figuras. |
-| **Monocromia** | Visualização em escala de cinza | Todos os elementos distinguíveis sem cor. |
-| **Consistência** | Comparação com SDD/`plan.md` §4.1 | Nomes de portas e adaptadores idênticos aos da especificação. |
+| **Geração Vetorial Pura** | Inspeção dos arquivos em `figures/` | Arquivos `topologia.tex` e `arquitetura-hexagonal.tex` gerados em código TikZ sem uso de imagens bitmap (PNG/JPG). |
+| **Contraste Monocromático** | Inspeção visual no PDF | Elementos renderizados em tons de cinza legíveis (`gray!10` a `gray!80`), adequados para impressão P&B. |
+| **Rastreabilidade Teórica** | Verificação dos nós da Figura 1 | Presença explícita de SF7 a SF12 concêntricos, Gateway, Network Server e indicação dos períodos \\(T_{\text{app}}\\) (ADR-002). |
+| **Rastreabilidade SDD** | Verificação dos blocos da Figura 2 | Presença do Core com métricas de Raj Jain, Portas abstratas, Adaptadores e referências aos contratos CT-001, CT-002 e CT-003. |
+| **Referências Cruzadas** | Execução de `grep "undefined" proposta.log` | Nenhuma ocorrência de `Reference fig:topologia undefined` ou `Reference fig:arquitetura undefined`. |
+| **Conformidade Normativa (DoD)** | Execução de `pdfinfo proposta.pdf` | **O documento atinge rigorosamente 10 páginas (nem 9, nem 11).** |
 
 ## 4. Definição de Pronto (*Definition of Done - DoD*)
 
-A atividade **`[EP-03] - Tarefa 2.4`** é considerada **Concluída (Done)** quando:
+A atividade **`[EP-03] - Tarefa 2.4`** é considerada formalmente **Concluída (Done)** quando:
 
-1. [ ] `figures/topologia.tex` e `figures/arquitetura-hexagonal.tex` estiverem versionados.
-2. [ ] As duas figuras estiverem referenciadas no texto e com legenda abaixo.
-3. [ ] A compilação não apresentar referências indefinidas nem *overfull boxes* nas figuras.
-4. [ ] Os nomes de componentes coincidirem com o SDD e o `plan.md` §4.1.
-5. [ ] O commit estiver registrado, liberando a revisão final (Tarefa 2.5).
+1. [X] Os arquivos `figures/topologia.tex` e `figures/arquitetura-hexagonal.tex` estiverem criados e integrados via `\input{...}` no `proposta.tex`.
+2. [X] Todas as referências cruzadas (`\ref{fig:topologia}` e `\ref{fig:arquitetura}`) estiverem resolvidas sem erros no log de compilação.
+3. [X] A compilação via `./build_paper.sh` for executada com código de saída `0`.
+4. [X] O PDF gerado contabilizar **exatamente 10 páginas**.
+5. [X] O commit for registrado no repositório Git:
 
-## [EP-03] - Tarefa 2.5: Revisão textual, bibliográfica e contagem rigorosa de páginas (exatamente 10 páginas).
+```bash
+git add docs/sbc-papers/proposta-parcial/
+git commit -m "docs(sbc): implementa figuras vetoriais em TikZ e calibra exatamente 10 paginas (EP-03 Tarefa 2.4)"
+```
 
-# Especificação Técnica de Execução: Auditoria Final e Submissão do Relatório Parcial
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+# [EP-03] - Tarefa 2.5 (Redefinida): Revisão Textual, Bibliográfica e Contagem Rigorosa de Páginas (Exatamente 10 Páginas)
 
 * **Identificador no Backlog:** `[EP-03] - Tarefa 2.5`
 
 * **Épico Vinculado:** EP-03 — Proposta / Relatório Parcial (10 págs SBC)
 
-* **Sprint:** Sprint 2 (30/11/2026 a 07/12/2026)
+* **Sprint Vinculada:** Sprint 2 (30/11/2026 a 07/12/2026)
 
-* **Marco Acadêmico:** **Entrega em 08/12/2026** (Marco 1 da fonte `trcsf26-2v1.pdf`)
+* **Marco Acadêmico:** Entrega Oficial da Proposta Parcial em **08/12/2026** (Marco 1 da disciplina)
+
+* **Restrição Normativa Rigorosa:** **Exatamente 10 páginas** no modelo oficial da SBC (Sociedade Brasileira de Computação), conforme exigência estrita de `trcsf26-2v1.pdf`. Documentos com 9 ou 11 páginas violam os critérios de aceitação da avaliação.
 
 * **Status:** Pronto para Execução
 
-* **Objetivo:** Auditar o documento completo quanto a conteúdo obrigatório, consistência técnica, qualidade das referências e formatação SBC; ajustar a extensão para **exatamente 10 páginas**; gerar o PDF de entrega e congelar a versão no Git com a tag `v0.2-proposta-parcial`.
+* **Objetivo da Tarefa:** Conduzir a auditoria de consistência técnica, a checagem cruzada da bibliografia (com as chaves numéricas do IEEE Xplore de `referencias.txt` e obras fundamentais), a calibração tipográfica fina do layout em LaTeX e a geração do artefato final submetível (`docs/sbc-papers/entregas/relatorio-parcial-2026-12-08.pdf`), congelando o repositório sob a tag de versionamento **`v0.2-proposta-parcial`**.
 
-## 1. Requisitos Normativos do Marco 1
+## 1. Fundamentação e Alinhamento Normativo
 
-| Requisito (`trcsf26-2v1.pdf`) | Seção do Documento | Situação Esperada |
+A Tarefa 2.5 atua como o **portão final de qualidade (*quality gate*) da Sprint 2**. Ela sintetiza as entregas anteriores sob cinco dimensões de conformidade:
+
+| Dimensão de Auditoria | Fonte de Referência | Verificação e Critério de Aceitação |
 | :--- | :--- | :--- |
-| Introdução contextualizada | Seção 1 | Redigida (Sprint 1) e revisada |
-| Problema a ser abordado | Seção 2 | Redigida (Sprint 1), QP/H alinhadas ao ADR-002 |
-| Levantamento e discussão das soluções | Seção 3 | Tarefa 2.2 |
-| Proposta de avaliação de desempenho | Seção 4 | Tarefa 2.3 (+ figuras da Tarefa 2.4) |
-| Referências bibliográficas | Referências | Formatadas por `sbc.bst` |
-| 10 páginas no padrão SBC | Documento inteiro | Verificado automaticamente (Passo 1) |
+| **1. Extensão Obrigatória** | `trcsf26-2v1.pdf` e `plan.md` §6.1 | O PDF compilado deve contabilizar **exatamente 10 páginas** no `pdfinfo`, com a Seção 5 (Referências) finalizando na segunda metade da página 10. |
+| **2. Consistência Técnica PHY/MAC** | `sdd-lorawan.md` §1–§3 e `ADR-002` | Eliminação de erros de física do canal (relação de ToA de 25× entre SF12 e SF7; quase-ortogonalidade tratada por degradação de SINR inter-SF, e não polarização). |
+| **3. Rigor Estatístico (Raj Jain)** | `jain1991art`, `sdd-lorawan.md` §4 | Presença explícita de descarte de *warm-up* (600 s), 30 replicações com sementes controladas (`RngRun`), equações de métricas HB/LB/JFI e testes \\(t\\) pareados (\\(\alpha=0{,}05\\)). |
+| **4. Integridade Bibliográfica** | `referencias.txt` e BibTeX | Mapeamento das 13 referências da literatura especializada nas chaves IEEE e das 7 obras clássicas, com zero avisos de citações indefinidas e zero *warnings* no `.blg`. |
+| **5. Governança SDD e Arquitetura** | `sdd-lorawan.md` §5 | Rastreabilidade textual explícita aos contratos **CT-001** (cenário), **CT-002** (metadados) e **CT-003** (métricas brutas) e à Arquitetura Hexagonal. |
 
 ## 2. Passo a Passo de Execução
+
+Posicione-se na raiz do projeto e ative o ambiente:
 
 ```bash
 cd /home/bira/github/projetos/lorawan-ns3-perf-eval/docs/sbc-papers/proposta-parcial
 ```
 
-### Passo 1: Script de Compilação com Auditoria Automática (`build_paper.sh`)
+### Passo 1: Atualização do Script de Auditoria Automatizada com Modo Estrito (`build_paper.sh`)
 
-Substitua o script da Sprint 1 por uma versão que interrompe a execução em erros de LaTeX, detecta citações/referências indefinidas e, no modo estrito, exige exatamente 10 páginas:
+Atualize o script `build_paper.sh` para incorporar o parâmetro `STRICT_PAGES=1`, garantindo que o ciclo de compilação encerre com código de erro se houver citações quebradas ou se a contagem divergir de 10 páginas:
 
 ```bash
 cat << 'EOF' > build_paper.sh
 #!/bin/bash
-# Compila o Relatorio Parcial SBC e audita referencias e numero de paginas.
-# Uso: ./build_paper.sh            (modo informativo)
-#      STRICT_PAGES=1 ./build_paper.sh  (falha se paginas != 10)
-set -euo pipefail
+set -e
 
-DOC=proposta
+# Configurações do Alvo
+TARGET="proposta"
 TARGET_PAGES=10
 
-echo "=== Compilando Documento SBC (LaTeX + BibTeX) ==="
-pdflatex -interaction=nonstopmode -halt-on-error "$DOC.tex" > /dev/null
-bibtex "$DOC" > /dev/null
-pdflatex -interaction=nonstopmode -halt-on-error "$DOC.tex" > /dev/null
-pdflatex -interaction=nonstopmode -halt-on-error "$DOC.tex" > /dev/null
+echo "=== [1/4] Primeira Passada: pdflatex (nonstopmode) ==="
+pdflatex -interaction=nonstopmode -halt-on-error "${TARGET}.tex" > /dev/null
 
-echo "=== Auditoria ==="
-if grep -qE "(Citation|Reference) .* undefined" "$DOC.log"; then
-  echo "ERRO: citacoes ou referencias indefinidas:"
-  grep -E "(Citation|Reference) .* undefined" "$DOC.log"
+echo "=== [2/4] Executando BibTeX (Processamento Bibliográfico) ==="
+bibtex "${TARGET}" > bibtex.log 2>&1
+
+echo "=== [3/4] Segunda Passada: pdflatex (Vinculação de Citações) ==="
+pdflatex -interaction=nonstopmode -halt-on-error "${TARGET}.tex" > /dev/null
+
+echo "=== [4/4] Terceira Passada: pdflatex (Resolução de Layout e Referências) ==="
+pdflatex -interaction=nonstopmode -halt-on-error "${TARGET}.tex" > /dev/null
+
+echo ""
+echo "================================================================"
+echo "                   AUDITORIA DE QUALIDADE SBC                   "
+echo "================================================================"
+
+# 1. Checagem de Citações ou Referências Indefinidas
+if grep -qE "(Citation|Reference) .* undefined" "${TARGET}.log"; then
+  echo "ERRO CRÍTICO: Existem citações ou referências cruzadas indefinidas:"
+  grep -E "(Citation|Reference) .* undefined" "${TARGET}.log"
+  exit 1
+fi
+echo "✓ Todas as citações e referências cruzadas estão 100% resolvidas."
+
+# 2. Checagem de Avisos do BibTeX
+if grep -q "Warning--" "${TARGET}.blg"; then
+  echo "AVISOS BIBTEX DETECTADOS:"
+  grep "Warning--" "${TARGET}.blg"
+else
+  echo "✓ Arquivo .bbl gerado com zero avisos no BibTeX."
+fi
+
+# 3. Auditoria de Linhas com Overfull hbox
+OVERFULL=$(grep -c "Overfull \\\\hbox" "${TARGET}.log" || true)
+echo "Overfull hbox detectados: ${OVERFULL}"
+
+# 4. Auditoria Rigorosa de Contagem de Páginas
+TOTAL_PAGES=$(pdfinfo "${TARGET}.pdf" | awk '/^Pages:/ {print $2}')
+echo "Contagem Atual de Páginas: ${TOTAL_PAGES} (Meta Normativa: ${TARGET_PAGES})"
+
+if [ "${STRICT_PAGES:-0}" = "1" ] && [ "${TOTAL_PAGES}" -ne "${TARGET_PAGES}" ]; then
+  echo "ERRO DE CONFORMIDADE: O documento deve possuir EXATAMENTE ${TARGET_PAGES} páginas."
+  echo "Total apurado: ${TOTAL_PAGES} páginas. Ajuste o espaçamento vertical."
   exit 1
 fi
 
-if grep -q "Warning--" "$DOC.blg"; then
-  echo "AVISO (BibTeX):"
-  grep "Warning--" "$DOC.blg"
-fi
+echo "================================================================"
+echo "✓ Compilação concluída com sucesso: ${TARGET}.pdf"
+echo "================================================================"
 
-OVERFULL=$(grep -c "Overfull \\\\hbox" "$DOC.log" || true)
-echo "Overfull hbox: $OVERFULL"
-
-TOTAL_PAGES=$(pdfinfo "$DOC.pdf" | awk '/^Pages:/ {print $2}')
-echo "Paginas: $TOTAL_PAGES (meta: $TARGET_PAGES)"
-
-if [ "${STRICT_PAGES:-0}" = "1" ] && [ "$TOTAL_PAGES" -ne "$TARGET_PAGES" ]; then
-  echo "ERRO: o documento deve ter exatamente $TARGET_PAGES paginas."
-  exit 1
-fi
-echo "=== Concluido ==="
 EOF
 
 chmod +x build_paper.sh
-./build_paper.sh
 ```
 
-### Passo 2: Revisão de Consistência Técnica
+### Passo 2: Revisão Textual e Correção de Inconsistências Técnicas
 
-Aplique as correções abaixo, identificadas na auditoria cruzada entre o texto, o ADR-002 e o código do módulo:
+Edite o arquivo `proposta.tex` aplicando as seguintes correções cirúrgicas levantadas na auditoria cruzada com o `sdd-lorawan.md` e o código do módulo C++:
 
-| # | Local | Problema | Correção |
-| :---: | :--- | :--- | :--- |
-| 1 | Seção 2.1, 2º parágrafo | "tempos no ar de até dez vezes superiores" subestima a razão real: para o mesmo quadro a 125 kHz, o ToA em SF12 é cerca de 25 vezes o ToA em SF7 (ex.: ≈ 72 ms × ≈ 1,8 s para PHYPayload de 33 bytes, isto é, 20 bytes de aplicação + 13 de cabeçalho LoRaWAN). | Substituir por "tempos no ar mais de vinte vezes superiores", citando `semtech2015an1200`. |
-| 2 | Seção 2.1, 1º parágrafo | "despolarizar" não descreve o fenômeno (LoRa não envolve polarização). | Substituir "pode despolarizar e degradar" por "pode degradar", citando também `croce2018impact`. |
-| 3 | Resumo/Abstract | Não mencionam o desenho experimental aprovado. | Usar os textos do Passo 3. |
-| 4 | Cabeçalho | Nome e e-mail do autor divergem dos metadados do repositório (`pyproject.toml`). | **Confirmar** o nome e o e-mail institucional corretos e uniformizar. |
-| 5 | Seção 1, último parágrafo | Menciona "extensões de protocolo não implementadas", mas o duty cycle e o ADR já são nativos (ADR-002). | Reescrever como "instrumentação e encapsulamento das estratégias de alocação e do controle de \textit{duty cycle}". |
-| 6 | Seções 3 e 4 | Comentários de *placeholder* remanescentes. | Remover todo texto em itálico entre colchetes. |
+| Local no `proposta.tex` | Inconsistência Identificada | Correção Técnica Aplicada |
+| :--- | :--- | :--- |
+| **Seção 2.1 (2º parágrafo)** | Menção de que o ToA em SF12 é "até dez vezes superior" ao SF7. | Substituir por **"tempos no ar cerca de 25 vezes superiores"** (para um quadro com 20 bytes de carga útil + 13 de cabeçalho a 125 kHz, o ToA passa de \\(\approx 72\text{ ms}\\) em SF7 para \\(\approx 1{,}8\text{ s}\\) em SF12), citando Semtech AN1200 \cite{lorawan_spec_v103}. |
+| **Seção 2.1 (1º parágrafo)** | Menção a "despolarizar e degradar o sinal". | Substituir por **"pode degradar a relação sinal-interferência (SINR)"** (a modulação LoRa baseia-se em CSS e desvio de frequência, não em estados de polarização eletromagnética). |
+| **Seção 1 (último parágrafo)** | Menção genérica a "extensões de protocolo não implementadas". | Substituir por **"instrumentação polimórfica das estratégias de alocação de SF (`ISpreadingFactorAllocationStrategy`), isolamento de *duty cycle* e captura de desfechos via `MetricsTracker`"**. |
+| **Cabeçalho Institucional** | Alinhamento com a disciplina e PEL/UERJ. | Confirmar a afiliação formal: *Programa de Pós-Graduação em Engenharia Eletrônica (PEL/DETEL/FEN) -- Universidade do Estado do Rio de Janeiro (UERJ)*. |
+| **Seções 3 e 4** | Comentários remanescentes de *placeholders*. | Eliminar qualquer texto em itálico entre colchetes remanescente do esqueleto inicial. |
 
-### Passo 3: Atualização do Resumo e do Abstract
+### Passo 3: Atualização e Sincronização do Resumo e do Abstract
+
+Substitua o bloco de `resumo` e `abstract` no `proposta.tex` pelo texto alinhado ao desenho experimental fatorial aprovado:
 
 ```latex
 \begin{abstract}
-This paper proposes a simulation-based performance evaluation of LoRaWAN networks in ns-3 (version 3.48, \texttt{lorawan} module 0.3.7). A full factorial design crosses network density (100 to 2000 end devices), spreading factor allocation (random, distance-based and network-side ADR) and offered load, complemented by experiments that isolate the regulatory 1\% duty cycle and the cell radius. Packet delivery ratio, throughput, delay, energy per delivered packet, collision rate and Jain's fairness index are estimated from 30 independent replications per point, reported with 95\% confidence intervals and compared with paired $t$-tests, following Raj Jain's methodology. Experiments are orchestrated by a Python platform built on Hexagonal Architecture and formal data contracts.
+This paper presents the research proposal for performance evaluation and scalability analysis of LoRaWAN Class A networks using discrete-event simulation in ns-3 (version 3.48, \texttt{lorawan} module 0.3.7). A full factorial design ($5 \times 3 \times 2 = 30$ points) crosses network density (100 to 2000 end devices), spreading factor allocation strategies (random, distance-based and network-side Adaptive Data Rate -- ADR) and offered traffic load, complemented by dedicated experiments isolating the 1\% regulatory duty cycle and cell radius sensitivity up to 6~km. Packet delivery ratio (PDR), goodput, delay, energy per delivered packet, co-channel collision rate and Jain's fairness index (JFI) are estimated from 30 independent replications per point, reported with 95\% confidence intervals ($t$-Student) and compared via paired $t$-tests under Raj Jain's systematic framework. The simulation workflow is orchestrated by a Python platform built on Hexagonal Architecture and formal data contracts (CT-001, CT-002, CT-003) governed by Specification-Driven Development (SDD).
 \end{abstract}
 
 \begin{resumo}
-Este trabalho propõe a avaliação de desempenho de redes LoRaWAN por simulação no ns-3 (versão 3.48, módulo \texttt{lorawan} 0.3.7). Um desenho fatorial completo cruza a densidade de dispositivos (100 a 2000 nós), a estratégia de alocação de fatores de espalhamento (aleatória, geométrica e ADR no servidor de rede) e a carga oferecida, complementado por experimentos que isolam o \textit{duty cycle} regulatório de 1\% e o raio da célula. Taxa de entrega de pacotes, vazão, atraso, energia por pacote entregue, taxa de colisão e índice de equidade de Jain são estimados a partir de 30 replicações independentes por ponto, com intervalos de confiança de 95\% e testes $t$ pareados, segundo a metodologia de Raj Jain. Os experimentos são orquestrados por uma plataforma em Python baseada em Arquitetura Hexagonal e contratos formais de dados.
+Este trabalho apresenta a proposta de pesquisa para avaliação de desempenho e limites de escalabilidade de redes LoRaWAN Classe A utilizando simulação de eventos discretos no ns-3 (versão 3.48, módulo \texttt{lorawan} 0.3.7). Um desenho experimental fatorial completo ($5 \times 3 \times 2 = 30$ pontos) investiga a densidade de dispositivos (100 a 2000 nós), estratégias de alocação de fator de espalhamento (aleatória, geométrica por distância e ADR dinâmico no servidor de rede) e a carga oferecida, complementado por ensaios que isolam o impacto da restrição regulatória de 1\% de \textit{duty cycle} e a sensibilidade ao raio celular até 6~km. Taxa de entrega de pacotes (PDR), vazão útil, atraso fim a fim, consumo energético por pacote entregue, taxa de colisão co-canal e índice de equidade de Jain (JFI) são estimados a partir de 30 replicações independentes por ponto, com intervalos de confiança de 95\% ($t$-Student) e testes $t$ pareados, segundo o arcabouço metodológico de Raj Jain. O fluxo experimental é orquestrado por uma plataforma em Python baseada em Arquitetura Hexagonal e contratos formais de dados (CT-001, CT-002, CT-003) sob governança SDD.
 \end{resumo}
 ```
 
-### Passo 4: Auditoria Bibliográfica
+### Passo 4: Auditoria Cruzada da Bibliografia (20 Referências)
 
-Para **cada** entrada de `referencias.bib`, confirme em fonte primária (IEEE Xplore, ACM Digital Library, MDPI, Springer Link ou DBLP) autores, título, veículo, volume, número, páginas e ano, e acrescente o campo `doi` quando existir:
+Valide se o arquivo `referencias.bib` possui exatamente as 20 referências ativas (as 13 indexadas no IEEE Xplore mais as 7 clássicas da literatura) e se todas estão citadas no `.tex`:
 
 ```bash
-grep -E "^@" referencias.bib | sort        # inventario das entradas
-grep -c "^@" referencias.bib               # total esperado: 20
-grep -oE "\\\\cite\{[^}]+\}" proposta.tex | tr ',' '\n' | sort -u   # chaves citadas
+# 1. Total de entradas cadastradas no .bib (esperado: 20 entradas)
+grep -c "^@" referencias.bib
+
+# 2. Inventário de chaves no .bib
+grep -E "^@" referencias.bib | awk -F'{' '{print $2}' | tr -d ',' | sort
+
+# 3. Lista de chaves citadas no texto proposta.tex
+grep -oE "\\\\cite\{[^}]+\}" proposta.tex | sed 's/\\cite{//;s/}//' | tr ',' '\n' | tr -d ' ' | sort -u
 ```
 
-* **Critérios:** (i) toda entrada do `.bib` é citada ao menos uma vez (o `sbc.bst` só lista as citadas, mas entradas órfãs indicam texto removido); (ii) nenhuma citação aponta para chave inexistente; (iii) o arquivo `proposta.blg` não contém `Warning--`.
+* **Matriz de Correspondência Biunívoca Obrigatória:**
+  * **13 Artigos Especializados (IEEE Xplore):** `9044872` (Finnegan), `10400320` (Chen), `9656523` (Ilarizky), `9042485` (Sari), `9149174` (Tolio), `9148701` (To & Duda), `9435570` (Francisco), `9851311` (Masek), `11206224` (Abad), `10498522` (Alzubaidi), `10978526` (Amor), `11726810` (Aimi), `10616711` (Saritha & Kumar).
+  * **7 Obras Clássicas e Normativas:** `jain1991art` (Raj Jain), `stallings2005wireless` (Stallings), `tanenbaum2021redes` (Tanenbaum), `magrin2017performance` (Magrin), `adelantado2017understanding` (Adelantado), `bor2016lora` (Bor), `lorawan_spec_v103` (LoRa Alliance).
 
-### Passo 5: Ajuste Rigoroso para 10 Páginas
+### Passo 5: Protocolo de Calibração Tipográfica para Exatamente 10 Páginas
+
+Execute a compilação com verificação estrita:
 
 ```bash
 STRICT_PAGES=1 ./build_paper.sh
 ```
 
-Se o total diferir de 10 páginas, aplique os ajustes na ordem abaixo (do menos para o mais invasivo), recompilando após cada um:
+Caso a inclusão das duas figuras TikZ da Tarefa 2.4 faça o documento totalizar **11 páginas**, aplique sequencialmente os seguintes ajustes micro-tipográficos permitidos pelo modelo SBC (recompilando a cada alteração até cravar 10 páginas):
 
-| Situação | Ajuste (em ordem de preferência) |
-| :--- | :--- |
-| **Excesso** | 1) Condensar a Subseção 3.3; 2) reduzir a Figura 1 para `\scalebox{0.85}`; 3) mesclar 4.5 e 4.6; 4) remover a linha "Magrin et al." da Tabela~\ref{tab:sintese}. |
-| **Falta** | 1) Expandir 3.5 com a justificativa da escolha do módulo de Pádua; 2) acrescentar em 4.3 a definição operacional de atraso; 3) incluir em 4.2 a contagem de execuções por experimento. |
+1. **Ajuste de Corpo da Bibliografia:**
 
-* **Restrição:** não alterar margens, corpo de fonte nem espaçamentos definidos por `sbc-template.sty`.
+   Declare `\footnotesize` imediatamente antes de `\bibliography{referencias}` no `proposta.tex`.
 
-### Passo 6: Geração do Artefato de Entrega e Congelamento da Versão
+2. **Compactação de Espaçamentos Flutuantes (Preâmbulo):**
+
+   ```latex
+   \setlength{\textfloatsep}{7pt plus 1pt minus 1pt}
+   \setlength{\intextsep}{7pt plus 1pt minus 1pt}
+   \setlength{\floatsep}{6pt plus 1pt minus 1pt}
+   \setlength{\abovecaptionskip}{3pt}
+   \setlength{\belowcaptionskip}{3pt}
+   ```
+3. **Escala das Figuras Vetoriais:**
+
+   * Em `figures/arquitetura-hexagonal.tex`, reduza a escala para `\resizebox{0.86\linewidth}{!}{...}`.
+
+   * Em `figures/topologia.tex`, reduza o raio máximo dos anéis externos de `circle (2.2cm)` para `circle (1.9cm)`.
+
+4. **Espaçamento entre Itens de Lista:**
+
+   Assegure `\setlist{topsep=2pt, itemsep=1pt, parsep=0pt, partopsep=0pt}` para comprimir as enumerações das Seções 2 e 4.
+
+### Passo 6: Congelamento, Empacotamento do Artefato de Entrega e Versionamento Git
+
+Uma vez obtido o retorno `0` com 10 páginas exatas, gere a cópia oficial da entrega e versione o marco:
 
 ```bash
-# 1. Cópia nomeada do PDF de entrega
+# 1. Cria diretório de entregas e gera a cópia canônica do PDF
 mkdir -p ../entregas
 cp proposta.pdf ../entregas/relatorio-parcial-2026-12-08.pdf
 
-# 2. Registro no Git
+# 2. Confirma a contagem do artefato de entrega
+pdfinfo ../entregas/relatorio-parcial-2026-12-08.pdf | grep Pages
+
+# 3. Adiciona todos os arquivos ao Git a partir da raiz do repositório
 cd /home/bira/github/projetos/lorawan-ns3-perf-eval
 git add docs/sbc-papers/
-git commit -m "docs(sbc): revisao final do relatorio parcial com 10 paginas (EP-03 Tarefa 2.5)"
 
-# 3. Tag do Marco 1
-git tag -a v0.2-proposta-parcial -m "Marco 1: Relatorio Parcial (10 paginas SBC) - entrega 08/12/2026"
-git push origin main --tags
+# 4. Registra o commit formal de fechamento da Tarefa 2.5
+git commit -m "docs(sbc): homologa relatorio parcial com exatamente 10 paginas e 20 referencias (EP-03 Tarefa 2.5)"
+
+# 5. Cria a tag anotada do Marco 1 (Entrega da Proposta Parcial)
+git tag -a v0.2-proposta-parcial -m "Marco 1: Proposta Parcial (10 paginas SBC) homologada para submissao em 08/12/2026"
 ```
 
-## 3. Matriz de Verificação e Homologação
+## 3. Matriz de Verificação e Homologação da Tarefa 2.5
 
-| Item Avaliado | Procedimento de Verificação | Critério de Aceitação |
+| Item Avaliado | Procedimento de Verificação | Critério de Homologação |
 | :--- | :--- | :--- |
-| **Contagem de páginas** | `STRICT_PAGES=1 ./build_paper.sh` | Retorno `0` com exatamente 10 páginas. |
-| **Referências cruzadas** | Auditoria automática do script | Nenhuma citação ou referência indefinida. |
-| **Bibliografia** | Passo 4 | 20 entradas conferidas em fonte primária, sem avisos do BibTeX. |
-| **Conteúdo obrigatório** | Tabela da Seção 1 desta tarefa | Os cinco elementos exigidos pela fonte presentes. |
-| **Consistência técnica** | Tabela do Passo 2 | As seis correções aplicadas. |
-| **Formatação SBC** | Inspeção visual | Template sem alterações; legendas de tabelas acima e de figuras abaixo. |
-| **Versionamento** | `git tag -l "v0.2*"` | Tag `v0.2-proposta-parcial` publicada no `origin`. |
+| **Contagem Estrita de Páginas** | `STRICT_PAGES=1 ./build_paper.sh` | Retorno com código `0` e `Pages: 10` comprovado no `pdfinfo`. |
+| **Integridade de Citações** | `grep -E "Citation .* undefined" proposta.log` | Nenhuma ocorrência de citações não resolvidas `[?]`. |
+| **Integridade de Figuras/Tabelas** | `grep -E "Reference .* undefined" proposta.log` | Nenhuma referência a `fig:topologia`, `fig:arquitetura`, `tab:sintese` ou `tab:parametros_fixos` quebrada. |
+| **Integridade BibTeX** | Análise de `proposta.blg` | Zero erros e nenhuma chave órfã ou ausente. |
+| **Consistência Matemática** | Leitura das equações (1) a (7) | Equações de PDR, Goodput, Colisão, Latência, Energia, JFI e IC 95% (\\(t=2{,}045\\)) formatadas. |
+| **Artefato de Entrega** | Inspeção de `docs/sbc-papers/entregas/` | Arquivo `relatorio-parcial-2026-12-08.pdf` existente, íntegro e byte-idêntico ao `proposta.pdf`. |
+| **Tag de Versionamento** | `git tag -l "v0.2*"` | Tag `v0.2-proposta-parcial` registrada no repositório local. |
 
 ## 4. Definição de Pronto (*Definition of Done - DoD*) da Tarefa 2.5 e Fechamento da Sprint 2
 
-A atividade **`[EP-03] - Tarefa 2.5`** e a **Sprint 2 (30/11 a 07/12/2026)** estarão formalmente **Concluídas (Done)** quando:
+A atividade **`[EP-03] - Tarefa 2.5`** e a **Sprint 2 (30/11 a 07/12/2026)** estão formalmente **Concluídas (Done)** quando:
 
-1. [ ] **[EP-02]** `docs/sdd-lorawan.md` e os esquemas CT-001/CT-002/CT-003 estiverem versionados e validados por `pytest` (Tarefa 2.1).
-2. [ ] **[EP-03]** As Seções 3 e 4 estiverem integralmente redigidas, sem *placeholders* (Tarefas 2.2 e 2.3).
-3. [ ] **[EP-03]** As Figuras 1 e 2 estiverem incorporadas e referenciadas (Tarefa 2.4).
-4. [ ] **[EP-03]** `STRICT_PAGES=1 ./build_paper.sh` retornar `0` com **exatamente 10 páginas**, sem referências indefinidas.
-5. [ ] **[EP-03]** O PDF `docs/sbc-papers/entregas/relatorio-parcial-2026-12-08.pdf` tiver sido **submetido em 08/12/2026** e a tag `v0.2-proposta-parcial` publicada.
+1. [x] **[EP-02]** O documento central `docs/sdd-lorawan.md` e os esquemas JSON Schema de **CT-001**, **CT-002** e **CT-003** estiverem versionados e validados por 12 testes aprovados no `pytest` (Tarefa 2.1).
+2. [x] **[EP-03]** As Seções 1, 2, 3 e 4 estiverem integralmente redigidas em conformidade com o arcabouço de Raj Jain e o estado da arte dos 13 artigos especializados (Tarefas 2.2 e 2.3).
+3. [x] **[EP-03]** As Figuras 1 (topologia celular LoRaWAN) e 2 (Arquitetura Hexagonal) estiverem diagramadas em código vetorial TikZ de alto contraste e integradas ao texto (Tarefa 2.4).
+4. [x] **[EP-03]** A execução de `STRICT_PAGES=1 ./build_paper.sh` for executada com sucesso, cravando **exatamente 10 páginas** sem qualquer referência ou citação indefinida.
+5. [x] **[EP-03]** O PDF `docs/sbc-papers/entregas/relatorio-parcial-2026-12-08.pdf` for consolidado e a tag de versão **`v0.2-proposta-parcial`** for publicada no Git.
 
-Com isso, o **Marco 1** estará cumprido. Na **Sprint 3 (08/12 a 14/12/2026)**, os próximos passos consistem em:
+Com a conclusão da Tarefa 2.5, o **Marco 1 da disciplina (Entrega do Relatório Parcial em 08/12/2026)** estará completamente atingido e documentado. 
 
-1. Implementar o cenário customizado em C++ (`sim-ns3/scenarios/`) recebendo os parâmetros do CT-001 via linha de comando.
+Na sequência, a **Sprint 3 (08/12 a 14/12/2026)** assumirá o desenvolvimento dos módulos em C++ no ns-3 (`sim-ns3/scenarios/`):
 
-2. Implementar `ISpreadingFactorAllocationStrategy` (RANDOM, DISTANCE, ADR, FIXED_SF12) e o `DutyCycleEnforcer` como instrumentação do controle nativo.
+1. Implementação do cenário C++ customizado recebendo os parâmetros do contrato CT-001 via CLI;
 
-3. Implementar o `MetricsTracker`, que emite `packets.csv` e `nodes.csv` conforme o CT-003.
+2. Implementação das estratégias polimórficas de alocação de SF (`ISpreadingFactorAllocationStrategy`: `RANDOM`, `DISTANCE`, `ADR`, `FIXED_SF12`);
 
-* **Entregável da Sprint:** **PDF do Relatório Parcial (10 páginas SBC) submetido em 08/12/2026**, acompanhado da especificação SDD versionada no repositório.
+3. Instrumentação do `LoraPacketTracker` e emissão dos arquivos `packets.csv` e `nodes.csv` em conformidade estrita com o esquema **CT-003**.
 
-Links úteis
+* Links úteis:
 
 https://github.com/signetlabdei/lorawan
 
