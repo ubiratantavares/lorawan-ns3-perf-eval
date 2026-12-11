@@ -1,0 +1,29 @@
+include_directories(
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../../model
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../../helper
+)
+
+build_exec(
+  EXECNAME lorawan-eval-scenario
+  EXECNAME_PREFIX scratch_
+  SOURCE_FILES
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../model/sf-allocation-strategy.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../model/duty-cycle-enforcer.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../model/lora-mac-protocol-decorator.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../helper/metrics-tracker.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../scenarios/lorawan-eval-scenario.cc
+  HEADER_FILES
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../model/sf-allocation-strategy.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../model/duty-cycle-enforcer.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../model/lora-mac-protocol-decorator.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../helper/metrics-tracker.h
+  LIBRARIES_TO_LINK
+    ${liblorawan}
+    ${libenergy}
+    ${libbuildings}
+    ${libpoint-to-point}
+    ${libmobility}
+    ${libnetwork}
+    ${libcore}
+  EXECUTABLE_DIRECTORY_PATH ${CMAKE_OUTPUT_DIRECTORY}/scratch/
+)

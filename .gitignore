@@ -267,5 +267,5 @@ docs/sbc-papers/**/*.fls
 docs/sbc-papers/**/*.fdb_latexmk
 
 
-# Simulador ns-3 e seus módulos externos
-/sim-ns3/
+# Simulador ns-3 e seus módulos externos (mantém model/, helper/ e scenarios/ rastreáveis)
+/sim-ns3/ns-3.48/
