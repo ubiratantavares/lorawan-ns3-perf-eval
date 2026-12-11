@@ -1,5 +1,5 @@
 % Figura 2 - Arquitetura Hexagonal (Ports & Adapters) da plataforma de simulação e análise
-\resizebox{0.84\linewidth}{!}{%
+\resizebox{0.90\linewidth}{!}{%
 \begin{tikzpicture}[
     font=\scriptsize,
     >={Stealth[length=2mm]},
@@ -37,8 +37,8 @@
   \node[ext] (sys_data) at (11.1,-0.8) {\textbf{Repositório de Dados}\\\texttt{data/raw/}, \texttt{data/processed/}};
 
   % Relações e Fluxos de Controle
-  \draw[->, thick] (ad_cli) -- node[above, font=\tiny, sloped]{Invocação} (p_orch);
-  \draw[->, thick] (ad_cli) -- node[below, font=\tiny, sloped]{Análise} (p_ana);
+  \draw[->, thick] (ad_cli) -- node[pos=0.42, above=1.5pt, font=\tiny, sloped]{Invocação} (p_orch);
+  \draw[->, thick] (ad_cli) -- node[pos=0.42, below=1.5pt, font=\tiny, sloped]{Análise} (p_ana);
   
   \draw[->, dashed, thick] (ad_ns3) -- node[below, font=\tiny]{DIP} (p_sim);
   \draw[->, dashed, thick] (ad_fs)  -- node[above, font=\tiny]{DIP} (p_repo);
@@ -53,7 +53,7 @@
   % Legenda Geral Inferior
   \node[align=center, font=\tiny] at (1.8, -2.85) {
     Setas sólidas: invocação de caso de uso \quad\quad Setas tracejadas: implementação de contrato de saída (DIP)\\[0.5mm]
-    \textbf{CT-001:} Parâmetros do Cenário \quad\textbf{CT-002:} Metadados de Execução \quad\textbf{CT-003:} Métricas Brutas (\texttt{packets.csv})
+    \textbf{CT-001:} Parâmetros do Cenário \quad\textbf{CT-002:} Metadados de Execução \quad\textbf{CT-003:} Métricas Brutas (\texttt{packets.csv}, \texttt{nodes.csv})
   };
 \end{tikzpicture}%
 }

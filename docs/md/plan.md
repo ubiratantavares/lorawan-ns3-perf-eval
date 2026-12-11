@@ -1,331 +1,190 @@
 # Planejamento Estratégico e Arquitetural: Avaliação de Desempenho de Redes LoRaWAN no ns-3
 
-Este documento estabelece o planejamento estratégico, metodológico e de engenharia de software para a execução do trabalho prático da disciplina de Redes de Computadores Sem Fio (período 2026/2), ministrada pelo Prof. Marcelo Rubinstein no Programa de Pós-Graduação em Engenharia Eletrônica (PEL/DETEL/FEN) da Universidade do Estado do Rio de Janeiro (UERJ).
+Este documento estabelece o planejamento estratégico, metodológico e de engenharia de software do projeto prático da disciplina **Redes de Computadores Sem Fio** (2026/2, Prof. Marcelo Rubinstein), do Programa de Pós-Graduação em Engenharia Eletrônica (PEL/DETEL/FEN) da Universidade do Estado do Rio de Janeiro (UERJ).
 
-O plano estrutura a concepção, implementação e avaliação experimental do projeto centrado na tecnologia LoRaWAN, integrando simulação de eventos discretos em C++ no ns-3, plataforma analítica e orquestradora em Python, e governança orientada por especificações (Specification-Driven Development - SDD), apoiada nos princípios de Programação Orientada a Objetos (POO), SOLID, Clean Code e Arquitetura Hexagonal.
+O projeto avalia o desempenho e a escalabilidade de redes LoRaWAN Classe A integrando simulação de eventos discretos em C++ (ns-3.48), plataforma orquestradora e analítica em Python (Arquitetura Hexagonal), governança por especificação (*Specification-Driven Development* — SDD) e análise estatística segundo Raj Jain.
 
-1. Análise, Verificação e Avaliação da Fonte trcsf26-2v1.pdf
+## 1. Requisitos Normativos da Disciplina (`trcsf26-2v1.pdf`)
 
-A fonte trcsf26-2v1.pdf define as diretrizes regulatórias e os critérios formais para a realização dos trabalhos da disciplina. A análise crítica do documento estabelece as seguintes restrições e marcos obrigatórios:
+A análise das diretrizes formais estabelece as seguintes restrições obrigatórias:
 
-* Modalidade de Execução: Trabalho individual obrigatório.
+- **Modalidade:** trabalho individual obrigatório.
+- **Escopo temático:** avaliação de desempenho por simulação em ns-2 ou ns-3, enquadrado na categoria autorizada "Outros" com foco em redes LPWAN (LoRaWAN).
+- **Marco 1 — Proposta / Relatório Parcial (08/12/2026):**
+  - Extensão obrigatória: **exatamente 10 páginas** no padrão da Sociedade Brasileira de Computação (SBC).
+  - Conteúdo: introdução contextualizada, problema de pesquisa, levantamento e discussão das soluções, metodologia proposta de avaliação de desempenho e referências bibliográficas.
+- **Marco 2 — Relatório Final (25/01/2027):**
+  - Extensão obrigatória: **exatamente 14 páginas** no padrão SBC.
+  - Conteúdo: elementos consolidados da proposta acrescidos da avaliação experimental efetivamente executada (gráficos, tabelas e análise estatística) e conclusão técnica.
 
-* Escopo Temático: Avaliação de desempenho utilizando simulação em ns-2 ou ns-3. O documento lista temas pré-aprovados (TCP em redes sem fio, Roteamento ad hoc, QoS 802.11e EDCA, Modelos de propagação, ZigBee, Bluetooth, VANET 802.11p, Sensores subaquáticos) e autoriza expressamente a categoria "Outros", na qual se insere com total adequação o projeto LoRaWAN como rede LPWAN (Low Power Wide Area Network).
+## 2. Alinhamento Tecnológico: LoRaWAN e ns-3
 
-* Marco 1 — Proposta (Relatório Parcial):
+O protocolo LoRaWAN opera em faixas ISM sub-GHz (868 MHz na Europa; 915 MHz nas Américas), combinando modulação *Chirp Spread Spectrum* (CSS) na camada física com topologia estrela-de-estrelas na camada MAC. Dispositivos finais (*End Devices*) comunicam-se em salto único com *gateways*, que encaminham os quadros brutos ao *Network Server* central.
 
-  * Extensão exigida: 10 páginas.
+### 2.1 Capacidades Nativas do Módulo `lorawan` 0.3.7 no ns-3.48
 
-  * Formato: Padrão da Sociedade Brasileira de Computação (SBC).
+Conforme fixado pelo [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), utiliza-se o módulo aberto `lorawan` v0.3.7 (SignetLab/DEI, Universidade de Pádua) sobre o ns-3.48, que provê nativamente:
 
-  * Conteúdo obrigatório: Introdução contextualizada, problema a ser abordado, levantamento e discussão das soluções, proposta de avaliação de desempenho das soluções e referências bibliográficas.
+- Camada física LoRa com receptores multicanal, matriz de sensibilidade por SF (SF7 a SF12), interferência co-canal, quase-ortogonalidade inter-SF e efeito de captura.
+- Modelos de propagação log-distância e sombreamento correlacionado para cenários urbanos e suburbanos.
+- Camada MAC Classe A com janelas de recepção RX1 e RX2 e controle regulatório de *duty cycle* por sub-banda (`SubBand`).
+- Helpers de alocação de SF (`SetSpreadingFactorsGivenDistribution`, `SetSpreadingFactorsUp`) e adaptação dinâmica (`AdrComponent`).
 
-* Marco 2 — Relatório Final:
+### 2.2 Componentes Implementados pelo Projeto
 
-  * Extensão exigida: 14 páginas.
+Conforme especificado no [ADR-002](../adr/002-desenho-experimental.md) e no [sdd-lorawan.md](sdd-lorawan.md), o projeto desenvolve:
 
-  * Formato: Padrão da SBC.
+1. **Polimorfismo de alocação de SF:** encapsulamento das políticas `RANDOM`, `DISTANCE`, `ADR` e `FIXED_SF12` sob a interface `ISpreadingFactorAllocationStrategy`, distinguindo explicitamente alocação estática por orçamento de enlace (`DISTANCE`) de ADR dinâmico (`ADR`).
+2. **Instrumentação do *duty cycle* regulatório:** camada `DutyCycleEnforcer` para configurar a ativação/desativação do limite de 1% (experimento E-DC) e distinguir adiamentos na MAC de descartes efetivos `DUTY_CYCLE_BLOCKED` ([ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md)).
+3. **Instrumentação desacoplada de métricas (`MetricsTracker`):** captura via callbacks PHY/MAC e exportação padronizada em CSV (`packets.csv` e `nodes.csv`, contrato CT-003).
+4. **Plataforma Python hexagonal:** orquestração paralela de campanhas, validação de contratos JSON Schema, descarte de *warm-up*, inferência estatística e geração de figuras SBC.
 
-  * Conteúdo obrigatório: Todos os elementos do relatório parcial, acrescidos da avaliação experimental efetivamente realizada (gráficos, tabelas, análise crítica detalhada) e conclusão técnica fundamentada.
+*Nota de escopo:* modelagem de Classes B/C e múltiplos gateways permanecem fora do escopo das campanhas experimentais (trabalhos futuros).
 
-A avaliação da fonte confirma que o sucesso acadêmico e técnico do projeto depende de uma clara separação entre a fase de formulação metodológica (atendida pela Proposta de 10 páginas) e a fase de experimentação e inferência estatística (consolidada no Relatório Final de 14 páginas).
+## 3. Governança por Especificação (SDD)
 
-2. Alinhamento Tecnológico: LoRaWAN e o Ecossistema ns-3
+A referência técnica normativa do projeto reside em [sdd-lorawan.md](sdd-lorawan.md), estabelecendo requisitos, domínio, contratos e critérios de aceitação antes da implementação de código.
 
-O LoRaWAN opera nas faixas ISM sub-GHz (868 MHz na Europa e 915 MHz nas Américas), combinando modulação por chirp (CSS - Chirp Spread Spectrum) na camada física com topologia estrela de estrelas na camada MAC. As estações finais comunicam-se em salto único com gateways, os quais encaminham os quadros brutos para um servidor de rede central (Network Server).
+### 3.1 Convenções de Rastreabilidade
 
-2.1 Capacidades Disponíveis no ns-3
+- `RF`: Requisito Funcional.
+- `RNF`: Requisito Não Funcional.
+- `DOM`: Elemento do Modelo de Domínio.
+- `CT`: Contrato de Dados e Integração.
+- `CA`: Critério de Aceitação.
+- `ADR`: *Architecture Decision Record*.
 
-No ecossistema ns-3, o suporte a LoRaWAN é provido pelo módulo aberto de pesquisa lorawan (desenvolvido por Magrin et al. da Universidade de Pádua). Esse módulo disponibiliza:
+### 3.2 Requisitos Funcionais Centrais
 
-* Modelagem da camada física LoRa (transmissores, receptores de gateway multicanal e cálculo de interferência co-canal e ortogonalidade entre Spreading Factors SF7 a SF12).
+Resumo dos requisitos base (catálogo completo `RF-001` a `RF-009` em [sdd-lorawan.md §2](sdd-lorawan.md#2-requisitos-funcionais)):
 
-* Modelos de propagação com desvanecimento log-normal e perda de percurso adaptada para cenários urbanos e suburbanos.
+- **RF-001 (Topologia LPWAN):** configurar 1..*M* gateways e *N* dispositivos em disco bidimensional de raio parametrizável entre 0,1 e 10 km.
+- **RF-002 (Camada Física LoRa):** parametrizar SF7–SF12, largura de banda 125 kHz (v1.0), 3 canais EU868 e potência de transmissão.
+- **RF-003 (Controle Estocástico):** executar com `RngSeed` e `RngRun` explícitos para reprodutibilidade matemática.
+- **RF-004 (Instrumentação MAC/PHY):** registrar transmissões e os seis desfechos padronizados (`SUCCESS`, `COLLISION`, `UNDER_SENSITIVITY`, `NO_MORE_RECEIVERS`, `GW_TX_BUSY` e `DUTY_CYCLE_BLOCKED`).
+- **RF-005 (Exportação Estruturada):** persistir cada execução em diretório isolado com `metadata.json` (CT-002), `packets.csv` e `nodes.csv` (CT-003).
 
-* Mecanismos da classe A do LoRaWAN (abertura estrita de duas janelas temporais de recepção, RX1 e RX2, após transmissões no enlace ascendente).
+### 3.3 Modelo de Domínio (DDD)
 
-2.2 Lacunas Técnicas a Serem Implementadas pelo Projeto
+Conforme [sdd-lorawan.md §4](sdd-lorawan.md#4-modelo-de-domínio):
 
-Conforme exigido pelo escopo do trabalho, os componentes e comportamentos não implementados nativamente na distribuição base do ns-3 serão construídos pelo projeto (ver ADR-002):
+- **Entidades (`DOM-01`):** `EndDeviceNode`, `GatewayNode`, `NetworkServer` e `SimulationRun`.
+- **Objetos de Valor (`DOM-02`):** `LoraCoordinates`, `SpreadingFactor` (SF7..SF12), `BandwidthHz`, `TransmissionPowerDbm`, `PacketStatus` (6 valores), `SfStrategy` (4 valores) e `ConfidenceInterval`.
+- **Agregado (`DOM-03`):** `LoraCellAggregate`.
+- **Serviços de Domínio (`DOM-04`):** `MetricsCalculator` e `StatisticalEngine`.
 
-1. Estratégias de Alocação de Fator de Espalhamento: o módulo `lorawan` 0.3.7 já oferece alocação por distribuição (`SetSpreadingFactorsGivenDistribution`, usada para SF fixo e aleatório), estática por orçamento de enlace (`SetSpreadingFactorsUp`) e ADR dinâmico (`AdrComponent`). O projeto encapsula essas opções sob a interface `ISpreadingFactorAllocationStrategy` e distingue explicitamente alocação estática por RSSI/distância (`DISTANCE`) de ADR dinâmico (`ADR`).
+### 3.4 Contratos de Dados (CT)
 
-2. Camada de Suporte a Classes B e C: Modelagem de beacons periódicos para janelas sincronizadas de recepção (Classe B) e escuta contínua (Classe C) para atuadores. *(Fora do escopo das campanhas; trabalho futuro.)*
+A fronteira entre o orquestrador Python e o motor C++ é regida por três contratos em JSON Schema draft 2020-12 (definição normativa em [sdd-lorawan.md §5](sdd-lorawan.md#5-contratos-de-dados)):
 
-3. Instrumentação do Duty Cycle Regulatório: o controle de 1% por sub-banda já existe no módulo (`SubBand`, trace `CannotSendBecauseDutyCycle`). O projeto não o reimplementa: instrumenta os descartes e permite desabilitá-lo para isolar seu efeito (experimento E-DC).
+- **CT-001 ([ct-001-scenario.schema.json](../../configs/schemas/ct-001-scenario.schema.json)):** parâmetros de uma execução única (`scenario_id`, `duration_seconds`, `warmup_seconds`, `topology`, `lora_settings`, `traffic`, `stochastic`).
+- **CT-002 ([ct-002-metadata.schema.json](../../configs/schemas/ct-002-metadata.schema.json)):** metadados de proveniência (`rng_seed`, `rng_run`, versões ns-3/lorawan, commit Git, `scenario_sha256`, timestamps e `exit_code`).
+- **CT-003 ([ct-003-metrics.schema.json](../../configs/schemas/ct-003-metrics.schema.json)):** esquema tabular de `packets.csv` (11 colunas) e `nodes.csv` (6 colunas).
 
-4. Instrumentação Desacoplada de Métricas: Sistema de tracing e exportação estruturada de eventos das camadas MAC e PHY em formato padronizado (JSON e CSV), viabilizando rastreabilidade experimental completa.
+## 4. Arquitetura de Software
 
-3. Governança por Especificação: Abordagem SDD (Specification-Driven Development)
+A solução divide-se em dois macrocomponentes conectados exclusivamente pelos contratos CT-001, CT-002 e CT-003: o núcleo de simulação em C++ (`sim-ns3/`) e a plataforma Python (`src/`).
 
-Adotando o padrão metodológico formalizado na especificação sdd.md, o projeto LoRaWAN estabelece uma referência técnica única antes de qualquer linha de código ser escrita.
+### 4.1 Arquitetura Hexagonal na Plataforma Python
 
-3.1 Convenções de Nomenclatura e Rastreabilidade
+- **Domínio Central (`src/core/`):** regras de cálculo de métricas (PDR, vazão útil, atraso, energia por pacote entregue, taxa de colisão, descartes por *duty cycle* e JFI) e inferência estatística (média, variância, IC 95% *t*-Student e teste *t* pareado), sem dependências de sistema operacional ou E/S (RNF-007).
+- **Portas de Entrada (`src/ports/driving/`):** `IExperimentOrchestrator` (execução de campanhas) e `IAnalysisService` (análise estatística e geração de figuras SBC).
+- **Portas de Saída (`src/ports/driven/`):** `INs3SimulationRunner` (invocação do simulador) e `IResultsRepository` (leitura e persistência imutável de CSV/JSON).
+- **Adaptadores (`src/adapters/`):** CLI de entrada, `SubprocessNs3Adapter` (execução desacoplada do binário ns-3), `FileSystemResultsAdapter` (persistência sem sobrescrita) e gerador de figuras SBC (`matplotlib`/`seaborn`).
 
-* RF: Requisito Funcional.
+### 4.2 Diretrizes de SOLID e Clean Code no Núcleo C++
 
-* RNF: Requisito Não Funcional.
+- **SRP:** separação estrita entre configuração de cenário, alocação de SF (`ISpreadingFactorAllocationStrategy`), instrumentação de *duty cycle* (`DutyCycleEnforcer`) e rastreamento de eventos (`MetricsTracker`).
+- **OCP:** adição de novas políticas de SF sem alteração do código do cenário principal.
+- **DIP:** dependência de abstrações para estratégias de alocação e modelos de propagação do ns-3.
+- **Clean Code:** funções curtas (< 20 linhas), gerenciamento de memória via ponteiros inteligentes (`ns3::Ptr` / `std::shared_ptr`), compilação sem warnings no perfil `optimized` e formatação compatível com `.clang-format` do ns-3 (RNF-004).
 
-* DOM: Elemento do Modelo de Domínio.
+## 5. Metodologia de Avaliação de Desempenho (Raj Jain)
 
-* CT: Contrato de Dados e Integração.
-
-* CA: Critério de Aceitação.
-
-* ADR: Architecture Decision Record.
-
-3.2 Requisitos Funcionais Centrais
-
-* RF-001 (Configuração da Topologia LPWAN): O sistema deve configurar gateways e dispositivos finais distribuídos no espaço bidimensional com raio de cobertura parametrizável (1 a 10 km).
-
-* RF-002 (Parametrização da Camada Física LoRa): O sistema deve permitir a configuração do Fator de Espalhamento (SF7 a SF12), largura de banda (125, 250 ou 500 kHz), frequência de canal e potência de transmissão.
-
-* RF-003 (Execução com Controle Estocástico): O sistema deve suportar execuções controladas via semente aleatória (SimulationSeed) e identificador de replicação (RngRun), garantindo reprodutibilidade matemática.
-
-* RF-004 (Instrumentação de Camada MAC): O sistema deve registrar eventos de transmissão, colisão no ar por sobreposição de SF, descartes por limite de duty cycle e recepções bem-sucedidas no Gateway.
-
-* RF-005 (Exportação Estruturada): Ao término da simulação, os dados brutos devem ser salvos em diretório isolado contendo arquivos de métricas e metadados de execução (metadata.json).
-
-3.3 Modelo de Domínio (DDD)
-
-A modelagem orientada a objetos do domínio LoRaWAN é composta por:
-
-* Entidades: EndDeviceNode (identificador, classe A/B/C, bateria residual), GatewayNode (demoduladores paralelos, coordenadas), NetworkServer (gerenciador central de deduplicação e ADR).
-
-* Objetos de Valor (Value Objects): LoraCoordinates (posição espacial imutável), SpreadingFactor (enumeração SF7..SF12), BandwidthHz, TransmissionPowerDbm, LoraFrame (quadro físico com estampa de tempo, canal e payload).
-
-* Agregado: LoraCellAggregate (coordena a relação espacial entre um conjunto de End Devices e seus Gateways associados).
-
-3.4 Contratos de Dados (CT)
-
-Para garantir desacoplamento absoluto entre o orquestrador em Python e o motor em C++, os seguintes contratos estruturados são estabelecidos:
-
-* CT-001 (Arquivo de Cenário - YAML/JSON):
-
-  * scenario_id: Identificador único do cenário.
-
-  * duration_seconds: Tempo total de simulação.
-
-  * topology: Parâmetros do raio da célula, número de gateways e quantidade de nós.
-
-  * lora_settings: Banda base, canais habilitados e estratégia de alocação de SF (Fixo, Aleatório ou ADR).
-
-* CT-002 (Metadados de Execução - JSON):
-
-  * Registro de semente aleatória (seed), replicação (run), versão do ns-3, hash do código fonte Git e estampa de tempo da execução.
-
-* CT-003 (Métricas Brutas de Saída - CSV):
-
-  * Colunas padronizadas: verifique a referência `./docs/md/sdd-lorawan.md §5`
-
-4. Arquitetura de Software: POO, SOLID, Clean Code e Arquitetura Hexagonal
-
-A solução divide-se em dois macrocomponentes desacoplados: o Núcleo de Simulação (C++) e a Plataforma Analítica e Orquestradora (Python), conectados exclusivamente pelos contratos de dados.
-
-4.1 Arquitetura Hexagonal (Ports & Adapters) na Plataforma Python
-
-A orquestração e o processamento de resultados em Python são construídos sobre uma arquitetura hexagonal estrita:
-
-* Domínio Central (Inside):
-
-  * Entidades e regras de agregação de métricas (cálculo de vazão, taxa de entrega de pacotes - PDR, energia consumida por bit útil entregue).
-
-  * Serviços de domínio estatístico (cálculo de intervalos de confiança, teste t pareado e teste de normalidade).
-
-* Portas de Entrada (Driving Ports):
-
-  * IExperimentOrchestrator: Interface para execução parametrizada de campanhas experimentais.
-
-  * IAnalysisService: Interface para geração de tabelas e figuras no padrão SBC.
-
-* Portas de Saída (Driven Ports):
-
-  * INs3SimulationRunner: Interface abstrata para invocação do binário de simulação C++.
-
-  * IResultsRepository: Interface para leitura e persistência de arquivos CSV e JSON.
-
-* Adaptadores (Adapters):
-
-  * SubprocessNs3Adapter: Implementa a execução do ns-3 via linha de comando, capturando saídas de log sem acoplamento direto de bibliotecas.
-
-  * FileSystemResultsAdapter: Manipula a persistência e isolamento dos arquivos brutos em disco.
-
-4.2 Diretrizes de SOLID e Clean Code no Núcleo C++
-
-* Princípio da Responsabilidade Única (SRP): Classes especializadas para cada função de rede. A classe LoraMacProtocol gerencia apenas temporizações e janelas de recepção; a classe PropagationModel resolve apenas equações de atenuação; e MetricsTracker cuida exclusivamente do registro de eventos.
-
-* Princípio Aberto/Fechado (OCP): Novos algoritmos de alocação de Fator de Espalhamento são introduzidos através da implementação de uma interface abstrata ISpreadingFactorAllocationStrategy, sem alterar a máquina de estados central do rádio.
-
-* Princípio da Inversão de Dependência (DIP): O simulador depende de interfaces abstratas de canais de comunicação, permitindo alternar entre modelos de canal livre e canais com sombreamento e interferência urbana.
-
-* Clean Code: Funções pequenas (menos de 20 linhas), nomes autoexplicativos sem codificação húngara, tratamento defensivo de ponteiros via smart pointers (std::shared_ptr / ns3::Ptr) e ausência de efeitos colaterais ocultos.
-
-5. Metodologia de Avaliação de Desempenho (Arcabouço de Raj Jain)
-
-O planejamento experimental e a análise de resultados apoiam-se rigorosamente na taxonomia do livro The Art of Computer Systems Performance Analysis do Prof. Raj Jain:
-
-5.1 Seleção Sistemática de Métricas
-
-* Higher is Better (HB):
-
-  * Taxa de Entrega de Pacotes (PDR - Packet Delivery Ratio): Razão entre pacotes recebidos pelo Network Server e pacotes gerados pelos End Devices.
-
-  * Vazão Efetiva da Rede (Throughput Global em bps): Total de bits úteis entregues por unidade de tempo.
-
-* Lower is Better (LB):
-
-  * Atraso Fim a Fim (Latency em ms): Intervalo entre o início da transmissão no nó sensor e a recepção no servidor de rede.
-
-  * Consumo de Energia por Pacote Útil (Joules): Energia gasta pelo transmissor dividida pelo número de pacotes com sucesso.
-
-  * Taxa de Colisão Co-canal: Proporção de transmissões destruídas por interferência de mesmo SF e canal.
-
-* Índice de Equidade:
-
-  * Jain's Fairness Index (JFI): Avaliação da equidade de acesso ao canal entre nós situados em distâncias heterogêneas do gateway.
-
-* Métrica de Diagnóstico:
-
-  * Descartes por Duty Cycle: Proporção de pacotes não transmitidos por esgotamento da janela regulatória (trace `CannotSendBecauseDutyCycle`).
-
-5.2 Fatores Experimentais e Tratamento Estatístico (ver ADR-002)
-
-* Fatorial Completo Principal (5 × 3 × 2 = 30 pontos):
-
-  1. Fator A — Densidade de Nós: 100, 250, 500, 1000 e 2000 End Devices.
-
-  2. Fator B — Estratégia de Fator de Espalhamento: `RANDOM` (uniforme SF7–SF12), `DISTANCE` (estática por orçamento de enlace) e `ADR` (dinâmica no Network Server).
-
-  3. Fator C — Período de Envio: 60 s (carga alta) e 600 s (carga baixa).
-
-* Parâmetros Fixos do Cenário Base: raio de 2 km, 1 gateway central, EU868 com 3 canais, payload de 20 bytes, duty cycle de 1% habilitado.
-
-* Experimentos Complementares (um fator por vez):
-
-  * E-DC (H3/QP-03): duty cycle ligado vs. desligado, com B = ADR e C = 60 s, para todos os níveis de A (5 pontos).
-
-  * E-R (sensibilidade ao raio): raio de 6 km, com B ∈ {DISTANCE, ADR} e C = 600 s, para todos os níveis de A (10 pontos).
-
-* Testes Degenerados de Validação (Jain, cap. 25): SF12 fixo para todos os nós; 1 nó isolado (PDR ≈ 100%); 5 nós a 100 m do gateway.
-
-* Tratamento de Transientes e Parada: Descarte do período de inicialização (warm-up phase) de 10 minutos; tempo de medição em regime permanente de no mínimo 1 hora simulada (≥ 3 × período de envio).
-
-* Replicações e Confiança: `RngSeed = 1` fixo e `RngRun = 1..30` (30 replicações independentes por ponto), reportando a média amostral com IC de 95% (t de Student). Comparação ADR × RANDOM por teste t pareado (mesmo `RngRun`, α = 0,05).
-
-* Custo Computacional: 45 pontos × 30 replicações = 1350 execuções, paralelizáveis via multiprocessing.
-
-6. Planejamento Editorial: Estruturação dos Relatórios SBC
-
-Para assegurar conformidade irrestrita com os limites de páginas definidos em trcsf26-2v1.pdf, a distribuição de páginas por seção é detalhada abaixo:
-
-6.1 Distribuição de Páginas: Proposta Parcial (10 Páginas SBC)
-
-Seção do Artigo SBC	Conteúdo Principal	Meta de Páginas
-
-Cabeçalho & Resumo/Abstract	Título, autor, afiliação UERJ, resumo e palavras-chave.	0,5 pág.
-
-1. Introdução e Justificativa	Cenário das redes LPWAN, IoT e relevância do LoRaWAN.	1,5 págs.
-
-2. O Problema de Pesquisa	Escalabilidade sob ALOHA puro, colisões e perda de ortogonalidade.	1,5 págs.
-
-3. Revisão Bibliográfica e Soluções	Estado da arte em alocação de SF, ADR e simulação em ns-3.	2,5 págs.
-
-4. Metodologia de Avaliação Proposta	Variáveis, fatores, métricas de Jain, modelo de simulação e ferramentas.	2,5 págs.
-
-5. Referências Bibliográficas	Fontes científicas formatadas estritamente no estilo da SBC.	1,5 págs.
-
-TOTAL OBRIGATÓRIO		10,0 págs.
-
-6.2 Distribuição de Páginas: Relatório Final (14 Páginas SBC)
-
-Seção do Artigo SBC	Conteúdo Principal	Meta de Páginas
-
-Cabeçalho & Resumo/Abstract	Resumo atualizado com os principais achados quantitativos.	0,5 pág.
-
-1. Introdução	Contextualização consolidada e objetivos da pesquisa.	1,5 págs.
-
-2. O Problema de Pesquisa	Formulação rigorosa e hipóteses experimentais testadas.	1,0 pág.
-
-3. Trabalhos Relacionados	Síntese comparativa da literatura.	2,0 págs.
-
-4. Arquitetura e Modelo Experimental	Descrição do modelo ns-3, módulos C++ e governança SDD.	2,0 págs.
-
-5. Avaliação de Desempenho e Resultados	Gráficos (PDR, vazão, energia, atraso), tabelas e análise estatística com IC 95%.	4,5 págs.
-
-6. Conclusões e Trabalhos Futuros	Síntese das contribuições e diretrizes de dimensionamento.	1,0 pág.
-
-7. Referências Bibliográficas	Fontes científicas formatadas no estilo da SBC.	1,5 págs.
-
-TOTAL OBRIGATÓRIO		14,0 págs.
-
-7. Roteiro Passo a Passo de Execução
-
-O cronograma operacional estrutura-se em cinco etapas lógicas:
-
-[Etapa 1: Especificação SDD] 
-       │
-       ▼
-[Etapa 2: Proposta Parcial - 10 págs SBC]
-       │
-       ▼
-[Etapa 3: Implementação C++ & Python]
-       │
-       ▼
-[Etapa 4: Campanha Experimental & Análise]
-       │
-       ▼
-[Etapa 5: Relatório Final - 14 págs SBC]
-
-
-Passo 1: Elaboração da Especificação Técnica (Semana 1)
-
-1. Escrever o documento formal de requisitos e arquitetura (sdd-lorawan.md) com todos os RFs, RNFs e contratos de interface.
-
-2. Definir os esquemas de dados JSON para troca de parâmetros entre o orquestrador Python e o simulador ns-3.
-
-Passo 2: Redação e Entrega da Proposta Parcial de 10 Páginas (Semanas 2 e 3)
-
-1. Redigir os textos das seções 1 a 4 conforme a distribuição de páginas da Tabela 6.1.
-
-2. Formatar o documento no template oficial LaTeX da SBC (sbc-template.tex).
-
-3. Revisar as referências para garantir o alinhamento com a literatura fundamental de redes sem fio e análise de desempenho.
-
-Passo 3: Implementação e Verificação do Software (Semanas 4 a 6)
-
-1. Configurar o ambiente ns-3 com o módulo lorawan fixado em versão estável.
-
-2. Implementar em C++ os módulos complementares ou customizações de alocação de canal e tracing, validando-os por meio de testes unitários e testes degenerados (conforme recomendado por Jain no Capítulo 25).
-
-3. Construir a biblioteca de orquestração e coleta em Python aplicando Arquitetura Hexagonal, com testes unitários automatizados via pytest.
-
-Passo 4: Execução da Campanha Experimental (Semanas 7 e 8)
-
-1. Executar os ensaios de validação de conectividade em cenário reduzido (1 gateway e 5 nós).
-
-2. Disparar a matriz experimental completa automatizada pelo orquestrador Python, variando sementes e densidades de nós.
-
-3. Consolidar os dados brutos e executar a sumarização estatística (médias, variâncias e intervalos de confiança de 95%).
-
-Passo 5: Redação e Finalização do Relatório Final de 14 Páginas (Semanas 9 e 10)
-
-1. Incorporar os capítulos da Proposta Parcial, refinando a introdução com base nas descobertas práticas.
-
-2. Adicionar a seção completa de Avaliação de Desempenho e Resultados utilizando os dados consolidados:
-
-  * Gráficos com barras de erro comparando PDR vs. Densidade de Nós para cada estratégia de SF.
-
-  * Gráficos de atraso médio e vazão agregada do gateway.
-
-  * Tabelas de dispersão e análise comparativa de equidade (Jain's Fairness Index).
-
-3. Redigir a Conclusão Técnica, apontando as limitações da tecnologia sob tráfego massivo e sugerindo diretrizes operacionais para implantações reais de cidades inteligentes e sensores ambientais.
-
-8. Matriz de Riscos Técnicos e Mitigações
-
-Risco Técnico Identificado	Impacto	Estratégia de Mitigação
-Incompatibilidade da API do módulo LoRa com a versão do ns-3	Alto	Fixar o container ou ambiente de compilação em versão documentada antes do início do código.
-Tempo excessivo de CPU para simular 1000 nós com dezenas de replicações	Médio	Utilizar paralelização de execuções independentes no Python via multiprocessing, já que as replicações são desacopladas.
-Subestimação de colisões no modelo de rádio	Alto	Validar o modelo físico com testes degenerados e verificar se matrizes de sobreposição de SF estão habilitadas no módulo.
-Desvio de formatação do artigo em relação às normas SBC	Médio	Utilizar o template oficial LaTeX da SBC (sbc-template.tex) desde o primeiro rascunho do relatório parcial.
-
+### 5.1 Seleção Sistemática de Métricas
+
+- **HB (*Higher is Better*):**
+  - **Taxa de Entrega de Pacotes (PDR):** razão entre pacotes recebidos com sucesso no gateway e pacotes transmitidos.
+  - **Vazão Efetiva Útil (*Goodput*):** taxa agregada de bits úteis entregues por segundo em regime permanente.
+- **LB (*Lower is Better*):**
+  - **Atraso Médio Fim a Fim:** intervalo entre o início da transmissão no nó e a recepção no gateway.
+  - **Consumo de Energia por Pacote Entregue (J/pacote):** energia total dissipada pelos nós dividida pelos pacotes recebidos com sucesso.
+  - **Taxa de Colisão Co-canal:** proporção de transmissões perdidas por interferência (`COLLISION`).
+  - **Descartes por *Duty Cycle*:** proporção de pacotes bloqueados na MAC pelo limite regulatório de 1% (`DUTY_CYCLE_BLOCKED`).
+- **Equidade:**
+  - ***Jain's Fairness Index* (JFI):** equidade de PDR entre nós estratificados pela distância ao gateway.
+
+### 5.2 Desenho Experimental e Controle Estatístico ([ADR-002](../adr/002-desenho-experimental.md))
+
+- **Fatorial Completo Principal (5 × 3 × 2 = 30 pontos):**
+  - Fator A (Densidade): 100, 250, 500, 1000, 2000 dispositivos.
+  - Fator B (Estratégia de SF): `RANDOM`, `DISTANCE`, `ADR`.
+  - Fator C (Período de envio): 60 s, 600 s.
+  - Fixos: raio 2000 m, 1 gateway, EU868 (3 canais, BW 125 kHz), payload 20 B, *duty cycle* 1% habilitado.
+- **Experimentos Complementares (15 pontos):**
+  - **E-DC (5 pontos):** *duty cycle* desabilitado, `ADR`, 60 s, para todos os níveis de A.
+  - **E-R (10 pontos):** raio 6000 m, `DISTANCE` e `ADR`, 600 s, para todos os níveis de A.
+- **Testes Degenerados (Jain, cap. 25):** `D-SF12` (100 nós, `FIXED_SF12`), `D-SINGLE` (1 nó, PDR >= 0,99) e `D-NEAR` (5 nós a 100 m).
+- **Transiente e Replicações:** 4200 s totais = 600 s de *warm-up* descartado + 3600 s de medição; `RngSeed = 1`, `RngRun = 1..30` (30 replicações por ponto → **1350 execuções**); IC 95% (*t*-Student) e teste *t* pareado ($\alpha = 0{,}05$) para `ADR` × `RANDOM` (H2) e *duty cycle* ligado × desligado (H3).
+
+## 6. Planejamento Editorial dos Relatórios SBC
+
+### 6.1 Proposta Parcial (10 Páginas — Entregue na Sprint 2)
+
+| Seção do Artigo SBC | Conteúdo Principal | Meta de Páginas |
+| :--- | :--- | :---: |
+| Cabeçalho & Resumo/Abstract | Título, autor, afiliação UERJ/PEL, resumo e palavras-chave | 0,5 |
+| 1. Introdução e Justificativa | Cenário LPWAN/IoT, modulação LoRa, arquitetura e Figura 1 | 1,5 |
+| 2. O Problema de Pesquisa | Escalabilidade ALOHA, colisões, quase-ortogonalidade, QPs e hipóteses | 1,5 |
+| 3. Revisão Bibliográfica e Soluções | Estado da arte (13 artigos IEEE + clássicos) e síntese taxonômica | 2,5 |
+| 4. Metodologia de Avaliação Proposta | Modelo ns-3, fatorial ADR-002, métricas de Jain, Figura 2 e estatística | 2,5 |
+| 5. Referências Bibliográficas | 20 referências formatadas estritamente no estilo `sbc.bst` | 1,5 |
+| **Total Obrigatório** | — | **10,0** |
+
+### 6.2 Relatório Final (14 Páginas — Entrega em 25/01/2027)
+
+| Seção do Artigo SBC | Conteúdo Principal | Meta de Páginas |
+| :--- | :--- | :---: |
+| Cabeçalho & Resumo/Abstract | Resumo atualizado com os principais achados quantitativos | 0,5 |
+| 1. Introdução | Contextualização consolidada e objetivos | 1,5 |
+| 2. O Problema de Pesquisa | Formulação rigorosa e hipóteses experimentais testadas | 1,0 |
+| 3. Trabalhos Relacionados | Síntese comparativa da literatura | 2,0 |
+| 4. Arquitetura e Modelo Experimental | Modelo ns-3, extensões C++, plataforma Python e governança SDD | 2,0 |
+| 5. Avaliação de Desempenho e Resultados | Gráficos, tabelas, IC 95%, testes *t* pareados e análise crítica | 4,5 |
+| 6. Conclusões e Trabalhos Futuros | Síntese das contribuições, limitações e diretrizes de dimensionamento | 1,0 |
+| 7. Referências Bibliográficas | Referências consolidadas no estilo `sbc.bst` | 1,5 |
+| **Total Obrigatório** | — | **14,0** |
+
+## 7. Roteiro de Execução (Alinhado às 9 Sprints)
+
+```text
+[Etapa 1: Ambiente, ADRs e Esqueleto SBC (Sprint 1)]
+                        │
+                        ▼
+[Etapa 2: SDD, Contratos e Proposta 10 págs (Sprint 2)] ──► Marco 1 (08/12/2026)
+                        │
+                        ▼
+[Etapa 3: Implementação C++ e Python Hexagonal (Sprints 3–4)]
+                        │
+                        ▼
+[Etapa 4: Calibração, Campanhas e Estatística (Sprints 5–7)]
+                        │
+                        ▼
+[Etapa 5: Gráficos e Relatório Final 14 págs (Sprints 8–9)] ──► Marco 2 (25/01/2027)
+```
+
+1. **Etapa 1 — Infraestrutura e Base (Sprint 1, concluída):** provisionamento do ambiente Ubuntu/Python (`uv`), compilação e validação do ns-3.48 + `lorawan` 0.3.7, criação da estrutura hexagonal, registro dos ADRs 001 e 002 e esqueleto SBC (`proposta.tex`, `sbc-template.sty`, `sbc.bst`).
+2. **Etapa 2 — Especificação SDD e Marco 1 (Sprint 2, concluída — tag `v0.2-proposta-parcial`):** publicação do [sdd-lorawan.md](sdd-lorawan.md), esquemas JSON Schema CT-001/002/003 com 12 testes no `pytest`, figuras TikZ e fechamento do Relatório Parcial de 10 páginas ([relatorio-parcial-2026-12-08.pdf](../sbc-papers/entregas/relatorio-parcial-2026-12-08.pdf)).
+3. **Etapa 3 — Engenharia de Software C++ e Python (Sprints 3–4):** implementação das estratégias polimórficas de SF, instrumentação do *duty cycle*, `MetricsTracker` (CT-003), adaptadores Python (`SubprocessNs3Adapter`, `FileSystemResultsAdapter`) e orquestrador de campanhas com validação de contratos.
+4. **Etapa 4 — Experimentação e Inferência Estatística (Sprints 5–7):** testes degenerados (`D-SF12`, `D-SINGLE`, `D-NEAR`), validação do *warm-up* de 600 s, execução paralela das 1350 simulações (`main_factorial.yaml`), cálculo de métricas HB/LB/JFI, IC 95% e testes *t* pareados.
+5. **Etapa 5 — Visualização e Marco 2 (Sprints 8–9):** geração de figuras vetoriais de publicação, redação da análise experimental e conclusões, auditoria estrita de 14 páginas SBC e congelamento sob a tag `v1.0-final`.
+
+## 8. Matriz de Riscos Técnicos e Mitigações
+
+| Risco Técnico | Impacto | Mitigação | Status |
+| :--- | :---: | :--- | :---: |
+| Incompatibilidade de API entre módulo `lorawan` e versão do ns-3 | Alto | Fixar ns-3.48 + `lorawan` 0.3.7 com patches documentados e validação via `./test.py -s lorawan` ([ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md)). | Mitigado |
+| Tempo elevado de CPU para 1350 execuções (até 2000 nós) | Médio | Paralelizar replicações independentes em Python via `multiprocessing` e compilar o ns-3 no perfil `optimized`. | Planejado (S4–S6) |
+| Subestimação de colisões ou erro de conservação de pacotes | Alto | Validar o modelo físico com testes degenerados (Jain, cap. 25) e checagem automática de conservação (CA-003, CA-004). | Planejado (S4–S5) |
+| Não convergência do ADR (`HistoryRange = 20`) ou dupla contagem de adiamentos do *duty cycle* | Alto | Calibrar janela temporal/ADR, distinguir adiamento de descarte efetivo na MAC e isolar energia pós-*warm-up* conforme [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md). | Planejado (S3–S5) |
+| Desvio de formatação ou estouro do limite de páginas SBC | Médio | Utilizar `sbc-template.sty`/`sbc.bst` desde o início e validar automaticamente com `STRICT_PAGES=1 ./build_paper.sh`. | Mitigado (Marco 1) |

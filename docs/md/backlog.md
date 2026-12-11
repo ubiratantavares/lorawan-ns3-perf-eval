@@ -1,219 +1,201 @@
-O cronograma cobre o período de **23/11/2026 a 25/01/2027**, distribuído em **9 Sprints semanais** com alinhamento estrito aos dois marcos da fonte `trcsf26-2v1.pdf`:
+# Product Backlog e Cronograma de Sprints
 
-* 📌 **Marco 1 — Proposta / Relatório Parcial (10 páginas no padrão SBC):** **08/12/2026** (Fim da Sprint 2).
+O cronograma abrange o período de **23/11/2026 a 25/01/2027**, organizado em **9 sprints semanais** alinhadas aos marcos definidos em `trcsf26-2v1.pdf`:
 
-* 📌 **Marco 2 — Relatório Final (14 páginas no padrão SBC):** **25/01/2027** (Fim da Sprint 9).
+- **Marco 1 — Proposta / Relatório Parcial (10 páginas SBC):** 08/12/2026 (conclusão da Sprint 2 — **homologado na tag `v0.2-proposta-parcial`**).
 
-### **1. Estrutura do Scrum e Definição de Pronto (*Definition of Done - DoD*)**
+- **Marco 2 — Relatório Final (14 páginas SBC):** 25/01/2027 (conclusão da Sprint 9).
 
-* **Papéis Adaptados:** O aluno acumula os papéis de *Product Owner* (direcionamento dos requisitos e escopo acadêmico) e *Developers* (engenharia de software e análise), tendo o professor e a ementa como partes interessadas (*stakeholders*).
+Referências normativas: [sdd-lorawan.md](sdd-lorawan.md), [plan.md](plan.md), [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](../adr/002-desenho-experimental.md), [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md).
 
-* **Artefatos:** *Product Backlog* priorizado, *Sprint Backlogs* semanais, *Burndown* de entregáveis e *Increments* testados a cada sprint.
+## 1. Estrutura Scrum e Definição de Pronto (DoD)
 
-* **Definition of Done (DoD) Geral:**
+- **Papéis:** o autor acumula os papéis de *Product Owner* (escopo acadêmico e priorização) e *Developer* (engenharia C++/Python e análise); o docente e a ementa atuam como *stakeholders*.
 
-  * Código C++ compilando sem alertas com `ns-3` (Waf/CMake), tipado defensivamente e testado.
+- **Artefatos:** Product Backlog priorizado, registros de Sprint ([sprint01.md](sprint01.md), [sprint02.md](sprint02.md)) e incrementos validados por testes automatizados.
 
-  * Código Python formatado (`black`/`flake8`), com cobertura de testes unitários (`pytest`) para as regras do domínio analítico.
+- **Definition of Done (DoD) Geral:**
 
-  * Metadados experimentais persistidos e rastreáveis (JSON/CSV).
+  - Código C++ compilado sem warnings no ns-3.48 (CMake/Ninja, perfil `optimized`) e validado por testes.
 
-  * Seções textuais escritas estritamente no template da **SBC** (*LaTeX/Overleaf*), respeitando a contagem rigorosa de páginas (10 páginas no parcial; 14 páginas no final).
+  - Código Python aprovado no pipeline [scripts/qa.sh](../../scripts/qa.sh): `ruff check`, `ruff format --check`, `mypy --strict` em `src/` e `pytest` com cobertura >= 80%.
 
-### **2. Product Backlog (Épicos e Histórias de Usuário)**
+  - Contratos e metadados experimentais validados por JSON Schema (CT-001, CT-002, CT-003).
 
-| ID Épico | Épico | Descrição |
+  - Documentos acadêmicos compilados localmente em LaTeX no padrão SBC (`sbc-template.sty`, `sbc.bst`, `build_paper.sh`) atendendo à contagem exata de páginas (10 no parcial; 14 no final).
+
+## 2. Product Backlog (Épicos)
+
+| ID | Épico | Descrição |
 | :--- | :--- | :--- |
-| **EP-01** | **Infraestrutura e Ambiente ns-3** | Preparação do ambiente Linux/Ubuntu, compilação do ns-3 e integração do módulo LoRaWAN. |
-| **EP-02** | **Governança SDD e Especificação Técnica** | Formalização de requisitos (RF/RNF), modelo de domínio (DDD) e contratos de dados (YAML/JSON). |
-| **EP-03** | **Proposta / Relatório Parcial (10 págs SBC)** | Redação da introdução, problema, soluções e proposta metodológica para o marco de 08/12/2026. |
-| **EP-04** | **Arquitetura Hexagonal & Engenharia C++/Python** | Implementação dos componentes de rádio/MAC LoRaWAN em C++ e do orquestrador analítico em Python. |
-| **EP-05** | **Campanhas de Simulação e Controle Estocástico** | Execução de matrizes de testes fatoriais com controle estrito de sementes (`RngSeed`/`RngRun`). |
-| **EP-06** | **Processamento Estatístico & Visualização (Raj Jain)** | Análise amostral, intervalos de confiança de 95%, testes de hipóteses e geração de gráficos sem viés. |
-| **EP-07** | **Relatório Final SBC (14 págs) & Fechamento** | Consolidação do documento completo, conclusões e empacotamento para reprodutibilidade. |
+| **EP-01** | Infraestrutura e Ambiente ns-3 | Provisionamento Linux/Ubuntu, compilação do ns-3.48 e integração do módulo `lorawan` 0.3.7. |
+| **EP-02** | Governança SDD e Especificação Técnica | Formalização de requisitos (`RF`/`RNF`), modelo de domínio (`DOM`), ADRs e contratos JSON Schema (`CT-001`..`003`). |
+| **EP-03** | Proposta / Relatório Parcial (10 págs SBC) | Redação da introdução, problema, estado da arte, metodologia e figuras TikZ para o Marco 1 (08/12/2026). |
+| **EP-04** | Arquitetura Hexagonal & Engenharia C++/Python | Implementação das extensões C++ no ns-3 e da plataforma orquestradora/analítica em Python. |
+| **EP-05** | Campanhas de Simulação e Controle Estocástico | Calibração, testes degenerados e execução da matriz fatorial com controle de `RngSeed`/`RngRun`. |
+| **EP-06** | Processamento Estatístico e Visualização (Raj Jain) | Cálculo de métricas HB/LB/JFI, intervalos de confiança de 95%, testes *t* pareados e gráficos científicos. |
+| **EP-07** | Relatório Final SBC (14 págs) e Fechamento | Consolidação do relatório final, conclusões e congelamento reprodutível sob a tag `v1.0-final`. |
 
-### **3. Cronograma das Sprints Semanais (Passo a Passo)**
+## 3. Cronograma das Sprints
 
+```text
+[23/11/2026] ── Sprint 1 ── Sprint 2 ──► [Marco 1: 08/12/2026 — Relatório Parcial (10 págs)]
+                                              │
+[08/12/2026] ── Sprints 3 a 9 ──────────────► [Marco 2: 25/01/2027 — Relatório Final (14 págs)]
 ```
-[23/11/2026] ── Sprint 1 ── Sprint 2 ──► 🏁 [08/12/2026: Relatório Parcial - 10 págs]
-                                           │
-[08/12/2026] ── Sprints 3 a 8 ───────────► 🏁 [25/01/2027: Relatório Final - 14 págs]
-```
 
-#### **FASE 1: CONCEPÇÃO, AMBIENTE E RELATÓRIO PARCIAL (Até 08/12/2026)**
+### Fase 1: Concepção, Ambiente e Relatório Parcial (Concluída)
 
-#### **Sprint 1 (23/11/2026 a 29/11/2026)**
+#### Sprint 1 (23/11/2026 a 29/11/2026) — Concluída
 
-* **Objetivo da Sprint:** Instalar e validar o ecossistema ns-3 com o módulo LoRaWAN e elaborar a estrutura base do documento de especificação (SDD) e do template SBC.
+Registro detalhado: [sprint01.md](sprint01.md).
 
-* **Backlog da Sprint:**
+- **Objetivo:** provisionar e validar o ns-3.48 com o módulo `lorawan` 0.3.7, estruturar o repositório em Arquitetura Hexagonal e configurar o template LaTeX da SBC.
 
-  1. *[EP-01]* Provisionar ambiente Linux (Ubuntu LTS), instalar dependências de build (`gcc`, `g++`, `cmake`, `python3-dev`, `ninja`).
+- **Itens executados:**
 
-  2. *[EP-01]* Clonar e compilar a distribuição do **ns-3** e integrar o módulo de simulação `lorawan`.
+  1. `[EP-01]` Provisionamento do ambiente Ubuntu LTS, toolchain C++17 (`gcc`, `g++`, `cmake`, `ninja`, `ccache`) e ambiente Python >= 3.14 via `uv`.
 
-  3. *[EP-01]* Executar e validar o cenário de exemplo padrão (`lora-packet-tracker.cc`) para confirmar a compilação e a geração de traços.
+  2. `[EP-01]` Compilação do ns-3.48 integrado ao módulo `lorawan` 0.3.7 com patches de cabeçalho documentados ([ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md)).
 
-  4. *[EP-02]* Criar o repositório Git com a estrutura de diretórios em Arquitetura Hexagonal (`/core`, `/ports`, `/adapters`, `/sim-ns3`, `/analysis`).
+  3. `[EP-01]` Validação do cenário canônico `complete-network-example.cc` (`LoraPacketTracker`, PDR de 92,5% em 20 nós).
 
-  5. *[EP-03]* Configurar o template oficial da **SBC** no LaTeX e redigir o esqueleto do Relatório Parcial (Seções 1 e 2: Introdução contextualizada e Definição do Problema).
+  4. `[EP-02]` Estruturação do repositório em Arquitetura Hexagonal (`src/{core,ports,adapters}`, `configs/`, `data/`, `tests/`), *smoke test* no `pytest` e criação dos ADRs 001 e 002.
 
-* **Entregável da Sprint:** Simulador compilado e executando; template LaTeX SBC estruturado; repositório configurado.
+  5. `[EP-03]` Configuração do template SBC (`sbc-template.sty`, `sbc.bst`) e redação das Seções 1 e 2 de `proposta.tex`.
 
-#### **Sprint 2 (30/11/2026 a 07/12/2026)**
+- **Entregável:** ambiente operacional homologado, repositório estruturado e esqueleto SBC compilável.
 
-* **Objetivo da Sprint:** Consolidar a metodologia de avaliação experimental de LoRaWAN e redigir, revisar e fechar o **Relatório Parcial de 10 páginas (Marco de 08/12/2026)**.
+#### Sprint 2 (30/11/2026 a 07/12/2026) — Concluída (`v0.2-proposta-parcial`)
 
-* **Backlog da Sprint:**
+Registro detalhado: [sprint02.md](sprint02.md).
 
-  1. *[EP-02]* Especificar formalmente os contratos de dados (CT-001 para cenários em YAML/JSON e CT-003 para saída de métricas em CSV).
+- **Objetivo:** publicar o SDD v1.0 com contratos JSON Schema validados e fechar o Relatório Parcial de exatamente 10 páginas SBC.
 
-  2. *[EP-03]* Redigir a Seção 3 da Proposta: Levantamento do estado da arte e discussão comparativa das soluções LoRaWAN (mecanismos de alocação de Spreading Factor, classes A/B/C e modelos de canal).
+- **Itens executados:**
 
-  3. *[EP-03]* Redigir a Seção 4 da Proposta: Planejamento detalhado da avaliação de desempenho (cenário fatorial, variáveis independentes e dependentes, métricas HB/LB segundo Raj Jain).
+  1. `[EP-02]` Especificação do [sdd-lorawan.md](sdd-lorawan.md) e dos esquemas JSON Schema `CT-001`, `CT-002` e `CT-003` em `configs/schemas/`, alinhamento de `main_factorial.yaml` e validação por 12 testes no `pytest`.
 
-  4. *[EP-03]* Diagramar as figuras conceituais e a arquitetura hexagonal da solução no formato SBC.
+  2. `[EP-03]` Redação da Seção 3 da proposta (estado da arte com 13 artigos IEEE Xplore e matriz taxonômica comparativa).
 
-  5. *[EP-03]* Revisão textual, bibliográfica e contagem rigorosa de páginas: **exatamente 10 páginas**.
+  3. `[EP-03]` Redação da Seção 4 da proposta (metodologia de Raj Jain, desenho fatorial do ADR-002, equações HB/LB/JFI e controle estatístico).
 
-* **Entregável da Sprint:** **PDF do Relatório Parcial (10 páginas SBC) submetido em 08/12/2026**.
+  4. `[EP-03]` Diagramação vetorial em TikZ da Figura 1 (`topologia.tex`) e da Figura 2 (`arquitetura-hexagonal.tex`).
 
-#### **FASE 2: DESENVOLVIMENTO, SIMULAÇÃO E RELATÓRIO FINAL (08/12/2026 a 25/01/2027)**
+  5. `[EP-03]` Revisão técnica, auditoria das 20 referências e homologação com `STRICT_PAGES=1 ./build_paper.sh`.
 
-#### **Sprint 3 (08/12/2026 a 14/12/2026)**
+- **Entregável:** [relatorio-parcial-2026-12-08.pdf](../sbc-papers/entregas/relatorio-parcial-2026-12-08.pdf) (exatamente 10 páginas SBC) e especificação SDD versionada.
 
-* **Objetivo da Sprint:** Implementar o núcleo de simulação em C++ das extensões de rádio e do mecanismo de métricas do LoRaWAN no ns-3.
+### Fase 2: Desenvolvimento, Simulação e Relatório Final (Planejada)
 
-* **Backlog da Sprint:**
+#### Sprint 3 (08/12/2026 a 14/12/2026) — Planejada
 
-  1. *[EP-04]* Implementar classes de domínio em C++ seguindo SOLID: `DutyCycleEnforcer` como camada de instrumentação e configuração do controle regulatório nativo do módulo (1% por sub-banda, trace `CannotSendBecauseDutyCycle`), com opção de desabilitá-lo para o experimento E-DC.
+- **Objetivo:** implementar em C++ no ns-3.48 o cenário CLI customizado, as estratégias de alocação de SF e a instrumentação de métricas no formato CT-003.
 
-  2. *[EP-04]* Construir a interface `ISpreadingFactorAllocationStrategy` (OCP) com as implementações `RANDOM`, `DISTANCE`, `ADR` e `FIXED_SF12` (degenerado), encapsulando `SetSpreadingFactorsGivenDistribution`, `SetSpreadingFactorsUp` e `AdrComponent`.
+- **Backlog:**
 
-  3. *[EP-04]* Instrumentar a subcamada de rastreamento de eventos PHY/MAC para exportar colisões por co-canal, perdas por sensibilidade e chegadas bem-sucedidas no Gateway via callbacks do ns-3.
+  1. `[EP-04]` Implementar `DutyCycleEnforcer` como camada de configuração (`SubBand` com `dutyCycle = 1.0` no E-DC) e instrumentação distinguindo adiamento (`PostponeTransmission`) de descarte efetivo (`DUTY_CYCLE_BLOCKED`), conforme [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md).
 
-* **Entregável da Sprint:** Binário C++ do ns-3 recebendo parâmetros via linha de comando e gerando registros em formato CSV limpo.
+  2. `[EP-04]` Implementar `ISpreadingFactorAllocationStrategy` (OCP) com as variantes `RANDOM`, `DISTANCE`, `ADR` e `FIXED_SF12`, encapsulando `SetSpreadingFactorsGivenDistribution`, `SetSpreadingFactorsUp` e `AdrComponent`.
 
-#### **Sprint 4 (15/12/2026 a 21/12/2026)**
+  3. `[EP-04]` Implementar `MetricsTracker` via callbacks PHY/MAC emitindo `packets.csv` e `nodes.csv` em conformidade com o CT-003.
 
-* **Objetivo da Sprint:** Implementar a plataforma de orquestração e análise em Python utilizando Arquitetura Hexagonal e Clean Code.
+- **Entregável:** executável C++ parametrizável via CLI emitindo arquivos CSV aderentes ao CT-003.
 
-* **Backlog da Sprint:**
+#### Sprint 4 (15/12/2026 a 21/12/2026) — Planejada
 
-  1. *[EP-04]* Implementar as portas e adaptadores em Python: `SubprocessNs3Adapter` (para invocar as execuções do simulador sem acoplamento) e `FileSystemResultsAdapter`.
+- **Objetivo:** implementar a plataforma orquestradora em Python segundo Arquitetura Hexagonal.
 
-  2. *[EP-04]* Criar o serviço de domínio `ExperimentOrchestrator` responsável por ler os arquivos de configuração do cenário (YAML/JSON) e gerenciar a fila de simulações.
+- **Backlog:**
 
-  3. *[EP-04]* Implementar testes unitários em `pytest` garantindo que os contratos de dados (CT-001 e CT-003) sejam validados antes e depois de cada simulação.
+  1. `[EP-04]` Implementar portas (`INs3SimulationRunner`, `IResultsRepository`, `IExperimentOrchestrator`) e adaptadores (`SubprocessNs3Adapter`, `FileSystemResultsAdapter`).
 
-* **Entregável da Sprint:** Script Python orquestrador executando uma simulação teste do ns-3 de ponta a ponta e persistindo o log com metadados.
+  2. `[EP-04]` Implementar a expansão de campanhas (`configs/campaigns/*.yaml`) em instâncias CT-001 e a geração de `metadata.json` (CT-002) com proteção contra sobrescrita (CA-005).
 
-#### **Sprint 5 (22/12/2026 a 28/12/2026)**
+  3. `[EP-04]` Ampliar a suíte `pytest` cobrindo validação CT-001/CT-002/CT-003, reprodutibilidade SHA-256 (CA-002) e conservação de pacotes (CA-004).
 
-* **Objetivo da Sprint:** Calibrar os cenários de simulação, remover o período transitório (*warm-up*) e validar as condições iniciais (Capítulo 24 de Raj Jain).
+- **Entregável:** orquestrador Python executando simulações ns-3 ponta a ponta com persistência validada.
 
-* **Backlog da Sprint:**
+#### Sprint 5 (22/12/2026 a 28/12/2026) — Planejada
 
-  1. *[EP-05]* Configurar a topologia experimental base: 1 Gateway central, raio de 2 km (6 km no experimento E-R), EU868 com 3 canais, payload de 20 bytes e modelo de perda de percurso log-normal.
+- **Objetivo:** calibrar os cenários experimentais, executar testes degenerados e implementar o descarte de transiente (*warm-up*, Jain cap. 24 e 25).
 
-  2. *[EP-05]* Executar testes preliminares de tráfego e os testes degenerados (SF12 fixo, 1 nó, 5 nós a 100 m) para verificar a duração mínima de simulação (alvo: 10 min de warm-up + ≥ 1 h de medição).
+- **Backlog:**
 
-  3. *[EP-05]* Implementar no pipeline Python o truncamento dos 10 minutos iniciais (*warm-up period deletion*), garantindo que apenas métricas em regime permanente (*steady-state*) sejam coletadas.
+  1. `[EP-05]` Validar a topologia base (1 gateway, raio 2000 m / 6000 m em E-R, EU868 com 3 canais, payload 20 B).
 
-* **Entregável da Sprint:** Cenário base validado tecnicamente, sem erros de inicialização e pronto para execuções massivas.
+  2. `[EP-05]` Executar os testes degenerados `D-SF12`, `D-SINGLE` (critério CA-003: PDR >= 0,99) e `D-NEAR`, verificar convergência do ADR, conservação CA-004 e isolamento energético pós-*warm-up* ([ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md)), além de aferir o tempo de CPU por execução (RNF-002).
 
-#### **Sprint 6 (29/12/2026 a 04/01/2027)**
+  3. `[EP-05]` Implementar no domínio Python o filtro de descarte dos 600 s iniciais de *warm-up* (CA-006).
 
-* **Objetivo da Sprint:** Executar as campanhas experimentais com variação controlada de fatores e controle rigoroso de aleatoriedade (Capítulo 26 de Raj Jain).
+- **Entregável:** cenário base calibrado e validado para execução em escala.
 
-* **Backlog da Sprint:**
+#### Sprint 6 (29/12/2026 a 04/01/2027) — Planejada
 
-  1. *[EP-05]* Automatizar a matriz experimental (ADR-002, `configs/campaigns/main_factorial.yaml`):
+- **Objetivo:** executar integralmente a matriz experimental definida no [ADR-002](../adr/002-desenho-experimental.md) e em [main_factorial.yaml](../../configs/campaigns/main_factorial.yaml).
 
-     * Fator A: Densidade de dispositivos (100, 250, 500, 1000, 2000 nós).
+- **Backlog:**
 
-     * Fator B: Estratégia de Fator de Espalhamento (`RANDOM`, `DISTANCE`, `ADR`).
+  1. `[EP-05]` Executar o fatorial principal (5 densidades × 3 estratégias de SF × 2 períodos = 30 pontos) e os blocos complementares E-DC (5 pontos) e E-R (10 pontos).
 
-     * Fator C: Período de envio (60 s e 600 s).
+  2. `[EP-05]` Rodar 30 replicações independentes por ponto (`RngSeed = 1`, `RngRun = 1..30`), totalizando 1350 execuções paralelizáveis.
 
-     * Complementares: E-DC (duty cycle on/off, ADR, 60 s) e E-R (raio de 6 km, DISTANCE/ADR, 600 s).
+  3. `[EP-05]` Consolidar e auditar a integridade dos diretórios em `data/raw/` (CT-002 e CT-003 completos).
 
-  2. *[EP-05]* Configurar o pipeline para executar **30 replicações independentes** por ponto (45 pontos, 1350 execuções), iterando `RngRun = 1..30` e fixando `RngSeed = 1`.
+- **Entregável:** base completa de dados brutos consolidados para todos os 45 pontos experimentais.
 
-  3. *[EP-05]* Monitorar e consolidar os arquivos brutos de saída em diretório protegido contra sobrescrita acidental.
+#### Sprint 7 (05/01/2027 a 11/01/2027) — Planejada
 
-* **Entregável da Sprint:** Base completa de dados brutos consolidados para todos os cenários experimentais.
+- **Objetivo:** implementar e executar o motor de cálculo de métricas e inferência estatística (Jain, caps. 12 e 13).
 
-#### **Sprint 7 (05/01/2027 a 11/01/2027)**
+- **Backlog:**
 
-* **Objetivo da Sprint:** Processamento analítico, agregação estatística e inferência sobre as métricas coletadas (Capítulos 12 e 13 de Raj Jain).
+  1. `[EP-06]` Implementar `MetricsCalculator` em `src/core/services/` computando PDR, *goodput*, atraso fim a fim, energia por pacote entregue, taxa de colisão, descartes por *duty cycle* e JFI.
 
-* **Backlog da Sprint:**
+  2. `[EP-06]` Implementar `StatisticalEngine` computando média, variância e IC 95% (*t*-Student), validado contra `scipy.stats.t.interval` (CA-007).
 
-  1. *[EP-06]* Implementar no domínio Python o cálculo estatístico das métricas:
+  3. `[EP-06]` Aplicar testes *t* pareados (mesmo `RngRun`, $\alpha = 0{,}05$) para `ADR` × `RANDOM` (H2) e *duty cycle* ligado × desligado (H3).
 
-     * **HB (*Higher is Better*):** Taxa de Entrega de Pacotes (PDR) e Vazão Global (*Throughput*).
+- **Entregável:** tabelas estatísticas consolidadas em `data/processed/` com significância verificada.
 
-     * **LB (*Lower is Better*):** Atraso fim a fim, Energia gasta por pacote entregue com sucesso, Taxa de colisão e Descartes por duty cycle.
+#### Sprint 8 (12/01/2027 a 18/01/2027) — Planejada
 
-     * **Equidade:** Jain's Fairness Index (JFI) do PDR por nó, estratificado por distância ao gateway.
+- **Objetivo:** produzir os gráficos vetoriais científicos (Jain, cap. 10) e redigir a Seção 5 do Relatório Final.
 
-  2. *[EP-06]* Computar média amostral, variância e **intervalos de confiança de 95%** para todas as métricas em cada nível fatorial.
+- **Backlog:**
 
-  3. *[EP-06]* Aplicar o **teste \\(t\\) pareado** (mesmo `RngRun`, α = 0,05) para comparar o ganho do ADR frente à alocação aleatória (`RANDOM`) de SF (H2), e duty cycle on × off (H3).
+  1. `[EP-06]` Implementar gerador de figuras SBC (`matplotlib`/`seaborn`, vetores PDF em alto contraste/escala de cinza): PDR vs. densidade com barras de erro IC 95%, colisões por SF (SF7–SF12), consumo energético e JFI estratificado por distância.
 
-* **Entregável da Sprint:** Módulo Python gerando relatórios estatísticos tabulados e consolidados com significância matemática comprovada.
+  2. `[EP-07]` Integrar figuras e tabelas em `docs/sbc-papers/relatorio-final/`.
 
-#### **Sprint 8 (12/01/2027 a 18/01/2027)**
+  3. `[EP-07]` Redigir a Seção 5 confrontando evidências empíricas com as questões QP-01..QP-04 e hipóteses H1..H3.
 
-* **Objetivo da Sprint:** Construção visual dos gráficos científicos e redação da seção de Avaliação Experimental no padrão SBC (Capítulo 10 de Raj Jain).
+- **Entregável:** seção de avaliação experimental redigida e ilustrada.
 
-* **Backlog da Sprint:**
+#### Sprint 9 (19/01/2027 a 25/01/2027) — Planejada
 
-  1. *[EP-06]* Gerar os gráficos de publicação (`matplotlib`/`seaborn` formatados para escala cinza/alto contraste e vetores PDF):
+- **Objetivo:** finalizar conclusões, revisar integralmente o artigo e entregar o Relatório Final de 14 páginas SBC.
 
-     * Curva PDR vs. Densidade de Nós (com barras de erro representando o intervalo de confiança de 95%).
+- **Backlog:**
 
-     * Gráfico de Colisões vs. Fator de Espalhamento (SF7 a SF12).
+  1. `[EP-07]` Redigir a Seção 6 (Conclusões e Trabalhos Futuros) e revisar as seções herdadas da proposta parcial.
 
-     * Distribuição do consumo energético por nó em função da distância ao Gateway.
+  2. `[EP-07]` Auditar conformidade normativa com `trcsf26-2v1.pdf`: exatamente 14 páginas SBC e referências 100% resolvidas.
 
-  2. *[EP-07]* Incorporar os gráficos e tabelas ao documento LaTeX no padrão SBC.
+  3. `[EP-07]` Executar `./scripts/qa.sh`, atualizar o [README.md](../../README.md) e congelar o repositório sob a tag `v1.0-final`.
 
-  3. *[EP-07]* Redigir a Seção 5 do relatório: Análise detalhada dos resultados experimentais, confrontando as hipóteses formuladas no relatório parcial com as evidências empíricas obtidas.
+- **Entregável:** PDF do Relatório Final (14 páginas SBC) submetido em 25/01/2027 e repositório congelado.
 
-* **Entregável da Sprint:** Seção de resultados experimentais completamente escrita e ilustrada com figuras de rigor científico.
+## 4. Quadro Resumo de Marcos e Rastreabilidade
 
-#### **Sprint 9 (19/01/2027 a 25/01/2027)**
-
-* **Objetivo da Sprint:** Redação da conclusão, revisão cruzada, ajuste de formatação e fechamento do **Relatório Final de 14 páginas (Marco de 25/01/2027)**.
-
-* **Backlog da Sprint:**
-
-  1. *[EP-07]* Redigir a Seção 6 (Conclusão e Trabalhos Futuros), sintetizando as contribuições e limitações observadas na rede LoRaWAN sob interferência.
-
-  2. *[EP-07]* Revisar todas as seções originárias da proposta parcial, atualizando-as com os aprendizados obtidos na fase experimental.
-
-  3. *[EP-07]* Auditoria formal das restrições da fonte `trcsf26-2v1.pdf`:
-
-     * Contagem exata de páginas: **rigorosamente 14 páginas** no template SBC.
-
-     * Qualidade das referências bibliográficas (normas e consistência).
-
-  4. *[EP-07]* Congelar a versão final do código no repositório Git com tag `v1.0-final`, acompanhada do arquivo `README.md` com instruções reprodutíveis de execução.
-
-* **Entregável da Sprint:** **PDF do Relatório Final (14 páginas SBC) submetido em 25/01/2027** e repositório finalizado.
-
-### **4. Quadro Resumo de Rastreabilidade e Marcos**
-
-| Semana / Sprint | Período | Foco Principal | Marco / Entregável |
-| :---: | :---: | :--- | :--- |
-| **Sprint 1** | 23/11 a 29/11/2026 | Build do ns-3, módulo LoRaWAN e estrutura SBC | Ambiente operacional e rascunho LaTeX |
-| **Sprint 2** | 30/11 a 07/12/2026 | Metodologia, proposta e fechamento textual | 🏁 **Relatório Parcial (10 págs SBC) em 08/12/2026** |
-| **Sprint 3** | 08/12 a 14/12/2026 | Extensões C++ (SOLID/Clean Code) e tracing | Módulo C++ instrumentado |
-| **Sprint 4** | 15/12 a 21/12/2026 | Arquitetura Hexagonal em Python e testes | Orquestrador automatizado |
-| **Sprint 5** | 22/12 a 28/12/2026 | Calibração de cenários e regime permanente | Validação da fase transitória (*warm-up*) |
-| **Sprint 6** | 29/12 a 04/01/2027 | Execução de campanhas fatoriais massivas | Base de dados de 30+ replicações |
-| **Sprint 7** | 05/01 a 11/01/2027 | Estatística de Raj Jain (Intervalos de confiança) | Tabelas consolidadas com teste \\(t\\) |
-| **Sprint 8** | 12/01 a 18/01/2027 | Gráficos científicos e escrita dos resultados | Seção experimental concluída |
-| **Sprint 9** | 19/01 a 25/01/2027 | Revisão geral, conclusões e validação SBC | 🏁 **Relatório Final (14 págs SBC) em 25/01/2027** |
+| Sprint | Período | Status | Foco Principal | Entregável / Marco |
+| :---: | :---: | :---: | :--- | :--- |
+| **Sprint 1** | 23/11 a 29/11/2026 | Concluída | Ambiente, ns-3.48 + `lorawan` 0.3.7, hexagonal, SBC | Ambiente homologado e esqueleto LaTeX |
+| **Sprint 2** | 30/11 a 07/12/2026 | Concluída | SDD v1.0, contratos JSON Schema, proposta SBC | **Marco 1: Relatório Parcial (10 págs) — 08/12/2026** |
+| **Sprint 3** | 08/12 a 14/12/2026 | Planejada | Extensões C++ (SOLID) e `MetricsTracker` | Binário ns-3 emitindo CT-003 |
+| **Sprint 4** | 15/12 a 21/12/2026 | Planejada | Orquestrador Python hexagonal e testes | Pipeline ponta a ponta com CT-001/002/003 |
+| **Sprint 5** | 22/12 a 28/12/2026 | Planejada | Calibração, testes degenerados e *warm-up* | Cenário base validado |
+| **Sprint 6** | 29/12 a 04/01/2027 | Planejada | Execução da campanha fatorial (1350 runs) | Dados brutos consolidados (`data/raw/`) |
+| **Sprint 7** | 05/01 a 11/01/2027 | Planejada | Estatística de Raj Jain (IC 95%, teste *t*) | Tabelas consolidadas (`data/processed/`) |
+| **Sprint 8** | 12/01 a 18/01/2027 | Planejada | Gráficos vetoriais SBC e Seção 5 | Análise experimental redigida |
+| **Sprint 9** | 19/01 a 25/01/2027 | Planejada | Conclusões, auditoria de 14 páginas e tag | **Marco 2: Relatório Final (14 págs) — 25/01/2027** |

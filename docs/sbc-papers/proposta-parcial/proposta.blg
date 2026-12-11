@@ -5,15 +5,15 @@ The style file: sbc.bst
 Database file #1: referencias.bib
 You've used 20 entries,
             1935 wiz_defined-function locations,
-            585 strings with 7978 characters,
-and the built_in function-call counts, 9519 in all, are:
-= -- 899
+            585 strings with 8034 characters,
+and the built_in function-call counts, 9649 in all, are:
+= -- 938
 > -- 447
 < -- 18
 + -- 158
 - -- 156
-* -- 761
-:= -- 1576
+* -- 774
+:= -- 1589
 add.period$ -- 60
 call.type$ -- 20
 change.case$ -- 176
@@ -34,13 +34,13 @@ purify$ -- 178
 quote$ -- 0
 skip$ -- 289
 stack$ -- 0
-substring$ -- 535
+substring$ -- 587
 swap$ -- 100
 text.length$ -- 13
 text.prefix$ -- 0
 top$ -- 0
 type$ -- 114
 warning$ -- 0
-while$ -- 72
+while$ -- 85
 width$ -- 0
 write$ -- 262

@@ -1,112 +1,118 @@
-Aqui está o esqueleto completo da estrutura de pastas para o projeto **`lorawan-ns3-perf-eval`**, concebido sob os princípios de **Arquitetura Hexagonal (Ports & Adapters)**, **Clean Code**, **SOLID** e **Specification-Driven Development (SDD)**, com separação estrita entre o núcleo de simulação em **C++ (ns-3)** e a plataforma de orquestração e análise estatística em **Python**:
+# Especificação da Estrutura de Diretórios
+
+Este documento define a organização de diretórios e módulos do repositório **`lorawan-ns3-perf-eval`**, estruturado segundo **Arquitetura Hexagonal (*Ports & Adapters*)**, **SOLID**, **Clean Code** e **Specification-Driven Development (SDD)**, com isolamento estrito entre o motor de simulação em C++ (`sim-ns3/`) e a plataforma analítica/orquestradora em Python (`src/`).
+
+Artefatos marcados com `(planejado Sx)` correspondem a entregas previstas para a Sprint indicada no [backlog.md](backlog.md).
+
+## 1. Árvore do Repositório
 
 ```text
 lorawan-ns3-perf-eval/
+├── .gitignore                              # Ignora /sim-ns3/, data/{raw,processed}/*, intermediários LaTeX e caches
+├── .python-version                         # Versão Python fixada para o ambiente uv (>= 3.14)
+├── LICENSE                                 # Licença do projeto
+├── README.md                               # Visão geral, requisitos, comandos de build e QA
+├── pyproject.toml                          # Metadados, dependências (uv), ruff, mypy, pytest e mdformat
+├── uv.lock                                 # Lockfile determinístico de dependências Python
 │
-├── .gitignore                          # Ignora binários ns-3, saídas pesadas (.pcap, logs) e venv
-├── README.md                           # Visão geral, requisitos, build e instruções de execução
-├── LICENSE                             # Licença do projeto (ex.: MIT / GPLv2 compatível com ns-3)
-├── pyproject.toml / requirements.txt   # Dependências Python (numpy, scipy, pandas, matplotlib, pytest, pyyaml)
-├── CMakeLists.txt                      # Script de integração ou compilação C++ externa/ns-3
+├── scripts/
+│   └── qa.sh                               # Pipeline local de QA (ruff, mypy, pytest, mdformat)
 │
-├── docs/                               # Governança, SDD e Documentação Acadêmica (SBC)
-│   ├── sdd-lorawan.md                  # Especificação Técnica Central (Single Source of Truth)
-│   ├── adr/                            # Architecture Decision Records
-│   │   ├── 001-escolha-ns3-lorawan.md
-│   │   ├── 002-arquitetura-hexagonal-python.md
-│   │   └── 003-estrategia-alocacao-adr.md
-│   └── sbc-papers/                     # Documentos LaTeX no padrão da SBC
-│       ├── proposta-parcial/           # Relatório Parcial (10 páginas - Entrega 08/12/2026)
-│       │   ├── sbc-template.sty
-│       │   ├── proposta.tex
-│       │   ├── referencias.bib
-│       │   └── figures/
-│       └── relatorio-final/            # Relatório Final (14 páginas - Entrega 25/01/2027)
-│           ├── sbc-template.sty
-│           ├── relatorio_final.tex
-│           ├── referencias.bib
-│           └── figures/
+├── configs/                                # Contratos formais e matrizes experimentais
+│   ├── default_scenario.yaml               # Instância de referência do CT-001 v1.0
+│   ├── schemas/                            # Esquemas JSON Schema (draft 2020-12)
+│   │   ├── ct-001-scenario.schema.json     # Contrato de entrada de cenário
+│   │   ├── ct-002-metadata.schema.json     # Contrato de metadados de execução
+│   │   └── ct-003-metrics.schema.json      # Contrato de métricas brutas (packets.csv, nodes.csv)
+│   └── campaigns/
+│       └── main_factorial.yaml             # Matriz experimental unificada (ADR-002)
 │
-├── sim-ns3/                            # Núcleo de Simulação em C++ (Extensões e Módulos ns-3)
-│   ├── CMakeLists.txt
-│   ├── scenarios/                      # Ponto de entrada das simulações (executáveis ns-3)
-│   │   └── lora-urban-scenario.cc      # Script principal que orquestra nós, canal e callbacks
-│   ├── model/                          # Classes de Domínio e Extensões do Protocolo (SOLID / C++)
-│   │   ├── lora-duty-cycle-manager.h   # Controle regulatório de tempo no ar (1%)
-│   │   ├── lora-duty-cycle-manager.cc
-│   │   ├── spreading-factor-strategy.h # Interface abstrata (OCP/DIP) para alocação de SF
-│   │   ├── spreading-factor-strategy.cc
-│   │   ├── lora-adr-custom.h           # Algoritmo de alocação dinâmica (ADR estendido)
-│   │   └── lora-adr-custom.cc
-│   └── helper/                         # Utilitários de instrumentação e métricas
-│       ├── lora-metrics-tracker.h      # Callbacks de camada PHY/MAC para tracing desacoplado
-│       └── lora-metrics-tracker.cc
-│
-├── src/                                # Plataforma em Python (Arquitetura Hexagonal)
-│   ├── core/                           # Inside: Domínio e Regras de Negócio Puras
-│   │   ├── domain/
-│   │   │   ├── entities.py             # SimulationRun, EndDevice, Gateway, MetricSample
-│   │   │   ├── value_objects.py        # SpreadingFactor, FrequencyHz, Coordinates, SnrDb
-│   │   │   └── enums.py                # PacketStatus (SUCCESS, COLLISION, UNDER_SENSITIVITY)
-│   │   └── services/
-│   │       ├── metrics_calculator.py   # Cálculos de PDR, Throughput, Jitter e Energia/Bit
-│   │       └── statistical_engine.py   # Raj Jain: Média, Variância, IC 95%, Teste t pareado
-│   │
-│   ├── ports/                          # Interfaces / Contratos Abstratos (DIP)
-│   │   ├── driving/                    # Portas de Entrada (Casos de Uso)
-│   │   │   ├── orchestrator_port.py    # Interface para execução de campanhas
-│   │   │   └── analysis_port.py        # Interface para processamento e exportação
-│   │   └── driven/                     # Portas de Saída (Infraestrutura)
-│   │       ├── simulation_runner_port.py  # Interface para disparar o motor ns-3
-│   │       └── results_repository_port.py # Interface para persistência de dados
-│   │
-│   └── adapters/                       # Outside: Adaptadores Concretos (Infraestrutura)
-│       ├── driving/
-│       │   └── cli/
-│       │       └── main.py             # CLI para executar campanhas e processar resultados
-│       └── driven/
-│           ├── ns3_subprocess_adapter.py    # Executa binário C++ via subprocess sem acoplamento
-│           ├── filesystem_repo_adapter.py   # Leitura/escrita de CSV, JSON e YAML
-│           └── sbc_figure_generator.py      # Matplotlib/Seaborn formatado para padrão SBC
-│
-├── configs/                            # Contratos de Dados de Entrada (CT-001)
-│   ├── default_scenario.yaml           # Topologia base, raio de cobertura, canal e antenas
-│   └── campaigns/                      # Matrizes de experimentos fatoriais
-│       ├── density_sweep.yaml          # Variação de densidade de nós (100 a 2000 nós)
-│       └── traffic_sweep.yaml          # Variação de intervalos de transmissão
-│
-├── data/                               # Armazenamento Isolado de Resultados (CT-002 e CT-003)
-│   ├── raw/                            # Dados brutos das simulações (protegidos contra sobrescrita)
+├── data/                                   # Persistência isolada de saídas experimentais (ignorada no Git)
+│   ├── raw/                                # Resultados brutos por campanha/cenário (CT-002 e CT-003)
 │   │   └── .gitkeep
-│   └── processed/                      # Tabelas agregadas e métricas com intervalos de confiança
+│   └── processed/                          # Tabelas estatísticas consolidadas e IC 95%
 │       └── .gitkeep
 │
-└── tests/                              # Pirâmide de Testes Automatizados (pytest)
+├── docs/                                   # Governança técnica, decisões e produção acadêmica SBC
+│   ├── adr/                                # Architecture Decision Records
+│   │   ├── 001-versao-ns3-e-modulo-lorawan.md
+│   │   ├── 002-desenho-experimental.md
+│   │   └── 003-mitigacao-riscos-simulacao-lorawan.md
+│   ├── md/                                 # Especificação SDD, planejamento, backlog e registros de sprint
+│   │   ├── sdd-lorawan.md                  # Fonte única de verdade técnica (SDD v1.0)
+│   │   ├── plan.md                         # Planejamento estratégico, metodológico e editorial
+│   │   ├── backlog.md                      # Product Backlog e cronograma das 9 sprints
+│   │   ├── estrutura_pasta.md              # Este documento
+│   │   ├── sprint01.md                     # Registro técnico e homologação da Sprint 1
+│   │   └── sprint02.md                     # Registro técnico e homologação da Sprint 2
+│   └── sbc-papers/                         # Artigos no padrão oficial da SBC (LaTeX/PDF)
+│       ├── proposta-parcial/               # Marco 1 — Relatório Parcial (10 páginas, 08/12/2026)
+│       │   ├── build_paper.sh              # Compilação automatizada com auditoria STRICT_PAGES=1
+│       │   ├── proposta.tex
+│       │   ├── referencias.bib
+│       │   ├── sbc-template.sty
+│       │   ├── sbc.bst
+│       │   └── figures/
+│       │       ├── topologia.tex           # Figura 1 (TikZ) — topologia celular e anéis de SF
+│       │       └── arquitetura-hexagonal.tex # Figura 2 (TikZ) — Ports & Adapters e contratos
+│       ├── entregas/
+│       │   └── relatorio-parcial-2026-12-08.pdf # Artefato homologado (tag v0.2-proposta-parcial)
+│       └── relatorio-final/                # Marco 2 — Relatório Final (14 páginas, 25/01/2027) (planejado S8-S9)
+│
+├── sim-ns3/                                # Motor de simulação C++ (ignorado no Git; provisionado localmente)
+│   └── ns-3.48/                            # Árvore ns-3.48 com src/lorawan/ v0.3.7 (ADR-001)
+│       ├── src/lorawan/                    # Módulo LoRaWAN (SignetLab/DEI) + patches de cabeçalho
+│       └── scratch/                        # Cenário CLI customizado e extensões C++ (planejado S3)
+│           ├── lora-campaign-runner.cc     # Ponto de entrada parametrizado pelo CT-001 (planejado S3)
+│           ├── sf-allocation-strategy.{h,cc} # ISpreadingFactorAllocationStrategy (planejado S3)
+│           ├── duty-cycle-enforcer.{h,cc}  # Configuração/instrumentação do duty cycle nativo (planejado S3)
+│           └── lora-metrics-tracker.{h,cc} # Emissão de packets.csv e nodes.csv (CT-003) (planejado S3)
+│
+├── src/                                    # Plataforma Python (Arquitetura Hexagonal)
+│   ├── __init__.py
+│   ├── core/                               # INSIDE: domínio puro (zero dependência de E/S ou SO)
+│   │   ├── __init__.py
+│   │   ├── domain/                         # Entidades, Value Objects e Enums (DOM-01..03) (planejado S4)
+│   │   │   └── __init__.py
+│   │   └── services/                       # MetricsCalculator, StatisticalEngine (DOM-04) (planejado S4-S7)
+│   │       └── __init__.py
+│   ├── ports/                              # CONTRATOS: interfaces abstratas (DIP)
+│   │   ├── __init__.py
+│   │   ├── driving/                        # IExperimentOrchestrator, IAnalysisService (planejado S4)
+│   │   │   └── __init__.py
+│   │   └── driven/                         # INs3SimulationRunner, IResultsRepository (planejado S4)
+│   │       └── __init__.py
+│   └── adapters/                           # OUTSIDE: infraestrutura, CLI, persistência e gráficos
+│       ├── __init__.py
+│       ├── driving/                        # Adaptador CLI de orquestração e análise (planejado S4)
+│       │   └── __init__.py
+│       └── driven/                         # SubprocessNs3Adapter, FileSystemResultsAdapter, gerador SBC (planejado S4-S8)
+│           └── __init__.py
+│
+└── tests/                                  # Pirâmide de testes automatizados (pytest)
+    ├── __init__.py
+    ├── fixtures/
+    │   └── ct003_packets_sample.csv        # Amostra canônica para validação do cabeçalho CT-003
     ├── unit/
-    │   ├── test_metrics_calculator.py  # Validação matemática das fórmulas de PDR/Vazão
-    │   └── test_statistical_engine.py  # Validação do teste t pareado e intervalos de confiança
+    │   ├── __init__.py
+    │   └── test_smoke.py                   # Validação de importação dos pacotes hexagonais
     └── integration/
-        ├── test_config_contract.py     # Validação dos esquemas YAML/JSON (CT-001)
-        └── test_output_contract.py     # Validação do formato do CSV emitido pelo ns-3 (CT-003)
+        ├── __init__.py
+        └── test_config_contract.py         # Validação JSON Schema CT-001/002/003 e CA-001
 ```
 
-### **Destaques das Divisões Arquiteturais**
+## 2. Regras de Isolamento Arquitetural
 
-1. **Isolamento C++ (`sim-ns3/`):**
+1. **Isolamento do motor C++ (`sim-ns3/`):**
+   - Concentra exclusivamente o código executado no simulador de eventos discretos ns-3.48.
+   - Não possui dependências de bibliotecas estatísticas ou gráficas; toda comunicação com a plataforma Python ocorre via argumentos de linha de comando (CT-001) e arquivos estruturados (`packets.csv` e `nodes.csv`, CT-003).
+   - O diretório `/sim-ns3/` é excluído do controle de versão via `.gitignore` para evitar binários pesados no repositório.
 
-   * Contém apenas o código que roda dentro do ciclo de eventos discretos do ns-3.
+2. **Núcleo hexagonal Python (`src/`):**
+   - `src/core/`: domínio puro (RNF-007). Proibida a importação de `os`, `subprocess`, sistema de arquivos ou bibliotecas de interface externa. Implementa as entidades, os 6 valores de `PacketStatus` (CT-003), o cálculo das métricas HB/LB/JFI e o motor estatístico de Raj Jain.
+   - `src/ports/`: define contratos abstratos (`typing.Protocol` ou `abc.ABC`) invertendo a direção das dependências (DIP).
+   - `src/adapters/`: isola detalhes de execução externa (`SubprocessNs3Adapter`), persistência imutável em disco (`FileSystemResultsAdapter`, critério CA-005) e geração de figuras em padrão SBC (`matplotlib`/`seaborn`).
 
-   * Não possui dependência direta de bibliotecas externas de análise gráfica, exportando eventos limpos em streams e arquivos estruturados via `lora-metrics-tracker`.
-
-2. **Núcleo Hexagonal Python (`src/`):**
-
-   * **`core/`**: Não importa nada de `os`, `sys` ou `subprocess`. Contém apenas a lógica de negócio (cálculo de PDR, equações de energia e os testes estatísticos de Raj Jain).
-
-   * **`ports/`**: Define os contratos abstratos em Python (`typing.Protocol` ou `abc.ABC`).
-
-   * **`adapters/`**: Isola o sistema operacional. Se amanhã o ns-3 rodar via Docker ou em um cluster HPC, apenas o `ns3_subprocess_adapter.py` é alterado.
-
-3. **Governança e Rastreabilidade (`docs/` e `configs/`):**
-
-   * Mantém os templates e arquivos LaTeX dos relatórios parcial (10 p.) e final (14 p.) no mesmo ciclo de vida do código, assegurando que as figuras geradas em `adapters/driven/sbc_figure_generator.py` sejam exportadas diretamente para a pasta de figuras dos relatórios.
-   
+3. **Governança e rastreabilidade (`docs/` e `configs/`):**
+   - [sdd-lorawan.md](sdd-lorawan.md) é a referência normativa central; divergências entre especificação e implementação exigem atualização prévia do SDD (e criação de ADR quando envolverem decisão arquitetural).
+   - Os relatórios SBC (parcial de 10 páginas e final de 14 páginas) compartilham o mesmo ciclo de versionamento do código e dos contratos.

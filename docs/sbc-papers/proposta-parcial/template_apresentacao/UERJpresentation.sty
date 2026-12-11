@@ -1,0 +1,195 @@
+%setting title
+\title[\scriptsize \eventdate \hspace*{30mm} \insertframenumber/\inserttotalframenumber]
+{\textbf{\mytitle}}
+
+
+
+%setting date to blank
+\date{}
+
+
+%Slide logo configuration
+%\newcommand{\includelogo}{
+%\begin{tikzpicture}[remember picture,overlay,shift={(current page.north east)}]
+%\node[anchor=north east,xshift=-0mm,yshift=-4.0mm]{
+%\includegraphics[draft,width=15mm]{Logo-UERJ-Square-round.png}
+%};
+%\end{tikzpicture}}
+% Slide logo configuration
+\newcommand{\includelogo}{%
+    \begin{textblock*}{15mm}(\dimexpr\paperwidth-17mm\relax,5mm)
+        \includegraphics[width=15mm]{Logo-UERJ-Square-round.png}
+    \end{textblock*}%
+}
+
+
+
+%\newcommand{\includelogo}{}
+
+
+%New block enviroment with variable width
+\newenvironment<>{varblock}[2][\textwidth]{
+    \begin{center}
+      \begin{minipage}{#1}
+        \setlength{\textwidth}{#1}
+          \begin{actionenv}#3
+            \def\insertblocktitle{#2}
+            \par
+            \usebeamertemplate{block begin}}
+  {\par
+      \usebeamertemplate{block end}
+    \end{actionenv}
+  \end{minipage}
+\end{center}}
+
+
+%Including code congfiguration
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    language=[LaTeX]TeX,
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\tiny,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=1
+}
+\lstset{style=mystyle}
+
+
+
+
+\newcommand\red[1]{{\color{red}#1}}
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%Color Definitions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\definecolor{green}{rgb}{0.1, 0.4, 0.1}
+\newcommand\redtext[1]{{\color{red}#1}}
+\newcommand\redcom[1]{{\color{red}(\uline{#1})}}
+
+\newcommand\magenta[1]{{\color{magenta}#1}}
+\newcommand\magentacom[1]{{\color{magenta}(\uline{#1})}}
+
+\newcommand\blue[1]{{\color{blue}#1}}
+\newcommand\bluecom[1]{{\color{blue}(\uline{#1})}}
+
+\newcommand\cyan[1]{{\color{cyan}#1}}
+\newcommand\cyancom[1]{{\color{cyan}(\uline{#1})}}
+
+\newcommand\green[1]{{\color{green}#1}}
+\newcommand\greencom[1]{{\color{green}(\uline{#1})}}
+
+\newcommand\orange[1]{{\color{orange}#1}}
+\newcommand\orangecom[1]{{\color{orange}(\uline{#1})}}
+
+\newcommand\brown[1]{{\color{brown}#1}}
+\newcommand\browncom[1]{{\color{brown}(\uline{#1})}}
+
+\newcommand\gray[1]{{\color{gray}#1}}
+\newcommand\graycom[1]{{\color{gray}(\uline{#1})}}
+
+\newcommand\lgray[1]{{\color{lightgray}#1}}
+\newcommand\lgraycom[1]{{\color{lightgray}(\uline{#1})}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\usetheme{frankfurt} % CambridgeUS
+\usecolortheme{whale} %  sidebartab
+
+%\usefonttheme{serif}
+
+\definecolor{uerj_darkblue}{rgb}{0, 0.25, 0.61}
+\definecolor{uerj_blue}{rgb}{0, 0.45, 0.81}
+\definecolor{uerj_lightblue}{rgb}{0, 0.55, 0.91}
+\definecolor{uerj_gold}{rgb}{0.68, 0.52, 0.12}
+\definecolor{uerj_darkgold}{rgb}{0.63, 0.47, 0.05}
+\definecolor{uerj_red}{rgb}{0.97, 0.26, 0.23} 
+
+\definecolor{airforceblue}{rgb}{0.36, 0.54, 0.66}
+\definecolor{babyblueeyes}{rgb}{0.63, 0.79, 0.95}
+\definecolor{beaublue}{rgb}{0.74, 0.83, 0.9}
+\definecolor{bluegray}{rgb}{0.4, 0.6, 0.8}
+%
+%\usebackgroundtemplate{\includegraphics[width=\paperwidth,height=\paperheight]{9.jpg}} %4.jpg  8  10.png 1.jpg 9.jpg 12.jpg
+
+%\setbeamercolor{title}{fg=white,bg=uerj_blue}
+%\setbeamercolor{frametitle}{fg=white,bg=uerj_blue}
+%\setbeamercolor{section in head/foot}{fg=white,bg=uerj_darkblue}
+%\setbeamercolor{author in head/foot}{bg=gray!10}
+%\setbeamercolor{date in head/foot}{fg=Brown}
+%\setbeamercolor{structure}{fg=uerj_blue} % itemize, enumerate, etc
+
+
+\setbeamercolor{palette primary}{bg=uerj_blue,fg=white}
+\setbeamercolor{palette secondary}{bg=uerj_blue,fg=white}
+\setbeamercolor{palette tertiary}{bg=uerj_darkgold,fg=white}
+\setbeamercolor{palette quaternary}{bg=uerj_darkblue,fg=white}
+\setbeamercolor{structure}{fg=uerj_blue} % itemize, enumerate, etc
+\setbeamercolor{section in toc}{fg=uerj_blue} % TOC sections
+
+% Override palette coloring with secondary
+\setbeamercolor{subsection in head/foot}{bg=uerj_darkgold,fg=white}
+
+
+
+
+
+
+
+
+\beamertemplatenavigationsymbolsempty
+
+% footer
+\makeatletter
+\setbeamertemplate{footline}
+{
+	\leavevmode%
+	\hbox{%
+		\begin{beamercolorbox}[wd=0.62\paperwidth,ht=4ex,dp=1.5ex]{institute in head/foot}%
+			%\usebeamerfont{title in head/foot}%
+			\scriptsize
+			\hspace{1em}
+			\textbf{\insertshortauthor  }
+			\hspace{1em}
+		\end{beamercolorbox}%
+	}
+	\hbox{%
+		\begin{beamercolorbox}[wd=0.22\paperwidth,ht=4ex,dp=1.5ex,center]{subsection in head/foot}%
+			%\usebeamerfont{institute in head/foot}%
+			\scriptsize
+			\hspace{1em}
+			\textbf{\eventdate{}}
+			\hspace{1em}
+		\end{beamercolorbox}%
+	}
+	\hbox{%
+		\begin{beamercolorbox}[wd=0.15\paperwidth,ht=4ex,dp=1.5ex,center]{institute in head/foot}%
+			%\usebeamerfont{title in head/foot}%
+			\scriptsize
+			\hfill   \textbf{\insertframenumber/\inserttotalframenumber }
+			\hspace{1em}
+		\end{beamercolorbox}%
+	}
+}
+\makeatother

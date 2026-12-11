@@ -2,51 +2,53 @@
 
 - **Status:** Aceito
 - **Data:** 2026-11-26
-- **Fontes alinhadas:** `docs/md/plan.md` (§2.2, §5), `docs/md/backlog.md` (Sprints 3, 5–7), `docs/sbc-papers/proposta-parcial/proposta.tex` (QP/H)
+- **Referências:** [sdd-lorawan.md](../md/sdd-lorawan.md), [plan.md](../md/plan.md), [backlog.md](../md/backlog.md), [proposta.tex](../sbc-papers/proposta-parcial/proposta.tex), [main_factorial.yaml](../../configs/campaigns/main_factorial.yaml)
 
 ## Contexto
 
-Os três documentos divergiam em densidades (50–1000 vs. 100–2000), estratégias de SF
-(SF12 fixo / aleatório / ADR vs. fixo-uniforme / ADR), raio (fator 2/6 km vs. faixa 1–6 km),
-carga (ausente vs. 60/300/600 s) e no tratamento do duty cycle. A inspeção do módulo
-`lorawan` 0.3.7 mostrou que o duty cycle por sub-banda e as alocações de SF fixa, aleatória,
-por distância e ADR já são nativas.
+As versões iniciais do planejamento, do backlog e da proposta divergiam quanto a densidades de dispositivos (50–1000 vs. 100–2000), estratégias de Fator de Espalhamento (SF12 fixo / aleatório / ADR vs. fixo-uniforme / ADR), raio celular (2/6 km vs. 1–6 km), períodos de tráfego (ausente vs. 60/300/600 s) e modelagem do *duty cycle*. A inspeção do módulo `lorawan` 0.3.7 confirmou que o controle de *duty cycle* por sub-banda e as alocações de SF fixa, aleatória, por distância e ADR já são implementados nativamente.
 
 ## Decisão
 
-### Fatorial completo principal (30 pontos)
+### 1. Fatorial completo principal (5 × 3 × 2 = 30 pontos)
 
 | Fator | Níveis |
-|---|---|
-| A — Densidade | 100, 250, 500, 1000, 2000 |
-| B — Estratégia de SF | `RANDOM` (uniforme SF7–12), `DISTANCE` (estática por link budget), `ADR` (dinâmica) |
-| C — Período de envio | 60 s, 600 s |
+| :--- | :--- |
+| **A — Densidade de dispositivos (`n_devices`)** | 100, 250, 500, 1000, 2000 |
+| **B — Estratégia de SF (`sf_strategy`)** | `RANDOM` (uniforme SF7–SF12), `DISTANCE` (estática por orçamento de enlace), `ADR` (dinâmica no Network Server) |
+| **C — Período de envio (`app_period_s`)** | 60 s (carga alta), 600 s (carga baixa) |
 
-**Fixos:** raio de 2 km, 1 gateway, EU868 com 3 canais, payload de 20 B, duty cycle de 1% ligado.
+**Parâmetros fixos do cenário base:** raio de 2000 m, 1 gateway central, banda EU868 com 3 canais (868,1; 868,3; 868,5 MHz; BW 125 kHz), payload de 20 bytes, *duty cycle* regulatório de 1% habilitado, `realistic_channel = false`.
 
-### Experimentos complementares (15 pontos)
+### 2. Experimentos complementares (15 pontos)
 
-- **E-DC:** duty cycle off, com B = ADR, C = 60 s, para todo A (5 pontos; comparado ao ponto equivalente do fatorial).
-- **E-R:** raio de 6 km, com B ∈ {DISTANCE, ADR}, C = 600 s, para todo A (10 pontos).
+- **E-DC (5 pontos — QP-03 / H3):** *duty cycle* desabilitado (`duty_cycle_enabled = false`), `sf_strategy = ADR`, `app_period_s = 60` s, variando `n_devices` em todos os 5 níveis de A (comparado ao ponto equivalente do fatorial com *duty cycle* ativo).
+- **E-R (10 pontos — sensibilidade ao raio):** `radius_m = 6000` m, `sf_strategy` ∈ {`DISTANCE`, `ADR`}, `app_period_s = 600` s, variando `n_devices` em todos os 5 níveis de A.
 
-### Validação (testes degenerados)
+### 3. Testes degenerados de validação (Jain, cap. 25)
 
-SF12 fixo para todos; 1 nó (PDR ≈ 100%); 5 nós a 100 m.
+| ID | Configuração | Finalidade |
+| :--- | :--- | :--- |
+| `D-SF12` | 100 nós, `FIXED_SF12`, 600 s, raio 2000 m | Referência de pior caso de *Time-on-Air* |
+| `D-SINGLE` | 1 nó, `DISTANCE`, 600 s, raio 2000 m | Validação sem contenção (critério CA-003: PDR ≥ 0,99) |
+| `D-NEAR` | 5 nós, `DISTANCE`, 600 s, raio 100 m | Validação de curto alcance em SF7 |
 
-### Controle estatístico
+### 4. Controle estatístico
 
-- `RngSeed = 1`; `RngRun = 1..30`.
-- Warm-up de 10 min descartado; medição ≥ 1 h simulada.
-- IC 95% (t-Student); teste t pareado ADR × RANDOM (H2) e DC on × off (H3), com α = 0,05.
+- **Sementes:** `RngSeed = 1` fixo; `RngRun = 1..30` (30 replicações independentes por ponto).
+- **Regime permanente:** duração total de 4200 s = 600 s de *warm-up* descartado + 3600 s de medição efetiva.
+- **Inferência:** média amostral com intervalo de confiança de 95% (*t* de Student, $t_{29;\,0{,}975} \approx 2{,}045$); teste *t* pareado (mesmo `RngRun`, $\alpha = 0{,}05$) para `ADR` × `RANDOM` (H2) e *duty cycle* ligado × desligado (H3).
 
-### Métricas
+### 5. Métricas de desempenho
 
-PDR, throughput, atraso, energia por pacote útil, taxa de colisão, descartes por duty cycle e JFI.
+- **HB (*Higher is Better*):** Taxa de Entrega de Pacotes (PDR) e Vazão Efetiva Útil (*Goodput*).
+- **LB (*Lower is Better*):** Atraso médio fim a fim, Consumo de energia por pacote entregue, Taxa de colisão co-canal e Descartes por *duty cycle* (`DUTY_CYCLE_BLOCKED`).
+- **Equidade:** *Jain's Fairness Index* (JFI) do PDR por nó, estratificado por distância ao gateway.
 
 ## Consequências
 
-- Custo: 45 pontos × 30 = **1350 execuções** (paralelizáveis).
-- O `DutyCycleEnforcer` (Sprint 3) é instrumentação e configuração, não reimplementação.
-- `ISpreadingFactorAllocationStrategy` encapsula os helpers nativos.
-- As hipóteses H1 e H2 deixam de fixar limiares numéricos sem fonte (40% e 20 p.p.).
-- A matriz executável está em `configs/campaigns/main_factorial.yaml` (formato preliminar do CT-001).
+- **Custo computacional:** 45 pontos × 30 replicações = **1350 execuções** independentes (paralelizáveis via `multiprocessing`).
+- **Instrumentação de *duty cycle*:** `DutyCycleEnforcer` atua como camada de configuração e instrumentação do trace nativo `CannotSendBecauseDutyCycle`, sem reimplementação da máquina de estados regulatória.
+- **Abstração de estratégias de SF:** `ISpreadingFactorAllocationStrategy` encapsula os helpers nativos (`SetSpreadingFactorsGivenDistribution`, `SetSpreadingFactorsUp`, `AdrComponent`).
+- **Formulação de hipóteses:** H1 e H2 eliminam limiares numéricos arbitrários sem fonte bibliográfica.
+- **Rastreabilidade de campanha:** a matriz executável encontra-se alinhada ao contrato CT-001 v1.0 em [configs/campaigns/main_factorial.yaml](../../configs/campaigns/main_factorial.yaml) ([ct-001-scenario.schema.json](../../configs/schemas/ct-001-scenario.schema.json)).

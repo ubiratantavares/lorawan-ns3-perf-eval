@@ -1,0 +1,268 @@
+TY  - CONF
+TI  - Improved ADR and Initial SF Allocation in LoRaWAN Network and their Simulation on NS3
+T2  - 2023 IEEE International Conference on Signal Processing, Communications and Computing (ICSPCC)
+SP  - 1
+EP  - 5
+AU  - S. Chen
+AU  - H. Zhao
+AU  - Z. Zhang
+AU  - Y. Gong
+AU  - R. Li
+AU  - L. Wang
+PY  - 2023
+DO  - 10.1109/ICSPCC59353.2023.10400320
+JO  - 2023 IEEE International Conference on Signal Processing, Communications and Computing (ICSPCC)
+IS  - 
+SN  - 2837-116X
+VO  - 
+VL  - 
+JA  - 2023 IEEE International Conference on Signal Processing, Communications and Computing (ICSPCC)
+Y1  - 14-17 Nov. 2023
+ER  - 
+
+TY  - CONF
+TI  - Performance Analysis of Adaptive Data Rate Scheme at Network-Server Side in LoRaWAN Network
+T2  - 2021 2nd International Conference on ICT for Rural Development (IC-ICTRuDev)
+SP  - 1
+EP  - 5
+AU  - A. Ilarizky
+AU  - A. Kurniawan
+AU  - E. P. Subagyo
+AU  - R. Harwahyu
+AU  - R. F. Sari
+PY  - 2021
+DO  - 10.1109/IC-ICTRuDev50538.2021.9656523
+JO  - 2021 2nd International Conference on ICT for Rural Development (IC-ICTRuDev)
+IS  - 
+SN  - 
+VO  - 
+VL  - 
+JA  - 2021 2nd International Conference on ICT for Rural Development (IC-ICTRuDev)
+Y1  - 27-28 Oct. 2021
+ER  - 
+
+TY  - JOUR
+TI  - Analysis and Enhancement of the LoRaWAN Adaptive Data Rate Scheme
+T2  - IEEE Internet of Things Journal
+SP  - 7171
+EP  - 7180
+AU  - J. Finnegan
+AU  - R. Farrell
+AU  - S. Brown
+PY  - 2020
+DO  - 10.1109/JIOT.2020.2982745
+JO  - IEEE Internet of Things Journal
+IS  - 8
+SN  - 2327-4662
+VO  - 7
+VL  - 7
+JA  - IEEE Internet of Things Journal
+Y1  - Aug. 2020
+ER  - 
+
+TY  - CONF
+TI  - Lora Characteristics Analysis for IoT Application using NS3 Simulator
+T2  - 2019 IEEE R10 Humanitarian Technology Conference (R10-HTC)(47129)
+SP  - 205
+EP  - 210
+AU  - E. K. Sari
+AU  - A. Wirara
+AU  - R. Harwahyu
+AU  - R. F. Sari
+PY  - 2019
+DO  - 10.1109/R10-HTC47129.2019.9042485
+JO  - 2019 IEEE R10 Humanitarian Technology Conference (R10-HTC)(47129)
+IS  - 
+SN  - 2572-7621
+VO  - 
+VL  - 
+JA  - 2019 IEEE R10 Humanitarian Technology Conference (R10-HTC)(47129)
+Y1  - 12-14 Nov. 2019
+ER  - 
+
+TY  - CONF
+TI  - Performance Analysis of Low Power Long Range Protocol LoRaWAN for Embedded Applications
+T2  - 2024 International Conference on Advancements in Power, Communication and Intelligent Systems (APCI)
+SP  - 1
+EP  - 5
+AU  - S. E.
+AU  - S. K. U.
+PY  - 2024
+DO  - 10.1109/APCI61480.2024.10616711
+JO  - 2024 International Conference on Advancements in Power, Communication and Intelligent Systems (APCI)
+IS  - 
+SN  - 
+VO  - 
+VL  - 
+JA  - 2024 International Conference on Advancements in Power, Communication and Intelligent Systems (APCI)
+Y1  - 21-22 June 2024
+ER  - 
+
+TY  - CONF
+TI  - Improving LoRa Network Simulator for a More Realistic Approach on LoRaWAN
+T2  - 2021 Telecoms Conference (ConfTELE)
+SP  - 1
+EP  - 6
+AU  - S. Francisco
+AU  - P. Pinho
+AU  - M. Luís
+PY  - 2021
+DO  - 10.1109/ConfTELE50222.2021.9435570
+JO  - 2021 Telecoms Conference (ConfTELE)
+IS  - 
+SN  - 
+VO  - 
+VL  - 
+JA  - 2021 Telecoms Conference (ConfTELE)
+Y1  - 11-12 Feb. 2021
+ER  - 
+
+TY  - CONF
+TI  - Performance Analysis of Different LoRaWAN Frequency Bands for mMTC Scenarios
+T2  - 2022 45th International Conference on Telecommunications and Signal Processing (TSP)
+SP  - 417
+EP  - 420
+AU  - P. Masek
+AU  - E. Younesian
+AU  - M. Bahna
+AU  - R. Mozny
+AU  - M. Mikulasek
+AU  - M. Stusek
+AU  - A. Ometov
+AU  - J. Hosek
+AU  - R. Fujdiak
+AU  - P. Mlynek
+PY  - 2022
+DO  - 10.1109/TSP55681.2022.9851311
+JO  - 2022 45th International Conference on Telecommunications and Signal Processing (TSP)
+IS  - 
+SN  - 
+VO  - 
+VL  - 
+JA  - 2022 45th International Conference on Telecommunications and Signal Processing (TSP)
+Y1  - 13-15 July 2022
+ER  - 
+
+TY  - CONF
+TI  - Spreading Factor Allocation in LoRa Networks through a Game Theoretic Approach
+T2  - ICC 2020 - 2020 IEEE International Conference on Communications (ICC)
+SP  - 1
+EP  - 6
+AU  - A. Tolio
+AU  - D. Boem
+AU  - T. Marchioro
+AU  - L. Badia
+PY  - 2020
+DO  - 10.1109/ICC40277.2020.9149174
+JO  - ICC 2020 - 2020 IEEE International Conference on Communications (ICC)
+IS  - 
+SN  - 1938-1883
+VO  - 
+VL  - 
+JA  - ICC 2020 - 2020 IEEE International Conference on Communications (ICC)
+Y1  - 7-11 June 2020
+ER  - 
+
+TY  - CONF
+TI  - Kubernetes-Based Real-Time LoRaWAN Emulation Toward Network Digital Twins
+T2  - 2026 30th International Symposium on Distributed Simulation and Real Time Applications (DS-RT)
+SP  - 1
+EP  - 8
+AU  - A. Aimi
+AU  - M. Brigadoi
+AU  - A. Sabbioni
+AU  - A. Bujari
+PY  - 2026
+DO  - 10.1109/DS-RT71368.2026.11726810
+JO  - 2026 30th International Symposium on Distributed Simulation and Real Time Applications (DS-RT)
+IS  - 
+SN  - 2767-8652
+VO  - 
+VL  - 
+JA  - 2026 30th International Symposium on Distributed Simulation and Real Time Applications (DS-RT)
+Y1  - 16-18 Sept. 2026
+ER  - 
+
+TY  - CONF
+TI  - LLNRM: LoRaWAN Loss Node Relay Mechanism for Smart Cities
+T2  - 2025 IEEE Wireless Communications and Networking Conference (WCNC)
+SP  - 1
+EP  - 6
+AU  - M. A. H. Amor
+AU  - I. Bennis
+AU  - K. Saleh Abakar
+AU  - A. Abouaissa
+AU  - P. Lorenz
+PY  - 2025
+DO  - 10.1109/WCNC61545.2025.10978526
+JO  - 2025 IEEE Wireless Communications and Networking Conference (WCNC)
+IS  - 
+SN  - 1558-2612
+VO  - 
+VL  - 
+JA  - 2025 IEEE Wireless Communications and Networking Conference (WCNC)
+Y1  - 24-27 March 2025
+ER  - 
+
+TY  - CONF
+TI  - Timemaps for Improving Performance of LoRaWAN
+T2  - ICC 2020 - 2020 IEEE International Conference on Communications (ICC)
+SP  - 1
+EP  - 7
+AU  - T. -H. To
+AU  - A. Duda
+PY  - 2020
+DO  - 10.1109/ICC40277.2020.9148701
+JO  - ICC 2020 - 2020 IEEE International Conference on Communications (ICC)
+IS  - 
+SN  - 1938-1883
+VO  - 
+VL  - 
+JA  - ICC 2020 - 2020 IEEE International Conference on Communications (ICC)
+Y1  - 7-11 June 2020
+ER  - 
+
+TY  - CONF
+TI  - Enhancing Quality-of-Service in LoRa Low-Power Wide-Area Networks via Multi-Hop Optimized Radio Resource Management
+T2  - 2024 International Conference on Integrated Circuits and Communication Systems (ICICACS)
+SP  - 1
+EP  - 5
+AU  - L. H. Jasim Alzubaidi
+AU  - G. Sunil
+AU  - H. D. Praveena
+AU  - N. Sathishkumar
+AU  - M. B. M
+PY  - 2024
+DO  - 10.1109/ICICACS60521.2024.10498522
+JO  - 2024 International Conference on Integrated Circuits and Communication Systems (ICICACS)
+IS  - 
+SN  - 
+VO  - 
+VL  - 
+JA  - 2024 International Conference on Integrated Circuits and Communication Systems (ICICACS)
+Y1  - 23-24 Feb. 2024
+ER  - 
+
+TY  - CONF
+TI  - SFMAC: Bleeps that enable high-density LoRaWANs
+T2  - 2025 IEEE 22nd International Conference on Mobile Ad-Hoc and Smart Systems (MASS)
+SP  - 246
+EP  - 254
+AU  - T. B. Abad
+AU  - V. Rao
+AU  - N. Kouvelas
+AU  - V. Prasad
+AU  - K. Ramamoorthy
+AU  - S. Narayana
+PY  - 2025
+DO  - 10.1109/MASS66014.2025.00045
+JO  - 2025 IEEE 22nd International Conference on Mobile Ad-Hoc and Smart Systems (MASS)
+IS  - 
+SN  - 2155-6814
+VO  - 
+VL  - 
+JA  - 2025 IEEE 22nd International Conference on Mobile Ad-Hoc and Smart Systems (MASS)
+Y1  - 6-8 Oct. 2025
+ER  - 
+
+
