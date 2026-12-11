@@ -12,7 +12,8 @@ configs/     Contratos JSON Schema (CT-001..003), cenário padrão e campanhas Y
 data/        Resultados brutos (raw/) e processados (processed/), ignorados no Git
 docs/        Especificação SDD, plano, backlog, ADRs e artigos SBC (LaTeX/PDF)
 scripts/     Automação de verificação de qualidade (qa.sh)
-sim-ns3/     Instalação local do ns-3.48 + módulo lorawan 0.3.7 (ignorado no Git)
+sim-ns3/     Motor C++: código autoral versionado (model/, helper/, scenarios/) e
+             instalação local ns-3.48 + lorawan 0.3.7 em ns-3.48/ (ignorada no Git)
 src/         Plataforma Python hexagonal: core/, ports/, adapters/
 tests/       Testes unitários, de integração (contratos) e fixtures (pytest)
 ```
@@ -26,9 +27,12 @@ tests/       Testes unitários, de integração (contratos) e fixtures (pytest)
 - Decisões arquiteturais:
   [ADR-001](docs/adr/001-versao-ns3-e-modulo-lorawan.md),
   [ADR-002](docs/adr/002-desenho-experimental.md),
-  [ADR-003](docs/adr/003-mitigacao-riscos-simulacao-lorawan.md)
+  [ADR-003](docs/adr/003-mitigacao-riscos-simulacao-lorawan.md),
+  [ADR-004](docs/adr/004-ambiente-build-cmake-e-ponte-scratch.md)
+- Motor de simulação C++: [sim-ns3/README.md](sim-ns3/README.md)
 - Registros de execução:
-  [Sprint 1](docs/md/sprint01.md), [Sprint 2](docs/md/sprint02.md)
+  [Sprint 1](docs/md/sprint01.md), [Sprint 2](docs/md/sprint02.md),
+  [Sprint 3](docs/md/sprint03.md)
 
 ## Requisitos
 
@@ -71,7 +75,19 @@ cd sim-ns3/ns-3.48
 
 Nota de compatibilidade: o módulo `lorawan` 0.3.7 exige `#include "ns3/log.h"` em
 `src/lorawan/model/logical-lora-channel.cc` e inclusões explícitas nas suítes de teste
-para compilação no ns-3.48.
+para compilação no ns-3.48. Em hosts com `cmake` < 3.25 (ex.: Ubuntu 22.04), o mínimo do
+CMake raiz do ns-3 é reduzido para 3.22 ([ADR-004](docs/adr/004-ambiente-build-cmake-e-ponte-scratch.md)).
+
+Provisionamento reprodutível e cenário parametrizado pelo CT-001 (Sprint 3):
+
+```bash
+sim-ns3/scripts/provision.sh   # extrai zip/, aplica patches e instala a ponte de build
+cd sim-ns3/ns-3.48
+./ns3 configure --build-profile=optimized --enable-modules=lorawan --enable-tests --enable-examples \
+  -- -DNS3_CCACHE=OFF -DNS3_WARNINGS=ON -DNS3_WARNINGS_AS_ERRORS=ON
+./ns3 build lorawan-eval-scenario -j 4
+cd ../.. && .venv/bin/python sim-ns3/scripts/smoke_sprint3.py   # auditoria CT-003/CA-001..006
+```
 
 ## Relatório parcial (SBC)
 
@@ -92,5 +108,9 @@ Artefato homologado:
 - **Sprint 2 (concluída — tag `v0.2-proposta-parcial`):** SDD v1.0 formalizado,
   contratos JSON Schema CT-001/CT-002/CT-003 validados por `pytest` (12 testes),
   Relatório Parcial homologado com 10 páginas e 20 referências (Marco 1 — 08/12/2026).
-- **Próxima etapa (Sprint 3):** implementação C++ no ns-3 das estratégias de SF,
-  instrumentação de duty cycle e emissão de métricas no formato CT-003.
+- **Sprint 3 (concluída):** `lorawan-eval-scenario` (CLI = CT-001) com estratégias de SF
+  (`RANDOM`, `DISTANCE`, `ADR`, `FIXED_SF12`), `DutyCycleEnforcer`, `MetricsTracker`
+  (`packets.csv`/`nodes.csv` — CT-003) e auditoria de CA-001..004/CA-006
+  ([sprint03.md](docs/md/sprint03.md), [ADR-004](docs/adr/004-ambiente-build-cmake-e-ponte-scratch.md)).
+- **Próxima etapa (Sprint 4):** orquestrador Python hexagonal (`SubprocessNs3Adapter`,
+  `FileSystemResultsAdapter`), metadados CT-002 e expansão de campanhas.

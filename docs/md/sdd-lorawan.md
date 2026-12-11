@@ -1,7 +1,7 @@
 # SDD — Avaliação de Desempenho de Redes LoRaWAN no ns-3
 
 - **Versão:** 1.0 (Sprint 2, 2026-12)
-- **Fontes:** [plan.md](plan.md), [backlog.md](backlog.md), [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](../adr/002-desenho-experimental.md), [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md)
+- **Fontes:** [plan.md](plan.md), [backlog.md](backlog.md), [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](../adr/002-desenho-experimental.md), [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](../adr/004-ambiente-build-cmake-e-ponte-scratch.md)
 - **Convenções:** `RF` (Requisito Funcional), `RNF` (Requisito Não Funcional), `DOM` (Elemento de Domínio), `CT` (Contrato de Dados), `CA` (Critério de Aceitação), `ADR` (Decisão Arquitetural)
 
 ## 1. Escopo

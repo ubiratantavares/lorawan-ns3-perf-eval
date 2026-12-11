@@ -8,7 +8,7 @@ Artefatos marcados com `(planejado Sx)` correspondem a entregas previstas para a
 
 ```text
 lorawan-ns3-perf-eval/
-├── .gitignore                              # Ignora /sim-ns3/, data/{raw,processed}/*, intermediários LaTeX e caches
+├── .gitignore                              # Ignora /sim-ns3/ns-3.48/, data/{raw,processed}/*, intermediários LaTeX e caches
 ├── .python-version                         # Versão Python fixada para o ambiente uv (>= 3.14)
 ├── LICENSE                                 # Licença do projeto
 ├── README.md                               # Visão geral, requisitos, comandos de build e QA
@@ -37,14 +37,16 @@ lorawan-ns3-perf-eval/
 │   ├── adr/                                # Architecture Decision Records
 │   │   ├── 001-versao-ns3-e-modulo-lorawan.md
 │   │   ├── 002-desenho-experimental.md
-│   │   └── 003-mitigacao-riscos-simulacao-lorawan.md
+│   │   ├── 003-mitigacao-riscos-simulacao-lorawan.md
+│   │   └── 004-ambiente-build-cmake-e-ponte-scratch.md
 │   ├── md/                                 # Especificação SDD, planejamento, backlog e registros de sprint
 │   │   ├── sdd-lorawan.md                  # Fonte única de verdade técnica (SDD v1.0)
 │   │   ├── plan.md                         # Planejamento estratégico, metodológico e editorial
 │   │   ├── backlog.md                      # Product Backlog e cronograma das 9 sprints
 │   │   ├── estrutura_pasta.md              # Este documento
 │   │   ├── sprint01.md                     # Registro técnico e homologação da Sprint 1
-│   │   └── sprint02.md                     # Registro técnico e homologação da Sprint 2
+│   │   ├── sprint02.md                     # Registro técnico e homologação da Sprint 2
+│   │   └── sprint03.md                     # Registro técnico da Sprint 3 (núcleo C++ no ns-3)
 │   └── sbc-papers/                         # Artigos no padrão oficial da SBC (LaTeX/PDF)
 │       ├── proposta-parcial/               # Marco 1 — Relatório Parcial (10 páginas, 08/12/2026)
 │       │   ├── build_paper.sh              # Compilação automatizada com auditoria STRICT_PAGES=1
@@ -59,14 +61,22 @@ lorawan-ns3-perf-eval/
 │       │   └── relatorio-parcial-2026-12-08.pdf # Artefato homologado (tag v0.2-proposta-parcial)
 │       └── relatorio-final/                # Marco 2 — Relatório Final (14 páginas, 25/01/2027) (planejado S8-S9)
 │
-├── sim-ns3/                                # Motor de simulação C++ (ignorado no Git; provisionado localmente)
-│   └── ns-3.48/                            # Árvore ns-3.48 com src/lorawan/ v0.3.7 (ADR-001)
-│       ├── src/lorawan/                    # Módulo LoRaWAN (SignetLab/DEI) + patches de cabeçalho
-│       └── scratch/                        # Cenário CLI customizado e extensões C++ (planejado S3)
-│           ├── lora-campaign-runner.cc     # Ponto de entrada parametrizado pelo CT-001 (planejado S3)
-│           ├── sf-allocation-strategy.{h,cc} # ISpreadingFactorAllocationStrategy (planejado S3)
-│           ├── duty-cycle-enforcer.{h,cc}  # Configuração/instrumentação do duty cycle nativo (planejado S3)
-│           └── lora-metrics-tracker.{h,cc} # Emissão de packets.csv e nodes.csv (CT-003) (planejado S3)
+├── sim-ns3/                                # Motor de simulação C++ (código autoral versionado; ns-3.48/ ignorado)
+│   ├── README.md                           # Uso, provisionamento e formatação (ADR-004)
+│   ├── model/                              # Modelos autorais (S3)
+│   │   ├── sf-allocation-strategy.{h,cc}   # ISpreadingFactorAllocationStrategy + 4 estratégias (RF-006)
+│   │   ├── duty-cycle-enforcer.{h,cc}      # Canais EU868 e sub-bandas 1% vs 100% (RF-002, RF-007)
+│   │   └── lora-mac-protocol-decorator.{h,cc} # Trace CannotSendBecauseDutyCycle por nó (RF-004)
+│   ├── helper/
+│   │   └── metrics-tracker.{h,cc}          # Emissão de packets.csv e nodes.csv (CT-003, CA-004, CA-006)
+│   ├── scenarios/
+│   │   └── lorawan-eval-scenario.cc        # Ponto de entrada CLI parametrizado pelo CT-001
+│   ├── cmake/
+│   │   └── scratch-lorawan-eval-CMakeLists.txt # Ponte de build copiada para ns-3.48/scratch/ (ADR-004)
+│   ├── scripts/
+│   │   ├── provision.sh                    # Extrai zip/, aplica patches (ADR-001/004) e instala a ponte
+│   │   └── smoke_sprint3.py                # Auditoria CT-003 e CA-001..004/CA-006
+│   └── ns-3.48/                            # Árvore ns-3.48 com src/lorawan/ v0.3.7 (ADR-001; ignorada no Git)
 │
 ├── src/                                    # Plataforma Python (Arquitetura Hexagonal)
 │   ├── __init__.py
@@ -106,7 +116,7 @@ lorawan-ns3-perf-eval/
 1. **Isolamento do motor C++ (`sim-ns3/`):**
    - Concentra exclusivamente o código executado no simulador de eventos discretos ns-3.48.
    - Não possui dependências de bibliotecas estatísticas ou gráficas; toda comunicação com a plataforma Python ocorre via argumentos de linha de comando (CT-001) e arquivos estruturados (`packets.csv` e `nodes.csv`, CT-003).
-   - O diretório `/sim-ns3/` é excluído do controle de versão via `.gitignore` para evitar binários pesados no repositório.
+   - Apenas `/sim-ns3/ns-3.48/` é excluído do controle de versão via `.gitignore` (binários pesados); o código autoral em `sim-ns3/{model,helper,scenarios,cmake,scripts}` é versionado ([ADR-004](../adr/004-ambiente-build-cmake-e-ponte-scratch.md)).
 
 2. **Núcleo hexagonal Python (`src/`):**
    - `src/core/`: domínio puro (RNF-007). Proibida a importação de `os`, `subprocess`, sistema de arquivos ou bibliotecas de interface externa. Implementa as entidades, os 6 valores de `PacketStatus` (CT-003), o cálculo das métricas HB/LB/JFI e o motor estatístico de Raj Jain.

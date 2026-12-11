@@ -6,7 +6,7 @@ O cronograma abrange o período de **23/11/2026 a 25/01/2027**, organizado em **
 
 - **Marco 2 — Relatório Final (14 páginas SBC):** 25/01/2027 (conclusão da Sprint 9).
 
-Referências normativas: [sdd-lorawan.md](sdd-lorawan.md), [plan.md](plan.md), [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](../adr/002-desenho-experimental.md), [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md).
+Referências normativas: [sdd-lorawan.md](sdd-lorawan.md), [plan.md](plan.md), [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](../adr/002-desenho-experimental.md), [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](../adr/004-ambiente-build-cmake-e-ponte-scratch.md).
 
 ## 1. Estrutura Scrum e Definição de Pronto (DoD)
 
@@ -88,7 +88,9 @@ Registro detalhado: [sprint02.md](sprint02.md).
 
 ### Fase 2: Desenvolvimento, Simulação e Relatório Final (Planejada)
 
-#### Sprint 3 (08/12/2026 a 14/12/2026) — Planejada
+#### Sprint 3 (08/12/2026 a 14/12/2026) — Concluída
+
+Registro detalhado: [sprint03.md](sprint03.md). Decisões de ambiente: [ADR-004](../adr/004-ambiente-build-cmake-e-ponte-scratch.md).
 
 - **Objetivo:** implementar em C++ no ns-3.48 o cenário CLI customizado, as estratégias de alocação de SF e a instrumentação de métricas no formato CT-003.
 
@@ -192,7 +194,7 @@ Registro detalhado: [sprint02.md](sprint02.md).
 | :---: | :---: | :---: | :--- | :--- |
 | **Sprint 1** | 23/11 a 29/11/2026 | Concluída | Ambiente, ns-3.48 + `lorawan` 0.3.7, hexagonal, SBC | Ambiente homologado e esqueleto LaTeX |
 | **Sprint 2** | 30/11 a 07/12/2026 | Concluída | SDD v1.0, contratos JSON Schema, proposta SBC | **Marco 1: Relatório Parcial (10 págs) — 08/12/2026** |
-| **Sprint 3** | 08/12 a 14/12/2026 | Planejada | Extensões C++ (SOLID) e `MetricsTracker` | Binário ns-3 emitindo CT-003 |
+| **Sprint 3** | 08/12 a 14/12/2026 | Concluída | Extensões C++ (SOLID) e `MetricsTracker` | Binário ns-3 emitindo CT-003 |
 | **Sprint 4** | 15/12 a 21/12/2026 | Planejada | Orquestrador Python hexagonal e testes | Pipeline ponta a ponta com CT-001/002/003 |
 | **Sprint 5** | 22/12 a 28/12/2026 | Planejada | Calibração, testes degenerados e *warm-up* | Cenário base validado |
 | **Sprint 6** | 29/12 a 04/01/2027 | Planejada | Execução da campanha fatorial (1350 runs) | Dados brutos consolidados (`data/raw/`) |
