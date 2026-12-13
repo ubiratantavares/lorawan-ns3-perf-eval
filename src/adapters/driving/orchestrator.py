@@ -1,0 +1,260 @@
+"""Experiment orchestrator with O(max_workers) memory bound (RF-008, RNF-002)."""
+
+from collections.abc import Callable, Sequence
+from concurrent.futures import (
+    FIRST_COMPLETED,
+    Executor,
+    Future,
+    ProcessPoolExecutor,
+    wait,
+)
+from dataclasses import dataclass
+from pathlib import Path
+
+from src.adapters.driven.filesystem_results_adapter import FileSystemResultsAdapter
+from src.adapters.driven.schema_validator import JsonSchemaContractValidator
+from src.adapters.driven.subprocess_ns3_adapter import SubprocessNs3Adapter
+from src.core.domain.entities import RunMetadata, ScenarioSpec, SimulationRun
+from src.core.domain.exceptions import (
+    ResultAlreadyExistsError,
+    ScenarioValidationError,
+)
+from src.core.domain.value_objects import HostInfo
+from src.core.services.conservation_checker import PacketConservationChecker
+from src.ports.driven.results_repository import IResultsRepository
+from src.ports.driven.simulation_runner import INs3SimulationRunner
+
+
+@dataclass(frozen=True, slots=True)
+class ProcessWorkerConfig:
+    """Picklable worker bootstrap configuration for ProcessPoolExecutor."""
+
+    ns3_binary_path: Path
+    output_root: Path
+    schemas_dir: Path
+    git_commit: str
+    git_dirty: bool
+    host: HostInfo
+
+
+def _execute_and_persist_with_ports(
+    scenario: ScenarioSpec,
+    campaign_id: str,
+    runner: INs3SimulationRunner,
+    repository: IResultsRepository,
+    checker: PacketConservationChecker,
+) -> SimulationRun:
+    if repository.exists(campaign_id, scenario.scenario_id):
+        raise ResultAlreadyExistsError(
+            f"CA-005: destination already exists for "
+            f"{campaign_id}/{scenario.scenario_id}"
+        )
+    output = runner.run_scenario(scenario, campaign_id)
+    checker.verify(
+        output.packets,
+        output.nodes,
+        expected_gateways=scenario.topology.n_gateways,
+    )
+    repository.save_execution(campaign_id, scenario, output)
+    return SimulationRun(
+        scenario=scenario,
+        metadata=output.metadata,
+        packets=output.packets,
+        nodes=output.nodes,
+    )
+
+
+def _run_worker_from_config(
+    index: int,
+    scenario: ScenarioSpec,
+    campaign_id: str,
+    config: ProcessWorkerConfig,
+) -> tuple[int, RunMetadata]:
+    """Top-level picklable worker executing ns-3, CA-004 check, and atomic write."""
+    validator = JsonSchemaContractValidator(config.schemas_dir)
+    runner = SubprocessNs3Adapter(
+        binary_path=config.ns3_binary_path,
+        validator=validator,
+        git_commit=config.git_commit,
+        git_dirty=config.git_dirty,
+        host=config.host,
+    )
+    repository = FileSystemResultsAdapter(
+        output_root=config.output_root,
+        validator=validator,
+    )
+    checker = PacketConservationChecker()
+    run = _execute_and_persist_with_ports(
+        scenario=scenario,
+        campaign_id=campaign_id,
+        runner=runner,
+        repository=repository,
+        checker=checker,
+    )
+    return index, run.metadata
+
+
+def _run_worker_with_ports(
+    index: int,
+    scenario: ScenarioSpec,
+    campaign_id: str,
+    runner: INs3SimulationRunner,
+    repository: IResultsRepository,
+    checker: PacketConservationChecker,
+) -> tuple[int, RunMetadata]:
+    """Top-level worker using injected port instances (picklable or thread-pooled)."""
+    run = _execute_and_persist_with_ports(
+        scenario=scenario,
+        campaign_id=campaign_id,
+        runner=runner,
+        repository=repository,
+        checker=checker,
+    )
+    return index, run.metadata
+
+
+class ExperimentOrchestrator:
+    """Coordinates simulation runs, CA-004 checks, and CA-005 persistence."""
+
+    def __init__(
+        self,
+        runner: INs3SimulationRunner,
+        repository: IResultsRepository,
+        conservation_checker: PacketConservationChecker | None = None,
+        *,
+        worker_config: ProcessWorkerConfig | None = None,
+        executor_factory: Callable[[int], Executor] | None = None,
+    ) -> None:
+        self._runner = runner
+        self._repository = repository
+        self._checker = conservation_checker or PacketConservationChecker()
+        self._worker_config = worker_config
+        self._executor_factory = executor_factory
+
+    def run_single(
+        self,
+        scenario: ScenarioSpec,
+        campaign_id: str,
+    ) -> SimulationRun:
+        """Execute, verify (CA-004), and persist (CA-005) a single ScenarioSpec."""
+        if not campaign_id or not campaign_id.strip():
+            raise ScenarioValidationError("campaign_id must be a non-empty string")
+        return _execute_and_persist_with_ports(
+            scenario=scenario,
+            campaign_id=campaign_id,
+            runner=self._runner,
+            repository=self._repository,
+            checker=self._checker,
+        )
+
+    def run_campaign(
+        self,
+        scenarios: Sequence[ScenarioSpec],
+        campaign_id: str,
+        max_workers: int = 1,
+    ) -> tuple[RunMetadata, ...]:
+        """Execute a batch of scenarios in O(max_workers) RAM returning RunMetadata."""
+        if not campaign_id or not campaign_id.strip():
+            raise ScenarioValidationError("campaign_id must be a non-empty string")
+        if isinstance(max_workers, bool) or max_workers < 1:
+            raise ScenarioValidationError(
+                f"max_workers must be an integer >= 1, got {max_workers!r}"
+            )
+        if len(scenarios) == 0:
+            return ()
+
+        seen_ids: set[str] = set()
+        for spec in scenarios:
+            if spec.scenario_id in seen_ids:
+                raise ScenarioValidationError(
+                    f"Duplicate scenario_id in campaign batch: {spec.scenario_id!r}"
+                )
+            seen_ids.add(spec.scenario_id)
+
+        for spec in scenarios:
+            if self._repository.exists(campaign_id, spec.scenario_id):
+                raise ResultAlreadyExistsError(
+                    f"CA-005: destination already exists for "
+                    f"{campaign_id}/{spec.scenario_id}"
+                )
+
+        if max_workers == 1:
+            sequential_meta: list[RunMetadata] = []
+            for spec in scenarios:
+                run = self.run_single(spec, campaign_id)
+                sequential_meta.append(run.metadata)
+            return tuple(sequential_meta)
+
+        return self._run_parallel_sliding_window(
+            scenarios=scenarios,
+            campaign_id=campaign_id,
+            max_workers=max_workers,
+        )
+
+    def _run_parallel_sliding_window(
+        self,
+        *,
+        scenarios: Sequence[ScenarioSpec],
+        campaign_id: str,
+        max_workers: int,
+    ) -> tuple[RunMetadata, ...]:
+        factory = self._executor_factory or (
+            lambda workers: ProcessPoolExecutor(max_workers=workers)
+        )
+        ordered_metadata: list[RunMetadata | None] = [None] * len(scenarios)
+        pending_iter = iter(enumerate(scenarios))
+        in_flight: set[Future[tuple[int, RunMetadata]]] = set()
+
+        with factory(max_workers) as executor:
+            for _ in range(min(max_workers, len(scenarios))):
+                idx, spec = next(pending_iter)
+                in_flight.add(self._submit_task(executor, idx, spec, campaign_id))
+
+            try:
+                while in_flight:
+                    done, in_flight = wait(in_flight, return_when=FIRST_COMPLETED)
+                    for future in done:
+                        completed_idx, metadata = future.result()
+                        ordered_metadata[completed_idx] = metadata
+                        next_item = next(pending_iter, None)
+                        if next_item is not None:
+                            next_idx, next_spec = next_item
+                            in_flight.add(
+                                self._submit_task(
+                                    executor,
+                                    next_idx,
+                                    next_spec,
+                                    campaign_id,
+                                )
+                            )
+            except BaseException:
+                for pending_future in in_flight:
+                    pending_future.cancel()
+                raise
+
+        return tuple(meta for meta in ordered_metadata if meta is not None)
+
+    def _submit_task(
+        self,
+        executor: Executor,
+        index: int,
+        scenario: ScenarioSpec,
+        campaign_id: str,
+    ) -> Future[tuple[int, RunMetadata]]:
+        if self._worker_config is not None:
+            return executor.submit(
+                _run_worker_from_config,
+                index,
+                scenario,
+                campaign_id,
+                self._worker_config,
+            )
+        return executor.submit(
+            _run_worker_with_ports,
+            index,
+            scenario,
+            campaign_id,
+            self._runner,
+            self._repository,
+            self._checker,
+        )

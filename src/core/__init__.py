@@ -1,0 +1,46 @@
+"""Pure domain core (INSIDE) — zero OS, subprocess, or I/O imports (RNF-007)."""
+
+from src.core.domain import (
+    DomainError,
+    HostInfo,
+    LoraSettings,
+    NodeRecord,
+    PacketConservationError,
+    PacketRecord,
+    PacketStatus,
+    Region,
+    ResultAlreadyExistsError,
+    RunMetadata,
+    ScenarioSpec,
+    ScenarioValidationError,
+    SfStrategy,
+    SimulationExecutionError,
+    SimulationRun,
+    StochasticConfig,
+    TopologyConfig,
+    TrafficConfig,
+)
+from src.core.services import CampaignExpander, PacketConservationChecker
+
+__all__ = [
+    "CampaignExpander",
+    "DomainError",
+    "HostInfo",
+    "LoraSettings",
+    "NodeRecord",
+    "PacketConservationChecker",
+    "PacketConservationError",
+    "PacketRecord",
+    "PacketStatus",
+    "Region",
+    "ResultAlreadyExistsError",
+    "RunMetadata",
+    "ScenarioSpec",
+    "ScenarioValidationError",
+    "SfStrategy",
+    "SimulationExecutionError",
+    "SimulationRun",
+    "StochasticConfig",
+    "TopologyConfig",
+    "TrafficConfig",
+]
