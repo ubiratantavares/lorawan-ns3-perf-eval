@@ -28,7 +28,7 @@
       "required": ["region", "n_channels", "sf_strategy", "duty_cycle_enabled"],
       "properties": {
         "region": { "enum": ["EU868"] },
-        "n_channels": { "type": "integer", "minimum": 1, "maximum": 16 },
+        "n_channels": { "type": "integer", "minimum": 1, "maximum": 8, "description": "Limite do SX1301 (8 frequencias do GatewayLoraPhy) - ADR-004" },
         "sf_strategy": { "enum": ["RANDOM", "DISTANCE", "ADR", "FIXED_SF12"] },
         "duty_cycle_enabled": { "type": "boolean" },
         "realistic_channel": { "type": "boolean", "default": false }

@@ -48,12 +48,20 @@ def test_default_scenario_conforms_to_ct001() -> None:
         ("topology", "radius_m", 50),
         ("stochastic", "rng_run", 0),
         ("traffic", "payload_bytes", 300),
+        ("lora_settings", "n_channels", 9),
+        ("lora_settings", "n_channels", 0),
     ],
 )
 def test_invalid_scenarios_are_rejected(section: str, field: str, value: Any) -> None:
     scenario = _default_scenario()
     scenario[section][field] = value
     assert not CT001.is_valid(scenario)
+
+
+def test_n_channels_upper_bound_matches_simulator_capacity() -> None:
+    scenario = _default_scenario()
+    scenario["lora_settings"]["n_channels"] = 8
+    assert CT001.is_valid(scenario)
 
 
 def test_ca001_warmup_shorter_than_duration() -> None:
