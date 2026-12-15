@@ -3,8 +3,8 @@ campaign_id: main_factorial
 contract_version: "1.0"
 
 base_scenario:                  # CT-001 parcial (campos comuns a todos os pontos)
-  duration_seconds: 4200
-  warmup_seconds: 600
+  duration_seconds: 6600        # 3000 s de warm-up + 3600 s de medicao (ADR-003 calibrado)
+  warmup_seconds: 3000
   topology: {radius_m: 2000, n_gateways: 1}
   lora_settings: {region: EU868, n_channels: 3, duty_cycle_enabled: true, realistic_channel: false}
   traffic: {payload_bytes: 20}

@@ -1,8 +1,8 @@
 # Instancia de referencia do CT-001 (cenario base do ADR-002)
 contract_version: "1.0"
 scenario_id: base_n100_adr_p600_r01
-duration_seconds: 4200        # 600 s de warm-up + 3600 s de medicao
-warmup_seconds: 600
+duration_seconds: 6600        # 3000 s de warm-up + 3600 s de medicao (ADR-003 calibrado)
+warmup_seconds: 3000
 topology:
   radius_m: 2000
   n_gateways: 1

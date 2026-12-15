@@ -160,7 +160,7 @@ def test_e2e_cli_parallel_degenerate_and_run_scenario(tmp_path: Path) -> None:
     bad_yaml.write_text(
         (ROOT / "configs" / "default_scenario.yaml")
         .read_text(encoding="utf-8")
-        .replace("warmup_seconds: 600", "warmup_seconds: 4200"),
+        .replace("warmup_seconds: 3000", "warmup_seconds: 6600"),
         encoding="utf-8",
     )
     with pytest.raises(ScenarioValidationError):

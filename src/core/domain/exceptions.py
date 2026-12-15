@@ -19,3 +19,7 @@ class ResultAlreadyExistsError(DomainError):
 
 class SimulationExecutionError(DomainError):
     """Raised when the ns-3 binary execution fails or returns non-zero exit code."""
+
+
+class CalibrationError(ScenarioValidationError):
+    """Raised when degenerate validation (CA-003) or calibration invariants fail."""

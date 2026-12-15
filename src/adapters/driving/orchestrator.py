@@ -21,6 +21,7 @@ from src.core.domain.exceptions import (
 )
 from src.core.domain.value_objects import HostInfo
 from src.core.services.conservation_checker import PacketConservationChecker
+from src.core.services.workload_scheduler import build_lpt_dispatch_indices
 from src.ports.driven.results_repository import IResultsRepository
 from src.ports.driven.simulation_runner import INs3SimulationRunner
 
@@ -124,12 +125,14 @@ class ExperimentOrchestrator:
         *,
         worker_config: ProcessWorkerConfig | None = None,
         executor_factory: Callable[[int], Executor] | None = None,
+        lpt_scheduling: bool = True,
     ) -> None:
         self._runner = runner
         self._repository = repository
         self._checker = conservation_checker or PacketConservationChecker()
         self._worker_config = worker_config
         self._executor_factory = executor_factory
+        self._lpt_scheduling = lpt_scheduling
 
     def run_single(
         self,
@@ -202,7 +205,12 @@ class ExperimentOrchestrator:
             lambda workers: ProcessPoolExecutor(max_workers=workers)
         )
         ordered_metadata: list[RunMetadata | None] = [None] * len(scenarios)
-        pending_iter = iter(enumerate(scenarios))
+        dispatch_indices = (
+            build_lpt_dispatch_indices(scenarios)
+            if self._lpt_scheduling
+            else tuple(range(len(scenarios)))
+        )
+        pending_iter = iter((idx, scenarios[idx]) for idx in dispatch_indices)
         in_flight: set[Future[tuple[int, RunMetadata]]] = set()
 
         with factory(max_workers) as executor:

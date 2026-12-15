@@ -80,6 +80,58 @@ def resolve_host_info() -> HostInfo:
     )
 
 
+def detect_physical_cpu_count(sysfs_cpu_root: Path | None = None) -> int:
+    """Count online physical CPU cores via Linux sysfs topology (P-cores + E-cores).
+
+    On hybrid x86_64 CPUs (e.g., Intel Core i7-1355U with 2 SMT P-cores + 8 E-cores =
+    10 physical cores and 12 logical threads), counting unique
+    (physical_package_id, core_id) pairs avoids mistaking SMT siblings for distinct
+    execution cores. Falls back to os.cpu_count() when sysfs topology is unavailable.
+    """
+    root = sysfs_cpu_root or Path("/sys/devices/system/cpu")
+    core_pairs: set[tuple[int, int]] = set()
+    if root.is_dir():
+        for entry in sorted(root.iterdir()):
+            suffix = entry.name.removeprefix("cpu")
+            if entry.name == suffix or not suffix.isdigit():
+                continue
+            online_file = entry / "online"
+            try:
+                if online_file.is_file() and online_file.read_text().strip() == "0":
+                    continue
+                core_id = int((entry / "topology" / "core_id").read_text().strip())
+                pkg_file = entry / "topology" / "physical_package_id"
+                pkg_id = int(pkg_file.read_text().strip()) if pkg_file.is_file() else 0
+            except OSError, ValueError:
+                continue
+            core_pairs.add((pkg_id, core_id))
+    if core_pairs:
+        return len(core_pairs)
+    return max(1, os.cpu_count() or 1)
+
+
+def recommend_parallel_workers(
+    *,
+    logical_cpus: int | None = None,
+    physical_cores: int | None = None,
+) -> int:
+    """Recommend CPU-bound ns-3 worker count avoiding SMT contention (RNF-002).
+
+    Caps parallel workers at the physical core count while keeping at least one
+    logical thread free for OS scheduling and Python orchestration:
+    max(1, min(physical_cores, logical_cpus - 1)).
+    """
+    logical = max(
+        1,
+        logical_cpus if logical_cpus is not None else (os.cpu_count() or 1),
+    )
+    physical = max(
+        1,
+        physical_cores if physical_cores is not None else detect_physical_cpu_count(),
+    )
+    return max(1, min(physical, logical - 1))
+
+
 def _utc_rfc3339_now() -> str:
     return datetime.now(UTC).isoformat().replace("+00:00", "Z")
 

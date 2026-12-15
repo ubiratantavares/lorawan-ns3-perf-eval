@@ -24,6 +24,7 @@ tests/       Testes unitários, de integração (contratos) e fixtures (pytest)
 - Planejamento estratégico e metodológico: [docs/md/plan.md](docs/md/plan.md)
 - Backlog e cronograma de sprints: [docs/md/backlog.md](docs/md/backlog.md)
 - Arquitetura de diretórios: [docs/md/estrutura_pasta.md](docs/md/estrutura_pasta.md)
+- Caracterização de hardware e paralelismo híbrido: [docs/md/nota.md](docs/md/nota.md)
 - Decisões arquiteturais:
   [ADR-001](docs/adr/001-versao-ns3-e-modulo-lorawan.md),
   [ADR-002](docs/adr/002-desenho-experimental.md),
@@ -32,7 +33,8 @@ tests/       Testes unitários, de integração (contratos) e fixtures (pytest)
 - Motor de simulação C++: [sim-ns3/README.md](sim-ns3/README.md)
 - Registros de execução:
   [Sprint 1](docs/md/sprint01.md), [Sprint 2](docs/md/sprint02.md),
-  [Sprint 3](docs/md/sprint03.md)
+  [Sprint 3](docs/md/sprint03.md), [Sprint 4](docs/md/sprint04.md),
+  [Sprint 5](docs/md/sprint05.md)
 
 ## Requisitos
 
@@ -68,7 +70,7 @@ Compilação e validação do módulo `lorawan` 0.3.7 sobre o ns-3.48 (ver
 ```bash
 cd sim-ns3/ns-3.48
 ./ns3 configure --build-profile=optimized --enable-modules=lorawan --enable-tests --enable-examples
-./ns3 build -j 4
+./ns3 build -j "$(nproc)"
 ./test.py -s lorawan
 ./ns3 run "complete-network-example --nDevices=20 --radius=1000 --appPeriod=10 --simulationTime=60"
 ```
@@ -85,8 +87,17 @@ sim-ns3/scripts/provision.sh   # extrai zip/, aplica patches e instala a ponte d
 cd sim-ns3/ns-3.48
 ./ns3 configure --build-profile=optimized --enable-modules=lorawan --enable-tests --enable-examples \
   -- -DNS3_CCACHE=OFF -DNS3_WARNINGS=ON -DNS3_WARNINGS_AS_ERRORS=ON
-./ns3 build lorawan-eval-scenario -j 4
+./ns3 build lorawan-eval-scenario -j "$(nproc)"
 cd ../.. && .venv/bin/python sim-ns3/scripts/smoke_sprint3.py   # auditoria CT-003/CA-001..006
+```
+
+Orquestração de campanhas (Sprint 4 — despacho LPT e dimensionamento por núcleos físicos via `--workers 0`, ver [nota.md](docs/md/nota.md)):
+
+```bash
+uv run python -m src.adapters.driving.cli validate-campaign \
+  --campaign configs/campaigns/main_factorial.yaml --include-degenerate
+uv run python -m src.adapters.driving.cli run-campaign \
+  --campaign configs/campaigns/main_factorial.yaml --only-degenerate --workers 0 --output-root /tmp/lorawan_deg
 ```
 
 ## Relatório parcial (SBC)
@@ -112,5 +123,12 @@ Artefato homologado:
   (`RANDOM`, `DISTANCE`, `ADR`, `FIXED_SF12`), `DutyCycleEnforcer`, `MetricsTracker`
   (`packets.csv`/`nodes.csv` — CT-003) e auditoria de CA-001..004/CA-006
   ([sprint03.md](docs/md/sprint03.md), [ADR-004](docs/adr/004-ambiente-build-cmake-e-ponte-scratch.md)).
-- **Próxima etapa (Sprint 4):** orquestrador Python hexagonal (`SubprocessNs3Adapter`,
-  `FileSystemResultsAdapter`), metadados CT-002 e expansão de campanhas.
+- **Sprint 4 (concluída):** plataforma Python hexagonal (`SubprocessNs3Adapter`,
+  `FileSystemResultsAdapter`, `ExperimentOrchestrator` com memória $O(\\text{max_workers})$,
+  despacho LPT e `--workers 0`) e expansão fatorial (`CampaignExpander`, `CT-002`).
+- **Sprint 5 (concluída):** `WarmupFilter` (`CA-006`), `LoraToaCalculator`, `CalibrationAuditor`
+  (`CA-003`), calibração do `ADR` (`adrHistoryRange = 4`, `3000/6600 s`), subcomando
+  `audit-calibration` e aferição `RNF-002` (`--workers 9` ótimo no `i7-1355U`,
+  [sprint05.md](docs/md/sprint05.md), [nota.md](docs/md/nota.md)).
+- **Próxima etapa (Sprint 6):** execução paralela LPT das 1350 simulações de
+  `configs/campaigns/main_factorial.yaml` em `data/raw/main_factorial/`.

@@ -51,8 +51,8 @@ namespace
 struct ScenarioConfig
 {
     std::string scenarioId = "default_scenario";
-    double durationSeconds = 4200.0;
-    double warmupSeconds = 600.0;
+    double durationSeconds = 6600.0;
+    double warmupSeconds = 3000.0;
     double radiusM = 2000.0;
     uint32_t nGateways = 1;
     uint32_t nDevices = 100;
@@ -66,7 +66,7 @@ struct ScenarioConfig
     uint32_t rngSeed = 1;
     uint64_t rngRun = 1;
     std::string outputDir = ".";
-    int adrHistoryRange = 20;
+    int adrHistoryRange = 4;
 };
 
 void

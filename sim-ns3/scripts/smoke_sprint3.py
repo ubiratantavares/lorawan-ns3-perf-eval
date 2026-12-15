@@ -21,7 +21,7 @@ NODE_COLS = [c["name"] for c in SCHEMA["properties"]["nodes_csv"]["const"]]
 STATUSES = set(SCHEMA["properties"]["packets_csv"]["const"][-1]["constraints"]["enum"])
 
 BASE = dict(
-    scenarioId="smoke", durationSeconds=4200, warmupSeconds=600, radiusM=2000,
+    scenarioId="smoke", durationSeconds=6600, warmupSeconds=3000, radiusM=2000,
     nGateways=1, nDevices=100, region="EU868", nChannels=3, sfStrategy="ADR",
     dutyCycleEnabled="true", realisticChannel="false", appPeriodS=600,
     payloadBytes=20, rngSeed=1, rngRun=1,
@@ -91,8 +91,8 @@ def main() -> int:
             "random": dict(sfStrategy="RANDOM", appPeriodS=60, durationSeconds=1200, warmupSeconds=300),
             "distance": dict(sfStrategy="DISTANCE", appPeriodS=60, durationSeconds=1200, warmupSeconds=300),
             "d_single": dict(nDevices=1, sfStrategy="DISTANCE"),
-            "adr60": dict(appPeriodS=60),
-            "adr60_long": dict(appPeriodS=60, durationSeconds=7800),
+            "adr60": dict(appPeriodS=60, adrHistoryRange=20, warmupSeconds=600, durationSeconds=4200),
+            "adr60_long": dict(appPeriodS=60, adrHistoryRange=20, warmupSeconds=600, durationSeconds=7800),
             "multi_gw": dict(nGateways=3, nDevices=50, sfStrategy="DISTANCE", appPeriodS=60, durationSeconds=1200, warmupSeconds=300),
             "ch5": dict(nChannels=5, nDevices=50, sfStrategy="RANDOM", appPeriodS=60, durationSeconds=1200, warmupSeconds=300),
             "realistic": dict(realisticChannel="true", nDevices=50, sfStrategy="DISTANCE", appPeriodS=60, durationSeconds=1200, warmupSeconds=300),

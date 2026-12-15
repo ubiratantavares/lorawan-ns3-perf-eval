@@ -149,7 +149,7 @@ A solução divide-se em dois macrocomponentes conectados exclusivamente pelos c
 | 1. Introdução | Contextualização consolidada e objetivos | 1,5 |
 | 2. O Problema de Pesquisa | Formulação rigorosa e hipóteses experimentais testadas | 1,0 |
 | 3. Trabalhos Relacionados | Síntese comparativa da literatura | 2,0 |
-| 4. Arquitetura e Modelo Experimental | Modelo ns-3, extensões C++, plataforma Python e governança SDD | 2,0 |
+| 4. Arquitetura e Modelo Experimental | Modelo ns-3, extensões C++, plataforma Python, ambiente híbrido (`i7-1355U` 2P+8E, [nota.md](nota.md)) e SDD | 2,0 |
 | 5. Avaliação de Desempenho e Resultados | Gráficos, tabelas, IC 95%, testes *t* pareados e análise crítica | 4,5 |
 | 6. Conclusões e Trabalhos Futuros | Síntese das contribuições, limitações e diretrizes de dimensionamento | 1,0 |
 | 7. Referências Bibliográficas | Referências consolidadas no estilo `sbc.bst` | 1,5 |
@@ -184,7 +184,7 @@ A solução divide-se em dois macrocomponentes conectados exclusivamente pelos c
 | Risco Técnico | Impacto | Mitigação | Status |
 | :--- | :---: | :--- | :---: |
 | Incompatibilidade de API entre módulo `lorawan` e versão do ns-3 | Alto | Fixar ns-3.48 + `lorawan` 0.3.7 com patches documentados e validação via `./test.py -s lorawan` ([ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md)). | Mitigado |
-| Tempo elevado de CPU para 1350 execuções (até 2000 nós) | Médio | Paralelizar replicações independentes em Python via `multiprocessing` e compilar o ns-3 no perfil `optimized`. | Planejado (S4–S6) |
+| Tempo elevado de CPU para 1350 execuções (até 2000 nós) em CPU móvel híbrida (2P+8E, 15 W) | Médio | Compilar o ns-3 no perfil `optimized` (`AVX2`/`FMA`), paralelizar processos via `ProcessPoolExecutor` com memória $O(\text{max\_workers})$, despacho LPT anti-*straggler* e *pool* alinhado aos núcleos físicos (`--workers 0`, [nota.md](nota.md)). | Mitigado em código (S4); aferição (S5–S6) |
 | Subestimação de colisões ou erro de conservação de pacotes | Alto | Validar o modelo físico com testes degenerados (Jain, cap. 25) e checagem automática de conservação (CA-003, CA-004). | Planejado (S4–S5) |
 | Não convergência do ADR (`HistoryRange = 20`) ou dupla contagem de adiamentos do *duty cycle* | Alto | Calibrar janela temporal/ADR, distinguir adiamento de descarte efetivo na MAC e isolar energia pós-*warm-up* conforme [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md). | Planejado (S3–S5) |
 | Desvio de formatação ou estouro do limite de páginas SBC | Médio | Utilizar `sbc-template.sty`/`sbc.bst` desde o início e validar automaticamente com `STRICT_PAGES=1 ./build_paper.sh`. | Mitigado (Marco 1) |

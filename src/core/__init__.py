@@ -1,6 +1,7 @@
 """Pure domain core (INSIDE) — zero OS, subprocess, or I/O imports (RNF-007)."""
 
 from src.core.domain import (
+    CalibrationError,
     DomainError,
     HostInfo,
     LoraSettings,
@@ -20,13 +21,29 @@ from src.core.domain import (
     TopologyConfig,
     TrafficConfig,
 )
-from src.core.services import CampaignExpander, PacketConservationChecker
+from src.core.services import (
+    SPEED_OF_LIGHT_M_S,
+    CalibrationAuditor,
+    CalibrationReport,
+    CampaignExpander,
+    LoraToaCalculator,
+    PacketConservationChecker,
+    SteadyStateRun,
+    WarmupFilter,
+    build_lpt_dispatch_indices,
+    estimate_scenario_cost,
+)
 
 __all__ = [
+    "SPEED_OF_LIGHT_M_S",
+    "CalibrationAuditor",
+    "CalibrationError",
+    "CalibrationReport",
     "CampaignExpander",
     "DomainError",
     "HostInfo",
     "LoraSettings",
+    "LoraToaCalculator",
     "NodeRecord",
     "PacketConservationChecker",
     "PacketConservationError",
@@ -40,7 +57,11 @@ __all__ = [
     "SfStrategy",
     "SimulationExecutionError",
     "SimulationRun",
+    "SteadyStateRun",
     "StochasticConfig",
     "TopologyConfig",
     "TrafficConfig",
+    "WarmupFilter",
+    "build_lpt_dispatch_indices",
+    "estimate_scenario_cost",
 ]

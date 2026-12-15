@@ -21,15 +21,15 @@ Operação em Classes B/C e topologias com múltiplos gateways estão fora do es
 | **RF-005** | Exportar cada execução para `data/raw/<campaign_id>/<scenario_id>/` com `metadata.json` (CT-002), `packets.csv` e `nodes.csv` (CT-003). | [plan.md §3.2](plan.md#32-requisitos-funcionais-centrais) |
 | **RF-006** | Suportar as estratégias de SF `RANDOM`, `DISTANCE`, `ADR` e `FIXED_SF12` sob a interface `ISpreadingFactorAllocationStrategy`. | [ADR-002](../adr/002-desenho-experimental.md) |
 | **RF-007** | Habilitar ou desabilitar o *duty cycle* regulatório (1% por sub-banda) por cenário. | [ADR-002](../adr/002-desenho-experimental.md) |
-| **RF-008** | Expandir arquivos de campanha (`configs/campaigns/*.yaml`) em instâncias CT-001 e executá-las em paralelo. | [backlog.md](backlog.md) (S4/S6) |
-| **RF-009** | Descartar o período de *warm-up*, computar métricas por execução, intervalos de confiança de 95% por ponto e testes *t* pareados. | [ADR-002](../adr/002-desenho-experimental.md) |
+| **RF-008** | Expandir arquivos de campanha (`configs/campaigns/*.yaml`) em instâncias CT-001 e executá-las em paralelo com despacho LPT (*Longest Processing Time first*) e dimensionamento ciente de núcleos físicos (`--workers 0`). | [backlog.md](backlog.md) (S4/S6), [nota.md](nota.md) |
+| **RF-009** | Descartar o período de *warm-up* calibrado (`warmup_seconds = 3000`, `duration_seconds = 6600`, $T_{\text{eff}} = 3600\text{ s}$ com `adrHistoryRange = 4`), computar métricas por execução, intervalos de confiança de 95% por ponto e testes *t* pareados. | [ADR-002](../adr/002-desenho-experimental.md), [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md) |
 
 ## 3. Requisitos Não Funcionais
 
 | ID | Categoria | Requisito |
 | :--- | :--- | :--- |
-| **RNF-001** | Reprodutibilidade | Mesmo CT-001 (incluindo `rng_seed`/`rng_run`) e mesmo commit Git produzem `packets.csv` byte-idêntico. |
-| **RNF-002** | Desempenho | A campanha completa (1350 execuções) deve ser paralelizável em processos independentes; o custo temporal por execução é aferido na Sprint 5. |
+| **RNF-001** | Reprodutibilidade | Mesmo CT-001 (incluindo `rng_seed`/`rng_run`) e mesmo commit Git produzem `packets.csv` byte-idêntico, independentemente de `--workers` ou de escalonamento entre P-cores e E-cores (`x86_64`). |
+| **RNF-002** | Desempenho | A campanha completa (1350 execuções) deve ser paralelizável em processos independentes com memória $O(\text{max\_workers})$, despacho LPT anti-*straggler* e dimensionamento por núcleos físicos ([nota.md](nota.md)); `wall_clock_s` (`CT-002`) é aferido empiricamente na Sprint 5. |
 | **RNF-003** | Qualidade Python | `ruff check`, `ruff format --check` e `mypy --strict` sem erros em `src/`; cobertura >= 80% via `pytest` (`scripts/qa.sh`). |
 | **RNF-004** | Qualidade C++ | Compilação sem warnings no perfil `optimized`, estilo `.clang-format` do ns-3 e funções concisas (< 20 linhas). |
 | **RNF-005** | Portabilidade | Ubuntu 22.04/24.04 LTS, ns-3.48, `lorawan` 0.3.7 e Python >= 3.14 ([ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md)). |
@@ -43,7 +43,7 @@ Operação em Classes B/C e topologias com múltiplos gateways estão fora do es
 | **DOM-01** | Entidades | `EndDeviceNode` (id, coordenadas, SF inicial/final, energia), `GatewayNode` (id, coordenadas, demoduladores), `NetworkServer` (deduplicação, ADR), `SimulationRun` (CT-001 + CT-002 + CT-003). |
 | **DOM-02** | Objetos de Valor | `LoraCoordinates`, `SpreadingFactor` (SF7..SF12), `BandwidthHz`, `TransmissionPowerDbm`, `PacketStatus` (6 valores), `SfStrategy` (4 valores), `ConfidenceInterval`. |
 | **DOM-03** | Agregado | `LoraCellAggregate` (gateways e dispositivos finais pertencentes a uma célula). |
-| **DOM-04** | Serviços de Domínio | `MetricsCalculator` (PDR, vazão útil, atraso, energia por pacote, colisão, descartes de *duty cycle*, JFI) e `StatisticalEngine` (média, variância, IC 95% *t*-Student, teste *t* pareado). |
+| **DOM-04** | Serviços de Domínio | `WarmupFilter` (projeção estacionária CA-006), `LoraToaCalculator` (modelo analítico CSS `PL = app_payload + 9 B`), `CalibrationAuditor` (CA-003, convergência ADR), `MetricsCalculator` (PDR, vazão útil, atraso, energia por pacote, colisão, descartes de *duty cycle*, JFI) e `StatisticalEngine` (média, variância, IC 95% *t*-Student, teste *t* pareado). |
 
 ## 5. Contratos de Dados
 
