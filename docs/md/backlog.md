@@ -6,7 +6,8 @@ O cronograma abrange o período de **23/11/2026 a 25/01/2027**, organizado em **
 
 - **Marco 2 — Relatório Final (14 páginas SBC):** 25/01/2027 (conclusão da Sprint 9).
 
-Referências normativas: [sdd-lorawan.md](sdd-lorawan.md), [plan.md](plan.md), [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](../adr/002-desenho-experimental.md), [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](../adr/004-ambiente-build-cmake-e-ponte-scratch.md).
+Referências normativas: [sdd-lorawan.md](sdd-lorawan.md), [plan.md](plan.md), [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](../adr/002-desenho-experimental.md), 
+[ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](../adr/004-ambiente-build-cmake-e-ponte-scratch.md).
 
 ## 1. Estrutura Scrum e Definição de Pronto (DoD)
 
@@ -126,7 +127,8 @@ Registro detalhado: [sprint03.md](sprint03.md). Decisões de ambiente: [ADR-004]
 
   1. `[EP-05]` Validar a topologia base (1 gateway, raio 2000 m / 6000 m em E-R, EU868 com 3 canais, payload 20 B).
 
-  2. `[EP-05]` Executar os testes degenerados `D-SF12`, `D-SINGLE` (critério CA-003: PDR >= 0,99) e `D-NEAR`, verificar convergência do ADR, conservação CA-004 e isolamento energético pós-*warm-up* ([ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md)), além de aferir o tempo de CPU por execução (RNF-002).
+  2. `[EP-05]` Executar os testes degenerados `D-SF12`, `D-SINGLE` (critério CA-003: PDR >= 0,99) e `D-NEAR`, verificar convergência do ADR, conservação CA-004 e isolamento energético 
+  pós-*warm-up* ([ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md)), além de aferir o tempo de CPU por execução (RNF-002).
 
   3. `[EP-05]` Implementar no domínio Python o filtro de descarte dos 600 s iniciais de *warm-up* (CA-006).
 

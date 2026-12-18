@@ -23,6 +23,7 @@ from src.core.domain import (
     Region,
     RunMetadata,
     ScenarioSpec,
+    ScenarioValidationError,
     SfStrategy,
     SimulationRun,
     TopologyConfig,
@@ -115,6 +116,18 @@ class _SimpleRepo:
             nodes=output.nodes,
         )
         return f"mem://{campaign_id}/{scenario.scenario_id}"
+
+    def load_metadata(
+        self,
+        campaign_id: str,
+        scenario_id: str,
+        *,
+        expected_scenario: ScenarioSpec | None = None,
+    ) -> RunMetadata:
+        run = self.saved[(campaign_id, scenario_id)]
+        if expected_scenario is not None and run.scenario != expected_scenario:
+            raise ScenarioValidationError("Scenario mismatch in _SimpleRepo")
+        return run.metadata
 
     def load_run(self, campaign_id: str, scenario_id: str) -> SimulationRun:
         return self.saved[(campaign_id, scenario_id)]

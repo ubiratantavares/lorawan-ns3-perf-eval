@@ -155,6 +155,9 @@ class ExperimentOrchestrator:
         scenarios: Sequence[ScenarioSpec],
         campaign_id: str,
         max_workers: int = 1,
+        *,
+        skip_existing: bool = False,
+        on_progress: Callable[[int, int, RunMetadata], None] | None = None,
     ) -> tuple[RunMetadata, ...]:
         """Execute a batch of scenarios in O(max_workers) RAM returning RunMetadata."""
         if not campaign_id or not campaign_id.strip():
@@ -163,6 +166,8 @@ class ExperimentOrchestrator:
             raise ScenarioValidationError(
                 f"max_workers must be an integer >= 1, got {max_workers!r}"
             )
+        if not isinstance(skip_existing, bool):
+            raise ScenarioValidationError("skip_existing must be a boolean")
         if len(scenarios) == 0:
             return ()
 
@@ -174,49 +179,76 @@ class ExperimentOrchestrator:
                 )
             seen_ids.add(spec.scenario_id)
 
-        for spec in scenarios:
+        ordered_metadata: list[RunMetadata | None] = [None] * len(scenarios)
+        pending: list[tuple[int, ScenarioSpec]] = []
+        for idx, spec in enumerate(scenarios):
             if self._repository.exists(campaign_id, spec.scenario_id):
-                raise ResultAlreadyExistsError(
-                    f"CA-005: destination already exists for "
-                    f"{campaign_id}/{spec.scenario_id}"
+                if not skip_existing:
+                    raise ResultAlreadyExistsError(
+                        f"CA-005: destination already exists for "
+                        f"{campaign_id}/{spec.scenario_id}"
+                    )
+                ordered_metadata[idx] = self._repository.load_metadata(
+                    campaign_id,
+                    spec.scenario_id,
+                    expected_scenario=spec,
                 )
+            else:
+                pending.append((idx, spec))
+
+        if not pending:
+            return tuple(meta for meta in ordered_metadata if meta is not None)
+
+        total_count = len(scenarios)
+        completed_count = total_count - len(pending)
 
         if max_workers == 1:
-            sequential_meta: list[RunMetadata] = []
-            for spec in scenarios:
+            for idx, spec in pending:
                 run = self.run_single(spec, campaign_id)
-                sequential_meta.append(run.metadata)
-            return tuple(sequential_meta)
+                ordered_metadata[idx] = run.metadata
+                completed_count += 1
+                if on_progress is not None:
+                    on_progress(completed_count, total_count, run.metadata)
+            return tuple(meta for meta in ordered_metadata if meta is not None)
 
         return self._run_parallel_sliding_window(
-            scenarios=scenarios,
+            pending=pending,
+            ordered_metadata=ordered_metadata,
+            completed_count=completed_count,
+            total_count=total_count,
             campaign_id=campaign_id,
             max_workers=max_workers,
+            on_progress=on_progress,
         )
 
     def _run_parallel_sliding_window(
         self,
         *,
-        scenarios: Sequence[ScenarioSpec],
+        pending: Sequence[tuple[int, ScenarioSpec]],
+        ordered_metadata: list[RunMetadata | None],
+        completed_count: int,
+        total_count: int,
         campaign_id: str,
         max_workers: int,
+        on_progress: Callable[[int, int, RunMetadata], None] | None,
     ) -> tuple[RunMetadata, ...]:
         factory = self._executor_factory or (
             lambda workers: ProcessPoolExecutor(max_workers=workers)
         )
-        ordered_metadata: list[RunMetadata | None] = [None] * len(scenarios)
-        dispatch_indices = (
-            build_lpt_dispatch_indices(scenarios)
+        pending_specs = [spec for _, spec in pending]
+        dispatch_order = (
+            build_lpt_dispatch_indices(pending_specs)
             if self._lpt_scheduling
-            else tuple(range(len(scenarios)))
+            else tuple(range(len(pending_specs)))
         )
-        pending_iter = iter((idx, scenarios[idx]) for idx in dispatch_indices)
+        pending_iter = iter(pending[pos] for pos in dispatch_order)
         in_flight: set[Future[tuple[int, RunMetadata]]] = set()
+        current_completed = completed_count
 
         with factory(max_workers) as executor:
-            for _ in range(min(max_workers, len(scenarios))):
-                idx, spec = next(pending_iter)
-                in_flight.add(self._submit_task(executor, idx, spec, campaign_id))
+            for _ in range(min(max_workers, len(pending))):
+                orig_idx, spec = next(pending_iter)
+                in_flight.add(self._submit_task(executor, orig_idx, spec, campaign_id))
 
             try:
                 while in_flight:
@@ -224,6 +256,9 @@ class ExperimentOrchestrator:
                     for future in done:
                         completed_idx, metadata = future.result()
                         ordered_metadata[completed_idx] = metadata
+                        current_completed += 1
+                        if on_progress is not None:
+                            on_progress(current_completed, total_count, metadata)
                         next_item = next(pending_iter, None)
                         if next_item is not None:
                             next_idx, next_spec = next_item

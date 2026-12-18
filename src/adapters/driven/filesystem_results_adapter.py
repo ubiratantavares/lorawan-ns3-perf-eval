@@ -118,6 +118,52 @@ class FileSystemResultsAdapter:
 
         return str(target_dir)
 
+    def load_metadata(
+        self,
+        campaign_id: str,
+        scenario_id: str,
+        *,
+        expected_scenario: ScenarioSpec | None = None,
+    ) -> RunMetadata:
+        """Validate persisted CT-001/CT-002, SHA-256 parity, and non-empty CSVs."""
+        target_dir = self._resolve_target_dir(campaign_id, scenario_id)
+        if not target_dir.is_dir():
+            raise FileNotFoundError(
+                f"Persisted simulation run directory not found: {target_dir}"
+            )
+
+        scenario, metadata = self._load_and_validate_scenario_and_metadata(
+            target_dir=target_dir,
+            campaign_id=campaign_id,
+            scenario_id=scenario_id,
+        )
+        if metadata.exit_code != 0:
+            raise ScenarioValidationError(
+                f"Persisted run in {target_dir} has non-zero "
+                f"exit_code={metadata.exit_code}"
+            )
+
+        if expected_scenario is not None:
+            expected_sha = compute_scenario_sha256(expected_scenario)
+            if (
+                metadata.scenario_sha256 != expected_sha
+                or scenario != expected_scenario
+            ):
+                raise ScenarioValidationError(
+                    f"Persisted scenario in {target_dir} diverges from expected "
+                    f"ScenarioSpec: persisted_sha={metadata.scenario_sha256}, "
+                    f"expected_sha={expected_sha}"
+                )
+
+        for csv_name in ("packets.csv", "nodes.csv"):
+            csv_path = target_dir / csv_name
+            if not csv_path.is_file() or csv_path.stat().st_size <= 0:
+                raise ScenarioValidationError(
+                    f"Missing or empty CT-003 artifact {csv_path} in {target_dir}"
+                )
+
+        return metadata
+
     def load_run(self, campaign_id: str, scenario_id: str) -> SimulationRun:
         """Load and validate a persisted SimulationRun (CT-001 + CT-002 + CT-003)."""
         target_dir = self._resolve_target_dir(campaign_id, scenario_id)
@@ -126,23 +172,22 @@ class FileSystemResultsAdapter:
                 f"Persisted simulation run directory not found: {target_dir}"
             )
 
-        scenario_raw = self._read_json_object(target_dir / "scenario.json")
-        metadata_raw = self._read_json_object(target_dir / "metadata.json")
-        self._validator.validate_ct001(scenario_raw)
-        self._validator.validate_ct002(metadata_raw)
+        scenario, metadata = self._load_and_validate_scenario_and_metadata(
+            target_dir=target_dir,
+            campaign_id=campaign_id,
+            scenario_id=scenario_id,
+        )
 
-        scenario = ScenarioSpec.from_dict(scenario_raw)
-        metadata = RunMetadata.from_dict(metadata_raw)
-
-        expected_sha = compute_scenario_sha256(scenario)
-        if metadata.scenario_sha256 != expected_sha:
+        packets_path = target_dir / "packets.csv"
+        nodes_path = target_dir / "nodes.csv"
+        try:
+            packets_bytes = packets_path.read_bytes()
+            nodes_bytes = nodes_path.read_bytes()
+        except OSError as exc:
             raise ScenarioValidationError(
-                f"Persisted scenario_sha256 mismatch in {target_dir}: "
-                f"metadata={metadata.scenario_sha256}, scenario={expected_sha}"
-            )
+                f"Failed to read CT-003 CSV artifacts in {target_dir}: {exc}"
+            ) from exc
 
-        packets_bytes = (target_dir / "packets.csv").read_bytes()
-        nodes_bytes = (target_dir / "nodes.csv").read_bytes()
         packets, nodes = self._validator.validate_ct003_csv(
             packets_bytes,
             nodes_bytes,
@@ -154,6 +199,46 @@ class FileSystemResultsAdapter:
             packets=packets,
             nodes=nodes,
         )
+
+    def _load_and_validate_scenario_and_metadata(
+        self,
+        *,
+        target_dir: Path,
+        campaign_id: str,
+        scenario_id: str,
+    ) -> tuple[ScenarioSpec, RunMetadata]:
+        scenario_raw = self._read_json_object(target_dir / "scenario.json")
+        metadata_raw = self._read_json_object(target_dir / "metadata.json")
+        self._validator.validate_ct001(scenario_raw)
+        self._validator.validate_ct002(metadata_raw)
+
+        scenario = ScenarioSpec.from_dict(scenario_raw)
+        metadata = RunMetadata.from_dict(metadata_raw)
+
+        if scenario.scenario_id != scenario_id:
+            raise ScenarioValidationError(
+                f"Persisted scenario.json scenario_id {scenario.scenario_id!r} "
+                f"does not match directory {scenario_id!r}"
+            )
+        if metadata.scenario_id != scenario_id:
+            raise ScenarioValidationError(
+                f"Persisted metadata.json scenario_id {metadata.scenario_id!r} "
+                f"does not match directory {scenario_id!r}"
+            )
+        if metadata.campaign_id != campaign_id:
+            raise ScenarioValidationError(
+                f"Persisted metadata.json campaign_id {metadata.campaign_id!r} "
+                f"does not match requested {campaign_id!r}"
+            )
+
+        persisted_sha = compute_scenario_sha256(scenario)
+        if metadata.scenario_sha256 != persisted_sha:
+            raise ScenarioValidationError(
+                f"Persisted scenario_sha256 mismatch in {target_dir}: "
+                f"metadata={metadata.scenario_sha256}, scenario={persisted_sha}"
+            )
+
+        return scenario, metadata
 
     def _resolve_target_dir(self, campaign_id: str, scenario_id: str) -> Path:
         safe_campaign = _validate_path_segment(campaign_id, "campaign_id")

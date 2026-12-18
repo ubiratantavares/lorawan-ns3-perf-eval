@@ -23,3 +23,7 @@ class SimulationExecutionError(DomainError):
 
 class CalibrationError(ScenarioValidationError):
     """Raised when degenerate validation (CA-003) or calibration invariants fail."""
+
+
+class CampaignAuditError(ScenarioValidationError):
+    """Raised when campaign completeness, structural parity, or provenance fails."""

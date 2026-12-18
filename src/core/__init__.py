@@ -2,6 +2,7 @@
 
 from src.core.domain import (
     CalibrationError,
+    CampaignAuditError,
     DomainError,
     HostInfo,
     LoraSettings,
@@ -23,8 +24,12 @@ from src.core.domain import (
 )
 from src.core.services import (
     SPEED_OF_LIGHT_M_S,
+    AuditedRunDigest,
+    BlockAuditStats,
     CalibrationAuditor,
     CalibrationReport,
+    CampaignAuditSummary,
+    CampaignCompletenessChecker,
     CampaignExpander,
     LoraToaCalculator,
     PacketConservationChecker,
@@ -36,9 +41,14 @@ from src.core.services import (
 
 __all__ = [
     "SPEED_OF_LIGHT_M_S",
+    "AuditedRunDigest",
+    "BlockAuditStats",
     "CalibrationAuditor",
     "CalibrationError",
     "CalibrationReport",
+    "CampaignAuditError",
+    "CampaignAuditSummary",
+    "CampaignCompletenessChecker",
     "CampaignExpander",
     "DomainError",
     "HostInfo",

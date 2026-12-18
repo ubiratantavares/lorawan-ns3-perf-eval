@@ -4,7 +4,7 @@
 
 - **Épico:** `EP-04` (Arquitetura Hexagonal & Engenharia C++/Python)
 
-- **Status:** Concluída
+- **Status:** Planejada (especificação pronta para execução)
 
 - **Fontes Normativas:** [plan.md](plan.md), [backlog.md](backlog.md), [sdd-lorawan.md](sdd-lorawan.md), [estrutura_pasta.md](estrutura_pasta.md), [termos-tecnicos-lorawan.md](termos-tecnicos-lorawan.md), [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](../adr/002-desenho-experimental.md), [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](../adr/004-ambiente-build-cmake-e-ponte-scratch.md)
 
@@ -381,11 +381,11 @@ git commit -m "feat(python): implementa orquestrador hexagonal, adaptadores ns-3
 
 ### Checklist Formal (DoD — Sprint 4)
 
-- [x] **[Tarefa 4.1]** `src/core/domain/` e `src/core/services/` (`CampaignExpander`, `PacketConservationChecker`) implementados e isolados (`RNF-007`).
-- [x] **[Tarefa 4.2]** Portas `INs3SimulationRunner`, `IResultsRepository` e `IExperimentOrchestrator` definidas em `src/ports/` (`mypy --strict`).
-- [x] **[Tarefa 4.3]** `JsonSchemaContractValidator`, `YamlConfigLoader`, `SubprocessNs3Adapter` (`CT-002`) e `FileSystemResultsAdapter` (`CA-005`) operacionais em `src/adapters/driven/`.
-- [x] **[Tarefa 4.4]** `ExperimentOrchestrator` (memória $O(\text{max\_workers})$ com `ProcessPoolExecutor`) e CLI (`validate-campaign`, `run-scenario`, `run-campaign`) operacionais em `src/adapters/driving/`.
-- [x] **[Tarefa 4.5]** `./scripts/qa.sh` e auditoria `agy -p` aprovados; código versionado no Git com referências SDD (`RNF-006`).
+- [ ] **[Tarefa 4.1]** `src/core/domain/` e `src/core/services/` (`CampaignExpander`, `PacketConservationChecker`) implementados e isolados (`RNF-007`).
+- [ ] **[Tarefa 4.2]** Portas `INs3SimulationRunner`, `IResultsRepository` e `IExperimentOrchestrator` definidas em `src/ports/` (`mypy --strict`).
+- [ ] **[Tarefa 4.3]** `JsonSchemaContractValidator`, `YamlConfigLoader`, `SubprocessNs3Adapter` (`CT-002`) e `FileSystemResultsAdapter` (`CA-005`) operacionais em `src/adapters/driven/`.
+- [ ] **[Tarefa 4.4]** `ExperimentOrchestrator` (memória $O(\text{max\_workers})$ com `ProcessPoolExecutor`) e CLI (`validate-campaign`, `run-scenario`, `run-campaign`) operacionais em `src/adapters/driving/`.
+- [ ] **[Tarefa 4.5]** `./scripts/qa.sh` e auditoria `agy -p` aprovados; código versionado no Git com referências SDD (`RNF-006`).
 
 ## 8. Transição para a Sprint 5 (22/12/2026 a 28/12/2026)
 

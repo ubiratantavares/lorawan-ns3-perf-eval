@@ -2,7 +2,7 @@
 
 from typing import Protocol, runtime_checkable
 
-from src.core.domain.entities import ScenarioSpec, SimulationRun
+from src.core.domain.entities import RunMetadata, ScenarioSpec, SimulationRun
 from src.ports.driven.simulation_runner import SimulationExecutionOutput
 
 
@@ -18,5 +18,13 @@ class IResultsRepository(Protocol):
         scenario: ScenarioSpec,
         output: SimulationExecutionOutput,
     ) -> str: ...
+
+    def load_metadata(
+        self,
+        campaign_id: str,
+        scenario_id: str,
+        *,
+        expected_scenario: ScenarioSpec | None = None,
+    ) -> RunMetadata: ...
 
     def load_run(self, campaign_id: str, scenario_id: str) -> SimulationRun: ...

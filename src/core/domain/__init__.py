@@ -10,6 +10,7 @@ from src.core.domain.entities import (
 from src.core.domain.enums import PacketStatus, Region, SfStrategy
 from src.core.domain.exceptions import (
     CalibrationError,
+    CampaignAuditError,
     DomainError,
     PacketConservationError,
     ResultAlreadyExistsError,
@@ -26,6 +27,7 @@ from src.core.domain.value_objects import (
 
 __all__ = [
     "CalibrationError",
+    "CampaignAuditError",
     "DomainError",
     "HostInfo",
     "LoraSettings",

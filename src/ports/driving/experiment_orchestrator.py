@@ -1,6 +1,6 @@
 """Driving port for scenario and parallel campaign orchestration (DIP, RF-008)."""
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Protocol, runtime_checkable
 
 from src.core.domain.entities import RunMetadata, ScenarioSpec, SimulationRun
@@ -21,4 +21,7 @@ class IExperimentOrchestrator(Protocol):
         scenarios: Sequence[ScenarioSpec],
         campaign_id: str,
         max_workers: int = 1,
+        *,
+        skip_existing: bool = False,
+        on_progress: Callable[[int, int, RunMetadata], None] | None = None,
     ) -> tuple[RunMetadata, ...]: ...

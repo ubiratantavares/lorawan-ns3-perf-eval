@@ -4,6 +4,12 @@ from src.core.services.calibration_auditor import (
     CalibrationAuditor,
     CalibrationReport,
 )
+from src.core.services.campaign_auditor import (
+    AuditedRunDigest,
+    BlockAuditStats,
+    CampaignAuditSummary,
+    CampaignCompletenessChecker,
+)
 from src.core.services.campaign_expander import CampaignExpander
 from src.core.services.conservation_checker import PacketConservationChecker
 from src.core.services.lora_toa import SPEED_OF_LIGHT_M_S, LoraToaCalculator
@@ -15,8 +21,12 @@ from src.core.services.workload_scheduler import (
 
 __all__ = [
     "SPEED_OF_LIGHT_M_S",
+    "AuditedRunDigest",
+    "BlockAuditStats",
     "CalibrationAuditor",
     "CalibrationReport",
+    "CampaignAuditSummary",
+    "CampaignCompletenessChecker",
     "CampaignExpander",
     "LoraToaCalculator",
     "PacketConservationChecker",
