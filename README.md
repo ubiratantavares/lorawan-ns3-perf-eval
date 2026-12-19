@@ -34,7 +34,7 @@ tests/       Testes unitários, de integração (contratos) e fixtures (pytest)
 - Registros de execução:
   [Sprint 1](docs/md/sprint01.md), [Sprint 2](docs/md/sprint02.md),
   [Sprint 3](docs/md/sprint03.md), [Sprint 4](docs/md/sprint04.md),
-  [Sprint 5](docs/md/sprint05.md)
+  [Sprint 5](docs/md/sprint05.md), [Sprint 6](docs/md/sprint06.md)
 
 ## Requisitos
 
@@ -130,5 +130,13 @@ Artefato homologado:
   (`CA-003`), calibração do `ADR` (`adrHistoryRange = 4`, `3000/6600 s`), subcomando
   `audit-calibration` e aferição `RNF-002` (`--workers 9` ótimo no `i7-1355U`,
   [sprint05.md](docs/md/sprint05.md), [nota.md](docs/md/nota.md)).
-- **Próxima etapa (Sprint 6):** execução paralela LPT das 1350 simulações de
-  `configs/campaigns/main_factorial.yaml` em `data/raw/main_factorial/`.
+- **Sprint 6 (concluída):** execução integral sob despacho LPT (`--workers 9`,
+  `--require-clean-git`) e auditoria paralela (`audit-campaign`) das 1350 simulações de
+  `configs/campaigns/main_factorial.yaml` (`900` `factors` + `150` `E-DC` + `300` `E-R`,
+  `4,80 GiB` em `data/raw/main_factorial/`, `git_commit` único `3337415`,
+  `git_dirty = false`), determinismo `CA-002` homologado, manifesto SHA-256 em
+  `data/processed/sprint06_campaign_manifest.json` e backup local comprimido `zstd`
+  ([sprint06.md](docs/md/sprint06.md)).
+- **Próxima etapa (Sprint 7):** implementação de `MetricsCalculator` (PDR, *goodput*,
+  atraso, energia, colisão, *duty cycle* e JFI estratificado) e `StatisticalEngine`
+  (IC 95% *t*-Student `CA-007` e testes *t* pareados de $H_2$ e $H_3$).

@@ -4,7 +4,7 @@
 
 - **Épico:** `EP-05` (Campanhas de Simulação e Controle Estocástico — encerramento do épico)
 
-- **Status:** Planejada (especificação pronta para execução)
+- **Status:** Concluída
 
 - **Fontes Normativas:** [plan.md](plan.md), [backlog.md](backlog.md), [sdd-lorawan.md](sdd-lorawan.md), [estrutura_pasta.md](estrutura_pasta.md), [termos-tecnicos-lorawan.md](termos-tecnicos-lorawan.md), [verbos.md](verbos.md), [nota.md](nota.md), [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](../adr/002-desenho-experimental.md), [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](../adr/004-ambiente-build-cmake-e-ponte-scratch.md)
 
@@ -662,22 +662,26 @@ git commit -m "docs(campaign): registra execucao e auditoria integral das 1350 s
 
 ### Checklist Formal (DoD — Sprint 6)
 
-- [ ] **[Tarefa 6.1]** Extensões `--resume` (preservando `CA-005` e validando `expected_scenario`), `--require-clean-git`, `--block`, progresso/ETA da sessão ativa, `CampaignCompletenessChecker` (`RNF-007`) e subcomando `audit-campaign` (`O(max_workers)` RAM) implementados e aprovados em `./scripts/qa.sh`.
-- [ ] **[Tarefa 6.2]** Commit prévio realizado com `test -z "$(git status --porcelain)"` aprovado (`git_dirty = false`), ambiente Ubuntu/AC verificado e ensaio piloto ponta a ponta (`run-campaign` + `CA-005` + `--resume` + `audit-campaign`) em `/tmp/s6_pilot` aprovado.
-- [ ] **[Tarefa 6.3]** Campanha completa [main_factorial.yaml](../../configs/campaigns/main_factorial.yaml) executada em `data/raw/main_factorial/` (`900` `factors` + `150` `E-DC` + `300` `E-R` = `1350` execuções sob despacho LPT, `--workers 9` e `--require-clean-git`).
-- [ ] **[Tarefa 6.4]** Auditoria paralela `audit-campaign` aprovada em 100% dos 1350 diretórios (`sprint06_campaign_manifest.json` gerado com hashes SHA-256), determinismo `CA-002` confirmado por reexecução amostral e backup local comprimido criado.
-- [ ] **[Tarefa 6.5]** Suíte `pytest` ampliada, `./scripts/qa.sh` e auditoria *headless* `agy -p` aprovados, sessão `tmux` e temporários em `/tmp` limpos, e fechamento documentado e versionado no Git (`RNF-006`).
+- [x] **[Tarefa 6.1]** Extensões `--resume` (preservando `CA-005` e validando `expected_scenario`), `--require-clean-git`, `--block`, progresso/ETA da sessão ativa, `CampaignCompletenessChecker` (`RNF-007`) e subcomando `audit-campaign` (`O(max_workers)` RAM) implementados e aprovados em `./scripts/qa.sh`.
+- [x] **[Tarefa 6.2]** Commit prévio realizado com `test -z "$(git status --porcelain)"` aprovado (`git_dirty = false`), ambiente Ubuntu/AC verificado e ensaio piloto ponta a ponta (`run-campaign` + `CA-005` + `--resume` + `audit-campaign`) em `/tmp/s6_pilot` aprovado.
+- [x] **[Tarefa 6.3]** Campanha completa [main_factorial.yaml](../../configs/campaigns/main_factorial.yaml) executada em `data/raw/main_factorial/` (`900` `factors` + `150` `E-DC` + `300` `E-R` = `1350` execuções sob despacho LPT, `--workers 9` e `--require-clean-git`).
+- [x] **[Tarefa 6.4]** Auditoria paralela `audit-campaign` aprovada em 100% dos 1350 diretórios (`sprint06_campaign_manifest.json` gerado com hashes SHA-256), determinismo `CA-002` confirmado por reexecução amostral e backup local comprimido criado.
+- [x] **[Tarefa 6.5]** Suíte `pytest` ampliada (`97` testes, `90,94%` de cobertura), `./scripts/qa.sh` e auditoria `agy` aprovados, sessão `tmux` e temporários em `/tmp` limpos, e fechamento documentado e versionado no Git (`RNF-006`).
 
-## 8. Registro Empírico da Execução (Preencher na Conclusão)
+## 8. Registro Empírico da Execução Homologada
 
-Após o término da Tarefa 6.4, registram-se abaixo os valores reais observados a partir de `data/processed/sprint06_campaign_manifest.json` para subsidiar a Seção 4 (*Arquitetura e Modelo Experimental*) do Relatório Final SBC (14 páginas):
+Valores reais consolidados a partir de `data/processed/sprint06_campaign_manifest.json` para subsidiar a Seção 4 (*Arquitetura e Modelo Experimental*) do Relatório Final SBC (14 páginas):
 
-- **Commit Git de geração (`CT-002`):** `<preencher com unique_git_commits[0] / git rev-parse HEAD>` (`git_dirty = false`).
-- **Configuração de execução:** Intel Core i7-1355U (`10` núcleos físicos `2P+8E` / `12` *threads*, Ubuntu LTS), binário `ns3.48-lorawan-eval-scenario-optimized`, despacho LPT global, `--workers 9`.
-- **Janela temporal e tempo de parede real (`campaign_wall_clock_s`):** `<earliest_started_at>` a `<latest_finished_at>` — duração `<hh:mm:ss>` (projeção Sprint 5: `~8,70 h` / `522,3 min`).
-- **Tempo acumulado de CPU (`sum_wall_clock_s`) / média (`mean_wall_clock_s`) / máximo (`max_wall_clock_s`):** `<preencher a partir do manifesto, global e por bloco>`.
-- **Volume total em disco (`total_disk_bytes` em `data/raw/main_factorial/`):** `<preencher em GiB/MiB>` (projeção Sprint 5: `~4,71 GiB` / `4825,2 MiB`).
-- **Verificação `CA-002` e Backup:** `<registrar confirmação SHA-256 e caminho do arquivo tar.zst/tar.gz>`.
+- **Commit Git de geração (`CT-002`):** `33374154c4a7b613e5fed12df6ffa35421396c0e` (`git_dirty = false`, `dirty_runs_count = 0`, `failed_exit_codes_count = 0`, `expected_runs = found_runs = 1350`).
+- **Configuração de execução:** Intel Core i7-1355U (`10` núcleos físicos `2P+8E` / `12` *threads*, Ubuntu LTS), binário `ns3.48-lorawan-eval-scenario-optimized`, despacho LPT global em sessão contínua única, `--workers 9`.
+- **Janela temporal e tempo de parede real (`campaign_wall_clock_s`):** `2026-12-18T23:04:44.918231Z` a `2026-12-19T16:51:24.182835Z` — `63999,26 s` (`17:46:39` / `17,78 h` de relógio civil UTC; `16:11:38` / `16,19 h` de relógio monotônico ativo na sessão, correspondendo a *speedup* paralelo efetivo de `8,18x` sobre o relógio civil e `8,98x` sobre o tempo ativo frente à soma serial). A superação da projeção da Sprint 5 (`~8,70 h`, estimada com sondas sob *duty cycle* de 1%) decorreu da ausência de limitação de *duty cycle* no bloco `E-DC` ($N = 2000, T_{\text{app}} = 60\text{ s}$), que elimina bloqueios/adiamentos MAC e multiplica os eventos co-canal $O(N^2)$ na camada PHY.
+- **Tempo acumulado de execução (`sum_wall_clock_s`), média (`mean_wall_clock_s`) e máximo (`max_wall_clock_s`):**
+  - **Global (`1350` runs):** `sum = 523758,70 s` (`145,49 h`), `mean = 387,97 s`, `max = 10297,63 s`.
+  - **`factors` (`900` runs):** `sum = 215129,90 s` (`59,76 h`), `mean = 239,03 s`, `max = 3967,53 s`.
+  - **`E-DC` (`150` runs):** `sum = 299388,67 s` (`83,16 h`), `mean = 1995,92 s`, `max = 10297,63 s`.
+  - **`E-R` (`300` runs):** `sum = 9240,13 s` (`2,57 h`), `mean = 30,80 s`, `max = 140,04 s`.
+- **Volume total em disco (`total_disk_bytes` em `data/raw/main_factorial/`):** `5 153 637 475 B` (`4914,89 MiB` / `4,80 GiB`; `3531,02 MiB` em `factors`, `1159,58 MiB` em `E-DC` e `224,30 MiB` em `E-R`, a `1,8%` da projeção da Sprint 5 de `4825,2 MiB`).
+- **Verificação `CA-002` e Backup:** igualdade criptográfica SHA-256 byte a byte confirmada entre disco, reexecução isolada e manifesto para `fact_n100_adr_p60_r01` (`packets.csv` `2202c9c3...`, `nodes.csv` `da7cf366...`), `edc_n100_adr_p60_nodc_r01` (`packets.csv` `3743b824...`, `nodes.csv` `5e0fc27f...`) e `er_rad6000_n100_distance_p600_r01` (`packets.csv` `25f26921...`, `nodes.csv` `a9e462b3...`). Backup comprimido persistido fora do repositório Git em `~/backups/lorawan-ns3-perf-eval/main_factorial_1350runs.tar.zst` (`355 875 704 B` / `339,39 MiB`, SHA-256 `fa3fa8c5cf71357e18fad065126ac36748c91e5b62e241250606486a6c41a0f8`), acompanhado de `.sha256` e `sprint06_main_factorial.log`.
 
 ## 9. Transição para a Sprint 7 (05/01/2027 a 11/01/2027)
 

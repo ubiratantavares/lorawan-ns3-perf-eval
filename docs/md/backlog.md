@@ -87,7 +87,7 @@ Registro detalhado: [sprint02.md](sprint02.md).
 
 - **Entregável:** [relatorio-parcial-2026-12-08.pdf](../sbc-papers/entregas/relatorio-parcial-2026-12-08.pdf) (exatamente 10 páginas SBC) e especificação SDD versionada.
 
-### Fase 2: Desenvolvimento, Simulação e Relatório Final (Planejada)
+### Fase 2: Desenvolvimento, Simulação e Relatório Final (Em Execução)
 
 #### Sprint 3 (08/12/2026 a 14/12/2026) — Concluída
 
@@ -105,7 +105,9 @@ Registro detalhado: [sprint03.md](sprint03.md). Decisões de ambiente: [ADR-004]
 
 - **Entregável:** executável C++ parametrizável via CLI emitindo arquivos CSV aderentes ao CT-003.
 
-#### Sprint 4 (15/12/2026 a 21/12/2026) — Planejada
+#### Sprint 4 (15/12/2026 a 21/12/2026) — Concluída
+
+Registro detalhado: [sprint04.md](sprint04.md).
 
 - **Objetivo:** implementar a plataforma orquestradora em Python segundo Arquitetura Hexagonal.
 
@@ -119,7 +121,9 @@ Registro detalhado: [sprint03.md](sprint03.md). Decisões de ambiente: [ADR-004]
 
 - **Entregável:** orquestrador Python executando simulações ns-3 ponta a ponta com persistência validada.
 
-#### Sprint 5 (22/12/2026 a 28/12/2026) — Planejada
+#### Sprint 5 (22/12/2026 a 28/12/2026) — Concluída
+
+Registro detalhado: [sprint05.md](sprint05.md).
 
 - **Objetivo:** calibrar os cenários experimentais, executar testes degenerados e implementar o descarte de transiente (*warm-up*, Jain cap. 24 e 25).
 
@@ -134,7 +138,9 @@ Registro detalhado: [sprint03.md](sprint03.md). Decisões de ambiente: [ADR-004]
 
 - **Entregável:** cenário base calibrado e validado para execução em escala.
 
-#### Sprint 6 (29/12/2026 a 04/01/2027) — Planejada
+#### Sprint 6 (29/12/2026 a 04/01/2027) — Concluída
+
+Registro detalhado: [sprint06.md](sprint06.md).
 
 - **Objetivo:** executar integralmente a matriz experimental definida no [ADR-002](../adr/002-desenho-experimental.md) e em [main_factorial.yaml](../../configs/campaigns/main_factorial.yaml).
 
@@ -197,9 +203,9 @@ Registro detalhado: [sprint03.md](sprint03.md). Decisões de ambiente: [ADR-004]
 | **Sprint 1** | 23/11 a 29/11/2026 | Concluída | Ambiente, ns-3.48 + `lorawan` 0.3.7, hexagonal, SBC | Ambiente homologado e esqueleto LaTeX |
 | **Sprint 2** | 30/11 a 07/12/2026 | Concluída | SDD v1.0, contratos JSON Schema, proposta SBC | **Marco 1: Relatório Parcial (10 págs) — 08/12/2026** |
 | **Sprint 3** | 08/12 a 14/12/2026 | Concluída | Extensões C++ (SOLID) e `MetricsTracker` | Binário ns-3 emitindo CT-003 |
-| **Sprint 4** | 15/12 a 21/12/2026 | Planejada | Orquestrador Python hexagonal e testes | Pipeline ponta a ponta com CT-001/002/003 |
-| **Sprint 5** | 22/12 a 28/12/2026 | Planejada | Calibração, testes degenerados e *warm-up* | Cenário base validado |
-| **Sprint 6** | 29/12 a 04/01/2027 | Planejada | Execução da campanha fatorial (1350 runs) | Dados brutos consolidados (`data/raw/`) |
+| **Sprint 4** | 15/12 a 21/12/2026 | Concluída | Orquestrador Python hexagonal e testes | Pipeline ponta a ponta com CT-001/002/003 |
+| **Sprint 5** | 22/12 a 28/12/2026 | Concluída | Calibração, testes degenerados e *warm-up* | Cenário base validado |
+| **Sprint 6** | 29/12 a 04/01/2027 | Concluída | Execução da campanha fatorial (1350 runs) | Dados brutos consolidados (`data/raw/`) |
 | **Sprint 7** | 05/01 a 11/01/2027 | Planejada | Estatística de Raj Jain (IC 95%, teste *t*) | Tabelas consolidadas (`data/processed/`) |
 | **Sprint 8** | 12/01 a 18/01/2027 | Planejada | Gráficos vetoriais SBC e Seção 5 | Análise experimental redigida |
 | **Sprint 9** | 19/01 a 25/01/2027 | Planejada | Conclusões, auditoria de 14 páginas e tag | **Marco 2: Relatório Final (14 págs) — 25/01/2027** |
