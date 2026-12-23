@@ -1,4 +1,4 @@
-"""Public exports for pure domain services (RF-008..009, CA-003..006, RNF-007)."""
+"""Public exports for pure domain services (RF-008..009, CA-003..007, RNF-007)."""
 
 from src.core.services.calibration_auditor import (
     CalibrationAuditor,
@@ -20,6 +20,15 @@ from src.core.services.metrics_calculator import (
     RunMetricsReport,
     SpreadingFactorMetrics,
     compute_jains_fairness_index,
+)
+from src.core.services.statistical_engine import (
+    MetricStatisticalSummary,
+    StatisticalEngine,
+    f_distribution_survival,
+    percentile_linear,
+    regularized_incomplete_beta,
+    student_t_critical,
+    student_t_two_tailed_p_value,
 )
 from src.core.services.warmup_filter import (
     SteadyStateRun,
@@ -43,14 +52,21 @@ __all__ = [
     "CampaignExpander",
     "DistanceRingMetrics",
     "LoraToaCalculator",
+    "MetricStatisticalSummary",
     "MetricsCalculator",
     "PacketConservationChecker",
     "RunMetricsReport",
     "SpreadingFactorMetrics",
+    "StatisticalEngine",
     "SteadyStateRun",
     "WarmupFilter",
     "build_lpt_dispatch_indices",
     "compute_jains_fairness_index",
     "compute_steady_sf_drift",
     "estimate_scenario_cost",
+    "f_distribution_survival",
+    "percentile_linear",
+    "regularized_incomplete_beta",
+    "student_t_critical",
+    "student_t_two_tailed_p_value",
 ]
