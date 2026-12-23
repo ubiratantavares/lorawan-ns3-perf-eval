@@ -5,9 +5,10 @@ from src.ports.driven import (
     IResultsRepository,
     SimulationExecutionOutput,
 )
-from src.ports.driving import IExperimentOrchestrator
+from src.ports.driving import IAnalysisService, IExperimentOrchestrator
 
 __all__ = [
+    "IAnalysisService",
     "IExperimentOrchestrator",
     "INs3SimulationRunner",
     "IResultsRepository",

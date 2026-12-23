@@ -20,6 +20,7 @@ from src.adapters.driven.subprocess_ns3_adapter import (
     resolve_host_info,
 )
 from src.adapters.driven.yaml_config_loader import YamlConfigLoader
+from src.adapters.driving.analysis_service import CampaignAnalysisService
 from src.adapters.driving.orchestrator import (
     ExperimentOrchestrator,
     ProcessWorkerConfig,
@@ -368,6 +369,55 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=None,
         help="Optional path to write consolidated JSON audit manifest with SHA-256.",
+    )
+
+    analyze_parser = subparsers.add_parser(
+        "analyze-campaign",
+        help=(
+            "Compute steady-state metrics, Student-t CIs (CA-007), paired t-tests, "
+            "ANOVA, and H1 regression in O(max_workers) RAM."
+        ),
+    )
+    analyze_parser.add_argument(
+        "--campaign",
+        type=Path,
+        required=True,
+        help="Path to campaign YAML (e.g., configs/campaigns/main_factorial.yaml).",
+    )
+    analyze_parser.add_argument(
+        "--campaign-dir",
+        type=Path,
+        required=True,
+        help="Path to persisted campaign directory (e.g., data/raw/main_factorial).",
+    )
+    analyze_parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path("data/processed"),
+        help="Directory for atomic deterministic CSV/JSON artifacts.",
+    )
+    analyze_parser.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help="Parallel worker count (default: 1; use 0 for physical cores).",
+    )
+    analyze_parser.add_argument(
+        "--confidence",
+        type=float,
+        default=0.95,
+        help="Confidence level for Student-t intervals (default: 0.95).",
+    )
+    analyze_parser.add_argument(
+        "--alpha",
+        type=float,
+        default=0.05,
+        help="Significance level for paired t-tests (default: 0.05).",
+    )
+    analyze_parser.add_argument(
+        "--allow-dirty",
+        action="store_true",
+        help="Allow git_dirty=True in metadata.json during exploratory analyses.",
     )
 
     return parser
@@ -767,6 +817,42 @@ def _handle_audit_campaign(args: argparse.Namespace) -> int:
     return 0
 
 
+def _handle_analyze_campaign(args: argparse.Namespace) -> int:
+    raw_workers = int(args.workers)
+    if raw_workers < 0:
+        raise ScenarioValidationError(
+            "--workers must be >= 0 (use 0 for automatic physical-core sizing)"
+        )
+    effective_workers = (
+        recommend_parallel_workers() if raw_workers == 0 else raw_workers
+    )
+
+    t0 = time.perf_counter()
+    service = CampaignAnalysisService()
+    bundle = service.analyze_campaign(
+        str(args.campaign),
+        str(args.campaign_dir),
+        max_workers=effective_workers,
+        confidence_level=float(args.confidence),
+        alpha=float(args.alpha),
+        allow_dirty=bool(args.allow_dirty),
+    )
+    sha_map = service.export_bundle(bundle, args.output_dir)
+    elapsed_s = time.perf_counter() - t0
+    print(
+        f"[ANALYZE-OK] campaign_id={bundle.campaign_id} "
+        f"runs={bundle.found_runs}/{bundle.expected_runs} "
+        f"point_rows={len(bundle.point_statistics)} "
+        f"paired_tests={len(bundle.hypothesis_paired_tests)} "
+        f"artifacts={len(sha_map)} "
+        f"workers={effective_workers} "
+        f"output_dir={Path(args.output_dir).resolve()} "
+        f"elapsed_s={elapsed_s:.2f}",
+        flush=True,
+    )
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """CLI entrypoint returning POSIX exit code (0 success, 1 domain/runtime error)."""
     parser = build_parser()
@@ -782,6 +868,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _handle_audit_calibration(args)
         if args.command == "audit-campaign":
             return _handle_audit_campaign(args)
+        if args.command == "analyze-campaign":
+            return _handle_analyze_campaign(args)
         raise ScenarioValidationError(f"Unknown command: {args.command!r}")
     except (DomainError, FileNotFoundError) as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)

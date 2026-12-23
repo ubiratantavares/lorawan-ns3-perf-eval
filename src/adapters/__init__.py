@@ -12,6 +12,7 @@ from src.adapters.driven import (
     resolve_host_info,
 )
 from src.adapters.driving import (
+    CampaignAnalysisService,
     ExperimentOrchestrator,
     ProcessWorkerConfig,
 )
@@ -20,6 +21,7 @@ if TYPE_CHECKING:
     from src.adapters.driving.cli import build_parser, main
 
 __all__ = [
+    "CampaignAnalysisService",
     "ExperimentOrchestrator",
     "FileSystemResultsAdapter",
     "JsonSchemaContractValidator",
