@@ -1,0 +1,64 @@
+\begin{thebibliography}{}
+
+\bibitem[Abad et~al. 2025]{11206224}
+Abad, T.~B., Rao, V., Kouvelas, N., Prasad, V., Ramamoorthy, K., and Narayana,
+  S. (2025).
+\newblock {SFMAC}: Bleeps that enable high-density {LoRaWANs}.
+\newblock In {\em 2025 IEEE 22nd International Conference on Mobile Ad-Hoc and
+  Smart Systems (MASS)}, pages 246--254.
+
+\bibitem[Adelantado et~al. 2017]{adelantado2017understanding}
+Adelantado, F., Vilajosana, X., Tuset-Peiro, P., Martinez, B.,
+  Meli{\`a}-Segu{\'i}, J., and Watteyne, T. (2017).
+\newblock Understanding the limits of {LoRaWAN}.
+\newblock {\em IEEE Communications Magazine}, 55(9):34--40.
+
+\bibitem[Bor et~al. 2016]{bor2016lora}
+Bor, M., Roedig, U., Voigt, T., and Alonso, J.~M. (2016).
+\newblock Do {LoRa} low-power wide-area networks scale?
+\newblock In {\em Proceedings of the 19th ACM International Conference on
+  Modeling, Analysis and Simulation of Wireless and Mobile Systems (MSWiM)},
+  pages 59--67.
+
+\bibitem[Chen et~al. 2023]{10400320}
+Chen, S., Zhao, H., Zhang, Z., Gong, Y., Li, R., and Wang, L. (2023).
+\newblock Improved {ADR} and initial {SF} allocation in {LoRaWAN} network and
+  their simulation on {NS3}.
+\newblock In {\em 2023 IEEE International Conference on Signal Processing,
+  Communications and Computing (ICSPCC)}, pages 1--5.
+
+\bibitem[Finnegan et~al. 2020]{9044872}
+Finnegan, J., Farrell, R., and Brown, S. (2020).
+\newblock Analysis and enhancement of the {LoRaWAN} adaptive data rate scheme.
+\newblock {\em IEEE Internet of Things Journal}, 7(8):7171--7180.
+
+\bibitem[Francisco et~al. 2021]{9435570}
+Francisco, S., Pinho, P., and Luís, M. (2021).
+\newblock Improving {LoRa} network simulator for a more realistic approach on
+  {LoRaWAN}.
+\newblock In {\em 2021 Telecoms Conference (ConfTELE)}, pages 1--6.
+
+\bibitem[Jain 1991]{jain1991art}
+Jain, R. (1991).
+\newblock {\em The Art of Computer Systems Performance Analysis: Techniques for
+  Experimental Design, Measurement, Simulation, and Modeling}.
+\newblock John Wiley \& Sons, New York, USA.
+
+\bibitem[{LoRa Alliance} 2018]{lorawan_spec_v103}
+{LoRa Alliance} (2018).
+\newblock {\em {LoRaWAN} 1.0.3 Specification}.
+\newblock Standard Document.
+
+\bibitem[Magrin et~al. 2017]{magrin2017performance}
+Magrin, D., Centenaro, M., and Zanella, A. (2017).
+\newblock Performance evaluation of {LoRa} networks in a smart city scenario.
+\newblock {\em IEEE Transactions on Wireless Communications},
+  16(12):8147--8159.
+
+\bibitem[To and Duda 2020]{9148701}
+To, T.-H. and Duda, A. (2020).
+\newblock Timemaps for improving performance of {LoRaWAN}.
+\newblock In {\em ICC 2020 - 2020 IEEE International Conference on
+  Communications (ICC)}, pages 1--7.
+
+\end{thebibliography}

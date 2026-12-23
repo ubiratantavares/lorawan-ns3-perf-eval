@@ -211,10 +211,19 @@ class LoraToaCalculator:
 Como o esquema [ct-003-metrics.schema.json](../../configs/schemas/ct-003-metrics.schema.json) fixa 11 colunas em `packets.csv` com `timestamp_s` registrando o instante de geração/enfileiramento $t_{\text{gen}}$ ([ADR-003 §3](../adr/003-mitigacao-riscos-simulacao-lorawan.md), sem coluna `rx_timestamp_s`), a validação de atraso em `D-SINGLE` (**CA-003**) não deve comparar duas fórmulas Python entre si, mas verificar empiricamente nos dados emitidos pelo C++ que **não houve atraso de adiamento MAC** ($|(t_{k+1} - t_k) - T_{\text{app}}| < 1\text{ ms}$ entre transmissões consecutivas e $P_{\text{dc}} = 0$), condição sob a qual o atraso físico no `SimpleGatewayLoraPhy` reduz-se a $\bar{D} = \mathrm{ToA}(\mathrm{SF}) + d / c$ (diferindo de $\mathrm{ToA}(\mathrm{SF})$ por $d / c \le 6{,}7\,\mu\text{s} \ll 1\text{ ms}$).
 
 `CalibrationAuditor` produz `CalibrationReport` (`@dataclass(frozen=True, slots=True)`):
+
 - `scenario_id: str`, `sf_strategy: SfStrategy`, `n_devices: int`, `warmup_seconds: float`, `effective_duration_s: float`;
+
 - `pdr_end_to_end: float`, `pdr_phy: float`, `mean_analytic_delay_s: float` e `max_inter_tx_jitter_s: float` (máximo $|(t_{k+1} - t_k) - T_{\text{app}}|$ para cenários de nó único);
-- `nodes_sf_changed_count: int`, `nodes_sf_changed_fraction: float` (fração de nós em `nodes.csv` com `sf_final != sf_initial`, [ADR-003 §1](../adr/003-mitigacao-riscos-simulacao-lorawan.md)), `mean_sf_final: float` e `steady_sf_drift: float` ($|\overline{\mathrm{SF}}_{\text{2ª metade}} - \overline{\mathrm{SF}}_{\text{1ª metade}}|$ em $[T_{\text{warmup}}, T_{\text{sim}}]$, indicador diagnóstico de fila residual de *downlink* do gateway);
+
+- `nodes_sf_changed_count: int`, `nodes_sf_changed_fraction: float` (fração de nós em `nodes.csv` com `sf_final != sf_initial`, [ADR-003 §1](../adr/003-mitigacao-riscos-simulacao-lorawan.md)), 
+
+`mean_sf_final: float` e `steady_sf_drift: float` ($|\overline{\mathrm{SF}}_{\text{2ª metade}} - \overline{\mathrm{SF}}_{\text{1ª metade}}|$ em $[T_{\text{warmup}}, T_{\text{sim}}]$, 
+
+indicador diagnóstico de fila residual de *downlink* do gateway);
+
 - `evaluate_run(self, run: SimulationRun) -> CalibrationReport`;
+
 - `assert_d_single_ca003(self, run: SimulationRun, *, tolerance_s: float = 0.001) -> CalibrationReport` (exige `n_devices == 1`, `pdr_end_to_end >= 0.99`, `steady_dc_blocked_count == 0`, ausência de `COLLISION`, `max_inter_tx_jitter_s < tolerance_s` e $|(\mathrm{ToA} + d/c) - \mathrm{ToA}| < \text{tolerance\_s}$).
 
 Prompt na `agy` e validação estática imediata:
