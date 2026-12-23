@@ -104,3 +104,26 @@ class WarmupFilter:
             steady_dc_blocked_count=steady_dc,
             total_steady_energy_j=total_steady_energy_j,
         )
+
+
+def compute_steady_sf_drift(steady: SteadyStateRun) -> float:
+    """Return |mean SF (2nd half) - mean SF (1st half)| over the steady window.
+
+    The window [T_warmup, T_sim] is split at its midpoint; packets are unique by
+    packet_id (DUTY_CYCLE_BLOCKED included). Returns 0.0 if a half is empty.
+    Diagnostic indicator of residual ADR adaptation (sprint05.md, ADR-003).
+    """
+    midpoint_s = steady.scenario.warmup_seconds + 0.5 * steady.effective_duration_s
+    unique_packets: dict[int, tuple[float, int]] = {}
+    for pkt in steady.steady_packets:
+        unique_packets.setdefault(
+            pkt.packet_id,
+            (pkt.timestamp_s, pkt.spreading_factor),
+        )
+    first_half = [sf for ts, sf in unique_packets.values() if ts < midpoint_s]
+    second_half = [sf for ts, sf in unique_packets.values() if ts >= midpoint_s]
+    if not first_half or not second_half:
+        return 0.0
+    mean_first = sum(first_half) / len(first_half)
+    mean_second = sum(second_half) / len(second_half)
+    return abs(mean_second - mean_first)

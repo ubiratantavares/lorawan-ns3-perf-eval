@@ -7,7 +7,10 @@ from src.core.domain.enums import PacketStatus, SfStrategy
 from src.core.domain.exceptions import CalibrationError
 from src.core.domain.value_objects import require_float
 from src.core.services.lora_toa import LoraToaCalculator
-from src.core.services.warmup_filter import SteadyStateRun, WarmupFilter
+from src.core.services.warmup_filter import (
+    WarmupFilter,
+    compute_steady_sf_drift,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,7 +58,7 @@ class CalibrationAuditor:
         mean_sf_final = (
             sum(n.sf_final for n in run.nodes) / node_count if node_count > 0 else 0.0
         )
-        steady_drift = self._compute_steady_sf_drift(steady)
+        steady_drift = compute_steady_sf_drift(steady)
 
         return CalibrationReport(
             scenario_id=run.scenario.scenario_id,
@@ -177,20 +180,3 @@ class CalibrationAuditor:
                 if jitter > max_jitter:
                     max_jitter = jitter
         return max_jitter
-
-    @staticmethod
-    def _compute_steady_sf_drift(steady: SteadyStateRun) -> float:
-        midpoint_s = steady.scenario.warmup_seconds + 0.5 * steady.effective_duration_s
-        unique_packets: dict[int, tuple[float, int]] = {}
-        for pkt in steady.steady_packets:
-            unique_packets.setdefault(
-                pkt.packet_id,
-                (pkt.timestamp_s, pkt.spreading_factor),
-            )
-        first_half = [sf for ts, sf in unique_packets.values() if ts < midpoint_s]
-        second_half = [sf for ts, sf in unique_packets.values() if ts >= midpoint_s]
-        if not first_half or not second_half:
-            return 0.0
-        mean_first = sum(first_half) / len(first_half)
-        mean_second = sum(second_half) / len(second_half)
-        return abs(mean_second - mean_first)

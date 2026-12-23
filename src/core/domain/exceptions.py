@@ -27,3 +27,7 @@ class CalibrationError(ScenarioValidationError):
 
 class CampaignAuditError(ScenarioValidationError):
     """Raised when campaign completeness, structural parity, or provenance fails."""
+
+
+class StatisticalAnalysisError(DomainError):
+    """Raised when statistical inference preconditions fail (RF-009, CA-007)."""

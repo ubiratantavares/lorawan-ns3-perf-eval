@@ -351,3 +351,65 @@ class HostInfo:
             "os": self.os,
             "cpu_count": self.cpu_count,
         }
+
+
+_CI_TOLERANCE = 1e-12
+
+
+@dataclass(frozen=True, slots=True)
+class ConfidenceInterval:
+    """Student-t parametric confidence interval value object (DOM-02, CA-007)."""
+
+    mean: float
+    variance: float
+    std_dev: float
+    sample_size: int
+    confidence_level: float
+    t_critical: float
+    half_width: float
+    lower: float
+    upper: float
+
+    def __post_init__(self) -> None:
+        for name in ("mean", "lower", "upper"):
+            object.__setattr__(
+                self, name, require_float(getattr(self, name), f"ci.{name}")
+            )
+        for name in ("variance", "std_dev", "t_critical", "half_width"):
+            object.__setattr__(
+                self,
+                name,
+                require_float(getattr(self, name), f"ci.{name}", minimum=0.0),
+            )
+        require_int(self.sample_size, "ci.sample_size", minimum=1)
+        level = require_float(
+            self.confidence_level,
+            "ci.confidence_level",
+            exclusive_minimum=0.0,
+        )
+        if level >= 1.0:
+            raise ScenarioValidationError(
+                f"ci.confidence_level must be < 1.0, got {level}"
+            )
+        object.__setattr__(self, "confidence_level", level)
+        if not (
+            self.lower <= self.mean + _CI_TOLERANCE
+            and self.mean <= self.upper + _CI_TOLERANCE
+        ):
+            raise ScenarioValidationError(
+                f"ci bounds must satisfy lower <= mean <= upper, got "
+                f"[{self.lower}, {self.mean}, {self.upper}]"
+            )
+
+    def to_dict(self) -> dict[str, float | int]:
+        return {
+            "mean": self.mean,
+            "variance": self.variance,
+            "std_dev": self.std_dev,
+            "sample_size": self.sample_size,
+            "confidence_level": self.confidence_level,
+            "t_critical": self.t_critical,
+            "half_width": self.half_width,
+            "lower": self.lower,
+            "upper": self.upper,
+        }

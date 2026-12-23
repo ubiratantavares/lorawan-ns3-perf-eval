@@ -16,8 +16,10 @@ from src.core.domain.exceptions import (
     ResultAlreadyExistsError,
     ScenarioValidationError,
     SimulationExecutionError,
+    StatisticalAnalysisError,
 )
 from src.core.domain.value_objects import (
+    ConfidenceInterval,
     HostInfo,
     LoraSettings,
     StochasticConfig,
@@ -28,6 +30,7 @@ from src.core.domain.value_objects import (
 __all__ = [
     "CalibrationError",
     "CampaignAuditError",
+    "ConfidenceInterval",
     "DomainError",
     "HostInfo",
     "LoraSettings",
@@ -43,6 +46,7 @@ __all__ = [
     "SfStrategy",
     "SimulationExecutionError",
     "SimulationRun",
+    "StatisticalAnalysisError",
     "StochasticConfig",
     "TopologyConfig",
     "TrafficConfig",
