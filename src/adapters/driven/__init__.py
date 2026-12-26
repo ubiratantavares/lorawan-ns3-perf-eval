@@ -1,6 +1,7 @@
 """Driven (secondary) infrastructure adapters."""
 
 from src.adapters.driven.filesystem_results_adapter import FileSystemResultsAdapter
+from src.adapters.driven.latex_table_generator import LaTeXTableGenerator
 from src.adapters.driven.sbc_figure_generator import (
     SbcFigureGenerator,
     validate_processed_manifest,
@@ -19,6 +20,7 @@ from src.adapters.driven.yaml_config_loader import YamlConfigLoader
 __all__ = [
     "FileSystemResultsAdapter",
     "JsonSchemaContractValidator",
+    "LaTeXTableGenerator",
     "SbcFigureGenerator",
     "SubprocessNs3Adapter",
     "YamlConfigLoader",

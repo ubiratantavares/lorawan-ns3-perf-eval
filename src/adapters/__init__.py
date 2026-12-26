@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 from src.adapters.driven import (
     FileSystemResultsAdapter,
     JsonSchemaContractValidator,
+    LaTeXTableGenerator,
     SbcFigureGenerator,
     SubprocessNs3Adapter,
     YamlConfigLoader,
@@ -27,6 +28,7 @@ __all__ = [
     "ExperimentOrchestrator",
     "FileSystemResultsAdapter",
     "JsonSchemaContractValidator",
+    "LaTeXTableGenerator",
     "ProcessWorkerConfig",
     "SbcFigureGenerator",
     "SubprocessNs3Adapter",

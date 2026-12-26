@@ -7,10 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from src.adapters.driven import SbcFigureGenerator, validate_processed_manifest
+from src.adapters.driven import (
+    LaTeXTableGenerator,
+    SbcFigureGenerator,
+    validate_processed_manifest,
+)
 from src.adapters.driven.sbc_figure_generator import _safe_log_yerr
 from src.core.domain import CampaignAuditError
-from src.ports.driven import IPlotExporter
+from src.ports.driven import IPlotExporter, ITableExporter
 
 ROOT = Path(__file__).resolve().parents[2]
 PROCESSED = ROOT / "data" / "processed"
@@ -18,6 +22,7 @@ PROCESSED = ROOT / "data" / "processed"
 
 def test_sbc_figure_generator_implements_iplotexporter() -> None:
     assert isinstance(SbcFigureGenerator(), IPlotExporter)
+    assert isinstance(LaTeXTableGenerator(), ITableExporter)
 
 
 def test_safe_log_yerr_guards_non_positive_lower_bound() -> None:
@@ -88,3 +93,28 @@ def test_sbc_figure_generator_exports_six_byte_deterministic_pdfs(
     (corrupt_dir / "point_statistics.csv").write_text("corrupted\n", encoding="utf-8")
     with pytest.raises(CampaignAuditError):
         gen.export_campaign_figures(str(corrupt_dir), str(tmp_path / "should_fail"))
+
+
+@pytest.mark.skipif(
+    not (PROCESSED / "sprint07_analysis_report.json").is_file(),
+    reason="Sprint 7 processed artifacts not available",
+)
+def test_latex_table_generator_exports_deterministic_booktabs_tables(
+    tmp_path: Path,
+) -> None:
+    out_a = tmp_path / "tab_a"
+    out_b = tmp_path / "tab_b"
+
+    gen = LaTeXTableGenerator(verify_manifest=True)
+    arts_a = gen.export_campaign_tables(str(PROCESSED), str(out_a))
+    arts_b = gen.export_campaign_tables(str(PROCESSED), str(out_b))
+
+    assert [a.artifact_id for a in arts_a] == ["tab03", "tab04"]
+    for a, b in zip(arts_a, arts_b, strict=True):
+        assert a.kind == "table_tex"
+        assert a.sha256 == b.sha256
+        content = (out_a / a.filename).read_text(encoding="utf-8")
+        assert "\\toprule" in content and "\\bottomrule" in content
+        assert "," in content  # Brazilian decimal comma
+    tab04 = (out_a / "tab04_three_way_anova.tex").read_text(encoding="utf-8")
+    assert "899" in tab04 and "100,00" in tab04

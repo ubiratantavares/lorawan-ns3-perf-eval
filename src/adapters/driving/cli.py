@@ -12,6 +12,11 @@ from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wai
 from pathlib import Path
 
 from src.adapters.driven.filesystem_results_adapter import FileSystemResultsAdapter
+from src.adapters.driven.latex_table_generator import LaTeXTableGenerator
+from src.adapters.driven.sbc_figure_generator import (
+    SbcFigureGenerator,
+    validate_processed_manifest,
+)
 from src.adapters.driven.schema_validator import JsonSchemaContractValidator
 from src.adapters.driven.subprocess_ns3_adapter import (
     SubprocessNs3Adapter,
@@ -418,6 +423,43 @@ def build_parser() -> argparse.ArgumentParser:
         "--allow-dirty",
         action="store_true",
         help="Allow git_dirty=True in metadata.json during exploratory analyses.",
+    )
+
+    plot_parser = subparsers.add_parser(
+        "plot-campaign",
+        help=(
+            "Export deterministic SBC vector PDF figures (Raj Jain ch. 10) "
+            "and booktabs LaTeX tables from data/processed/."
+        ),
+    )
+    plot_parser.add_argument(
+        "--processed-dir",
+        type=Path,
+        default=Path("data/processed"),
+        help="Directory containing the 7 Sprint 7 processed artifacts.",
+    )
+    plot_parser.add_argument(
+        "--figures-dir",
+        type=Path,
+        default=Path("docs/trabalho/sbc-papers/relatorio-final/figures"),
+        help="Output directory for the 6 deterministic vector PDF figures.",
+    )
+    plot_parser.add_argument(
+        "--tables-dir",
+        type=Path,
+        default=Path("docs/trabalho/sbc-papers/relatorio-final/tables"),
+        help="Output directory for the 2 deterministic LaTeX tables.",
+    )
+    plot_parser.add_argument(
+        "--manifest-out",
+        type=Path,
+        default=Path("data/processed/sprint08_figures_manifest.json"),
+        help="Path for atomic JSON manifest recording SHA-256 of all outputs.",
+    )
+    plot_parser.add_argument(
+        "--skip-input-hash-check",
+        action="store_true",
+        help="Skip Sprint 7 manifest SHA-256 validation (synthetic fixtures only).",
     )
 
     return parser
@@ -853,6 +895,55 @@ def _handle_analyze_campaign(args: argparse.Namespace) -> int:
     return 0
 
 
+def _handle_plot_campaign(args: argparse.Namespace) -> int:
+    import matplotlib
+
+    t0 = time.perf_counter()
+    processed_dir = Path(args.processed_dir).resolve()
+    figures_dir = Path(args.figures_dir).resolve()
+    tables_dir = Path(args.tables_dir).resolve()
+    manifest_out = Path(args.manifest_out).resolve()
+
+    source_sha: str | None = None
+    if not bool(args.skip_input_hash_check):
+        source_sha = validate_processed_manifest(processed_dir)
+
+    fig_artifacts = SbcFigureGenerator(verify_manifest=False).export_campaign_figures(
+        str(processed_dir),
+        str(figures_dir),
+    )
+    tab_artifacts = LaTeXTableGenerator(verify_manifest=False).export_campaign_tables(
+        str(processed_dir),
+        str(tables_dir),
+    )
+    all_artifacts = fig_artifacts + tab_artifacts
+
+    manifest_payload: dict[str, object] = {
+        "processed_dir": str(processed_dir),
+        "source_manifest_sha256": source_sha,
+        "matplotlib_version": matplotlib.__version__,
+        "artifacts": [
+            {
+                "artifact_id": art.artifact_id,
+                "filename": art.filename,
+                "kind": art.kind,
+                "sha256": art.sha256,
+                "size_bytes": art.size_bytes,
+            }
+            for art in all_artifacts
+        ],
+    }
+    _write_atomic_json(manifest_out, manifest_payload)
+
+    elapsed_s = time.perf_counter() - t0
+    print(
+        f"[PLOT-OK] figures={len(fig_artifacts)} tables={len(tab_artifacts)} "
+        f"manifest={manifest_out} elapsed_s={elapsed_s:.2f}",
+        flush=True,
+    )
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """CLI entrypoint returning POSIX exit code (0 success, 1 domain/runtime error)."""
     parser = build_parser()
@@ -870,6 +961,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _handle_audit_campaign(args)
         if args.command == "analyze-campaign":
             return _handle_analyze_campaign(args)
+        if args.command == "plot-campaign":
+            return _handle_plot_campaign(args)
         raise ScenarioValidationError(f"Unknown command: {args.command!r}")
     except (DomainError, FileNotFoundError) as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
