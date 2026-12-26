@@ -23,6 +23,7 @@ import matplotlib
 from matplotlib.axes import Axes
 from matplotlib.backends.backend_pdf import FigureCanvasPdf
 from matplotlib.figure import Figure
+from matplotlib.ticker import NullFormatter, NullLocator
 
 from src.core.domain.exceptions import CampaignAuditError
 from src.ports.driven.plot_exporter import ExportedArtifact
@@ -210,9 +211,15 @@ def _available_periods(rows: Sequence[dict[str, str]], block: str) -> list[float
 def _configure_n_axis(ax: Axes, ns: Sequence[int]) -> None:
     if not ns:
         return
+    ax.set_xscale("log")
+    ax.xaxis.set_minor_locator(NullLocator())
+    ax.xaxis.set_minor_formatter(NullFormatter())
     ax.set_xticks(list(ns))
     ax.set_xticklabels([str(n) for n in ns])
-    ax.set_xlabel("Número de dispositivos ($N$)")
+    n_min, n_max = float(min(ns)), float(max(ns))
+    if n_min > 0.0 and n_max > n_min:
+        ax.set_xlim(n_min * 0.85, n_max * 1.18)
+    ax.set_xlabel("Número de dispositivos ($N$, escala log)")
 
 
 class SbcFigureGenerator:
@@ -352,7 +359,7 @@ class SbcFigureGenerator:
                 ax.text(
                     0.97,
                     0.06,
-                    f"$R^2_{{\\log}} = {_fmt_pt_float(r2_log, 3)}$",
+                    f"$R^2_{{\\log}} = {_fmt_pt_float(r2_log, 3).replace(',', '{,}')}$",
                     transform=ax.transAxes,
                     ha="right",
                     va="bottom",
@@ -681,7 +688,7 @@ class SbcFigureGenerator:
                     fontsize=9.0,
                 )
         _configure_n_axis(ax_b, ns_on)
-        ax_b.set_ylim(-0.03, 1.08)
+        ax_b.set_ylim(-0.03, 1.13)
         ax_b.set_title(
             "(b) $\\mathrm{PDR}_{\\mathrm{e2e}}$ vs. $\\mathrm{PDR}_{\\mathrm{phy}}$"
         )
@@ -779,10 +786,13 @@ class SbcFigureGenerator:
             capsize=2.2,
         )
         ax_d.set_yscale("log")
+        all_e_pos = [v for v in (*me1, *me0, *hie1, *hie0) if v > 0.0]
+        if all_e_pos:
+            ax_d.set_ylim(min(all_e_pos) * 0.55, max(all_e_pos) * 3.2)
         for n_v, y1, y0 in zip(ns_e1, hie1, hie0, strict=True):
             if (n_v, "energy_per_delivered_packet_j") in sig_lookup:
                 ax_d.text(
-                    n_v, max(y1, y0) * 1.18, "*", ha="center", va="bottom", fontsize=9.0
+                    n_v, max(y1, y0) * 1.22, "*", ha="center", va="bottom", fontsize=9.0
                 )
         _configure_n_axis(ax_d, ns_e1)
         ax_d.set_title("(d) Energia por pacote ($E_{\\mathrm{pkt}}$, log)")

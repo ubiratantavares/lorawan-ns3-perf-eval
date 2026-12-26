@@ -51,7 +51,7 @@ def _fmt_p_value(p_val: float) -> str:
     if p_val < 1.0e-3:
         exp = math.floor(math.log10(p_val))
         mant = p_val / (10.0**exp)
-        mant_s = f"{mant:.2f}".replace(".", ",")
+        mant_s = f"{mant:.2f}".replace(".", "{,}")
         return f"${mant_s} \\times 10^{{{exp}}}$"
     return _fmt_num(p_val, 3)
 
@@ -243,14 +243,20 @@ class LaTeXTableGenerator:
             prev_hyp = hyp
 
             metric = r["metric_name"]
-            dec = (
-                1
-                if metric == "mean_e2e_delay_ms"
-                else (2 if metric == "energy_per_delivered_packet_j" else 4)
-            )
-            mean_d = _fmt_num(float(r["mean_diff"]), dec, signed=True)
-            lo_d = _fmt_num(float(r["ci95_diff_lower"]), dec)
-            hi_d = _fmt_num(float(r["ci95_diff_upper"]), dec)
+            mean_diff_f = float(r["mean_diff"])
+            lo_f = float(r["ci95_diff_lower"])
+            hi_f = float(r["ci95_diff_upper"])
+            if metric == "mean_e2e_delay_ms":
+                dec = 1
+            elif metric == "energy_per_delivered_packet_j":
+                dec = 2
+            elif r["significant"] == "True" and min(abs(lo_f), abs(hi_f)) < 5.0e-5:
+                dec = 5
+            else:
+                dec = 4
+            mean_d = _fmt_num(mean_diff_f, dec, signed=True)
+            lo_d = _fmt_num(lo_f, dec)
+            hi_d = _fmt_num(hi_f, dec)
             t_val = float(r["t_statistic"])
             t_str = "$\\pm\\infty$" if math.isinf(t_val) else _fmt_num(t_val, 2)
             p_str = _fmt_p_value(float(r["p_value"]))
@@ -306,9 +312,9 @@ class LaTeXTableGenerator:
         h1_notes: list[str] = []
         for per_key in sorted(h1_map, key=lambda k: float(k)):
             h1 = h1_map[per_key]
-            b1 = _fmt_num(float(h1["slope_beta1"]), 4)
-            r2_log = _fmt_num(float(h1["r_squared_log"]), 4)
-            r2_lin = _fmt_num(float(h1["r_squared_linear"]), 4)
+            b1 = _fmt_num(float(h1["slope_beta1"]), 4).replace(",", "{,}")
+            r2_log = _fmt_num(float(h1["r_squared_log"]), 4).replace(",", "{,}")
+            r2_lin = _fmt_num(float(h1["r_squared_linear"]), 4).replace(",", "{,}")
             h1_notes.append(
                 f"$T_{{\\mathrm{{app}}}}={per_key}$\\,s: "
                 f"$\\beta_1={b1}$, $R^2_{{\\log}}={r2_log}$ "
