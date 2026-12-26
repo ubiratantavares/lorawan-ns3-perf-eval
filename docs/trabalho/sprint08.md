@@ -4,29 +4,29 @@
 
 - **Épicos:** `EP-06` (encerramento — visualização científica) e `EP-07` (início — Relatório Final SBC, 14 páginas)
 
-- **Status:** Planejada (especificação pronta para execução)
+- **Status:** Concluída (homologada com `153` testes, `8` artefatos determinísticos e `relatorio.pdf` compilado sem erros)
 
-- **Fontes Normativas:** [plan.md](plan.md), [backlog.md](backlog.md), [sdd-lorawan.md](sdd-lorawan.md), [estrutura_pasta.md](estrutura_pasta.md), 
-[termos-tecnicos-lorawan.md](termos-tecnicos-lorawan.md), [verbos.md](verbos.md), [guia_revisao.md](guia_revisao.md), [nota.md](nota.md), [trcsf26-2v1.md](trcsf26-2v1.md), 
-[proposta.tex](sbc-papers/proposta-parcial/proposta.tex), [ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](adr/002-desenho-experimental.md), 
-[ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](adr/004-ambiente-build-cmake-e-ponte-scratch.md)
+- **Fontes Normativas:** [plan.md](plan.md), [backlog.md](backlog.md), [sdd-lorawan.md](sdd-lorawan.md), [estrutura_pasta.md](estrutura_pasta.md),
+  [termos-tecnicos-lorawan.md](termos-tecnicos-lorawan.md), [verbos.md](verbos.md), [guia_revisao.md](guia_revisao.md), [nota.md](nota.md), [trcsf26-2v1.md](trcsf26-2v1.md),
+  [proposta.tex](sbc-papers/proposta-parcial/proposta.tex), [ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](adr/002-desenho-experimental.md),
+  [ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](adr/004-ambiente-build-cmake-e-ponte-scratch.md)
 
-- **Linha de Base Herdada (Sprints 1–7):** `ns-3.48` + `lorawan` 0.3.7 ([sprint01.md](sprint01.md)–[sprint03.md](sprint03.md)); plataforma Python hexagonal ([sprint04.md](sprint04.md)); 
-calibração `adrHistoryRange = 4`, `3000/6600 s` e `CA-003`/`CA-006` ([sprint05.md](sprint05.md)); `1350` execuções oficiais 
-(`4,80 GiB`, `git_commit = 33374154c4a7b613e5fed12df6ffa35421396c0e`, `git_dirty = false`, [sprint06.md](sprint06.md)); `RF-001..009` e `CA-001..007` homologados, 
-`7` artefatos estatísticos em `data/processed/` (erro máximo $9{,}10 \\times 10^{-13}$ vs. `scipy`), `147` testes (`92,35%` de cobertura) e 
-backup `~/backups/lorawan-ns3-perf-eval/sprint07_processed_tables.tar.zst` ([sprint07.md](sprint07.md)).
+- **Linha de Base Herdada (Sprints 1–7):** `ns-3.48` + `lorawan` 0.3.7 ([sprint01.md](sprint01.md)–[sprint03.md](sprint03.md)); plataforma Python hexagonal ([sprint04.md](sprint04.md));
+  calibração `adrHistoryRange = 4`, `3000/6600 s` e `CA-003`/`CA-006` ([sprint05.md](sprint05.md)); `1350` execuções oficiais
+  (`4,80 GiB`, `git_commit = 33374154c4a7b613e5fed12df6ffa35421396c0e`, `git_dirty = false`, [sprint06.md](sprint06.md)); `RF-001..009` e `CA-001..007` homologados,
+  `7` artefatos estatísticos em `data/processed/` (erro máximo $9{,}10 \\times 10^{-13}$ vs. `scipy`), `147` testes (`92,35%` de cobertura) e
+  backup `~/backups/lorawan-ns3-perf-eval/sprint07_processed_tables.tar.zst` ([sprint07.md](sprint07.md)).
 
 ## Objetivo e Escopo
 
-Converter os `7` artefatos estatísticos de `data/processed/` em `6` figuras PDF vetoriais e `2` tabelas LaTeX geradas programaticamente, estruturar o projeto LaTeX do Relatório Final SBC 
+Converter os `7` artefatos estatísticos de `data/processed/` em `6` figuras PDF vetoriais e `2` tabelas LaTeX geradas programaticamente, estruturar o projeto LaTeX do Relatório Final SBC
 (`14` páginas) em `docs/trabalho/sbc-papers/relatorio-final/`, atualizar a Seção 4 com os parâmetros executados e redigir a **Seção 5 (*Avaliação de Desempenho e Resultados*, meta: 4,5 páginas)**.
 
-**Restrições obrigatórias:** isolamento de `src/core/` e `src/ports/` (**RNF-007**); `mypy --strict` sem `# type: ignore` (**RNF-003**); 
-determinismo SHA-256 byte-a-byte das saídas visuais e tabulares (**RNF-001**); leitura exclusiva de `data/processed/` (proibida releitura de `data/raw/`); 
+**Restrições obrigatórias:** isolamento de `src/core/` e `src/ports/` (**RNF-007**); `mypy --strict` sem `# type: ignore` (**RNF-003**);
+determinismo SHA-256 byte-a-byte das saídas visuais e tabulares (**RNF-001**); leitura exclusiva de `data/processed/` (proibida releitura de `data/raw/`);
 conformidade SBC (`sbc-template.sty`, `sbc.bst`) e registro formal em voz passiva sintética/pronominal ([verbos.md](verbos.md)).
 
-**Fora do escopo (Sprint 9):** redação definitiva da Seção 6 (*Conclusões e Trabalhos Futuros* — mantida como esqueleto de ~1,0 página na Sprint 8 para aferição de orçamento), 
+**Fora do escopo (Sprint 9):** redação definitiva da Seção 6 (*Conclusões e Trabalhos Futuros* — mantida como esqueleto de ~1,0 página na Sprint 8 para aferição de orçamento),
 ajuste final para exatas `14` páginas (`STRICT_PAGES=1`), apresentação Beamer (20 min) e tag `v1.0-final` ([backlog.md](backlog.md)).
 
 ## 1. Decisões de Engenharia e Arquitetura
@@ -305,19 +305,19 @@ git commit -m "feat(viz,paper): implementa SbcFigureGenerator, LaTeXTableGenerat
 | **Compilação SBC (`EP-07`)** | `./build_paper.sh` em `relatorio-final/` | `0` referências indefinidas, `0` avisos BibTeX, Figuras `1–8` e Tabelas `1–4` citadas, `13–14` páginas. |
 | **QA e Rastreabilidade (`RNF-003`, `RNF-006`)** | `./scripts/qa.sh` + `git status -s` | Cobertura ≥ 85%; zero arquivos de `data/` ou intermediários LaTeX rastreados. |
 
-- [ ] **[8.1]** `IPlotExporter`, `ITableExporter`, `ExportedArtifact` e `SbcFigureGenerator` (`fig03..fig08`) implementados (`RNF-007`, `mypy --strict`).
-- [ ] **[8.2]** `LaTeXTableGenerator` (`tab03`, `tab04`), `validate_processed_manifest` e CLI `plot-campaign` implementados com escrita atômica.
-- [ ] **[8.3]** `plot-campaign` executado sobre `data/processed/`; `8` artefatos auditados (SHA-256, `pdfinfo`, `pdffonts`, inspeção visual).
-- [ ] **[8.4]** `.gitignore` corrigido; `relatorio-final/` estruturado (`build_paper.sh` 14 págs); Seção 4 atualizada e Seção 5 redigida e compilada sem erros.
-- [ ] **[8.5]** Testes novos em `./scripts/qa.sh` (cobertura ≥ 85%), revisão 5 etapas concluída, Seção 8 preenchida, docs atualizadas e commit registrado.
+- [x] **[8.1]** `IPlotExporter`, `ITableExporter`, `ExportedArtifact` e `SbcFigureGenerator` (`fig03..fig08`) implementados (`RNF-007`, `mypy --strict`).
+- [x] **[8.2]** `LaTeXTableGenerator` (`tab03`, `tab04`), `validate_processed_manifest` e CLI `plot-campaign` implementados com escrita atômica.
+- [x] **[8.3]** `plot-campaign` executado sobre `data/processed/`; `8` artefatos auditados (SHA-256, `pdfinfo`, `pdffonts`, inspeção visual).
+- [x] **[8.4]** `.gitignore` corrigido; `relatorio-final/` estruturado (`build_paper.sh` 14 págs); Seção 4 atualizada e Seção 5 redigida e compilada sem erros.
+- [x] **[8.5]** Testes novos em `./scripts/qa.sh` (cobertura ≥ 85%), revisão 5 etapas concluída, Seção 8 preenchida, docs atualizadas.
 
-## 8. Registro de Execução (Preencher na Conclusão)
+## 8. Registro de Execução (Homologado)
 
-- **Geração (`plot-campaign`):** `<tempo em s, contagem 6 PDFs + 2 .tex, caminho do manifesto>`.
-- **Determinismo (`RNF-001`):** `<resumo dos hashes SHA-256 e confirmação de igualdade em reexecução>`.
-- **Compilação (`relatorio.pdf`):** `<páginas, avisos BibTeX, referências indefinidas, Overfull \hbox>`.
-- **QA (`./scripts/qa.sh`):** `<total de testes, cobertura %, status ruff/mypy/mdformat>`.
-- **Revisão (`guia_revisao.md`):** `<síntese dos ajustes aplicados nas Seções 4 e 5>`.
+- **Geração (`plot-campaign`):** `2,32 s` (`matplotlib 3.11.2`) produzindo `6` PDFs vetoriais (`fig03..fig08`, `26–77 KiB` cada) em `docs/trabalho/sbc-papers/relatorio-final/figures/`, `2` tabelas LaTeX (`tab03`: `2,9 KiB`, `tab04`: `2,0 KiB`) em `docs/trabalho/sbc-papers/relatorio-final/tables/` e manifesto atômico `data/processed/sprint08_figures_manifest.json` (`source_manifest_sha256 = 60c71dd31575ca85...`).
+- **Determinismo (`RNF-001`):** reexecução independente em `/tmp/s8_det/` (`2,30 s`) produziu SHA-256 100% byte-idêntico nos `8` artefatos (`fig03 = 85f9b3f95f6878cc...`, `fig04 = 996e183df40833cd...`, `fig05 = af3cc4ddbed79299...`, `fig06 = cdc1d36d49f77239...`, `fig07 = 998937059b978de3...`, `fig08 = 4c7ce6db458bbce7...`, `tab03 = 98c910c44caf169d...`, `tab04 = e95c392de8004019...`), todos os PDFs com `1` página (`pdfinfo`) e fontes TrueType embutidas (`pdffonts`).
+- **Compilação (`relatorio.pdf`):** `14` páginas (orçamento SBC com folga na pág. 14 para fechamento da Seção 6 na Sprint 9), `0` citações/referências indefinidas, `0` avisos BibTeX, `0` `Overfull \hbox`; todas as `8` figuras e `4` tabelas referenciadas no texto.
+- **QA (`./scripts/qa.sh`):** `153` testes passando, `93,17%` de cobertura global em `src/`, `ruff check`, `ruff format --check`, `mypy --strict` (zero `# type: ignore` nos 37 arquivos de `src/`), `test_rnf007_core_isolation.py` e `mdformat` 100% verdes.
+- **Revisão (`guia_revisao.md`):** após inspeção visual dos 6 PDFs, aplicou-se escala logarítmica no eixo $N$ (eliminando sobreposição `100`/`250` e linearizando visualmente $H_1$ na Fig. 3), margem superior nos subpainéis da Fig. 6 (`*` limpos) e `{,}` + 5 casas decimais no contraste limítrofe de `tab03`; nas Seções 4–5 de `relatorio.tex`, confirmou-se voz passiva sintética sem 1ª pessoa nem tempo futuro residual e conferência numérica integral contra `data/processed/`.
 
 ## 9. Transição para a Sprint 9 (19/01/2027 a 25/01/2027 — Marco 2: `v1.0-final`)
 

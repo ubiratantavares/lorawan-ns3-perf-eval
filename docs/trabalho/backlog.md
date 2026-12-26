@@ -170,19 +170,21 @@ Registro detalhado: [sprint07.md](sprint07.md).
 
 - **Entregável:** `7` artefatos estatísticos consolidados e auditados em `data/processed/` com hashes SHA-256 verificados e backup comprimido `zstd`.
 
-#### Sprint 8 (12/01/2027 a 18/01/2027) — Planejada
+#### Sprint 8 (12/01/2027 a 18/01/2027) — Concluída
 
-- **Objetivo:** produzir os gráficos vetoriais científicos (Jain, cap. 10) e redigir a Seção 5 do Relatório Final.
+Registro detalhado: [sprint08.md](sprint08.md).
+
+- **Objetivo:** produzir os gráficos vetoriais científicos (Jain, cap. 10), tabelas LaTeX programáticas e redigir a Seção 5 do Relatório Final.
 
 - **Backlog:**
 
-  1. `[EP-06]` Implementar gerador de figuras SBC (`matplotlib`/`seaborn`, vetores PDF em alto contraste/escala de cinza): PDR vs. densidade com barras de erro IC 95%, colisões por SF (SF7–SF12), consumo energético e JFI estratificado por distância.
+  1. `[EP-06]` Implementar `IPlotExporter`/`ITableExporter`, `SbcFigureGenerator` (`matplotlib` OO puro, 6 PDFs vetoriais determinísticos em alto contraste/escala de cinza), `LaTeXTableGenerator` (`tab03`, `tab04` em `booktabs`) e CLI `plot-campaign`.
 
-  2. `[EP-07]` Integrar figuras e tabelas em `docs/trabalho/sbc-papers/relatorio-final/`.
+  2. `[EP-07]` Estruturar `docs/trabalho/sbc-papers/relatorio-final/` (`build_paper.sh` para 14 páginas) integrando Figuras 1–8 e Tabelas 1–4.
 
-  3. `[EP-07]` Redigir a Seção 5 confrontando evidências empíricas com as questões QP-01..QP-04 e hipóteses H1..H3.
+  3. `[EP-07]` Atualizar a Seção 4 e redigir integralmente a Seção 5 confrontando evidências empíricas com `QP-01..QP-04` e hipóteses $H_1, H_2, H_3$.
 
-- **Entregável:** seção de avaliação experimental redigida e ilustrada.
+- **Entregável:** `6` PDFs vetoriais determinísticos, `2` tabelas LaTeX e Relatório Final SBC compilando com `0` erros (`14` páginas com esqueleto da Seção 6).
 
 #### Sprint 9 (19/01/2027 a 25/01/2027) — Planejada
 
@@ -209,5 +211,5 @@ Registro detalhado: [sprint07.md](sprint07.md).
 | **Sprint 5** | 22/12 a 28/12/2026 | Concluída | Calibração, testes degenerados e *warm-up* | Cenário base validado |
 | **Sprint 6** | 29/12 a 04/01/2027 | Concluída | Execução da campanha fatorial (1350 runs) | Dados brutos consolidados (`data/raw/`) |
 | **Sprint 7** | 05/01 a 11/01/2027 | Concluída | Estatística de Raj Jain (IC 95%, teste *t*, ANOVA) | `7` artefatos consolidados (`data/processed/`) |
-| **Sprint 8** | 12/01 a 18/01/2027 | Planejada | Gráficos vetoriais SBC e Seção 5 | Análise experimental redigida |
+| **Sprint 8** | 12/01 a 18/01/2027 | Concluída | Gráficos vetoriais SBC, tabelas LaTeX e Seção 5 | `6` PDFs + `2` `.tex` + `relatorio.pdf` |
 | **Sprint 9** | 19/01 a 25/01/2027 | Planejada | Conclusões, auditoria de 14 páginas e tag | **Marco 2: Relatório Final (14 págs) — 25/01/2027** |

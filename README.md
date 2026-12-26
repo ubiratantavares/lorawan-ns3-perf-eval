@@ -35,7 +35,7 @@ tests/       Testes unitários, de integração (contratos) e fixtures (pytest)
   [Sprint 1](docs/trabalho/sprint01.md), [Sprint 2](docs/trabalho/sprint02.md),
   [Sprint 3](docs/trabalho/sprint03.md), [Sprint 4](docs/trabalho/sprint04.md),
   [Sprint 5](docs/trabalho/sprint05.md), [Sprint 6](docs/trabalho/sprint06.md),
-  [Sprint 7](docs/trabalho/sprint07.md)
+  [Sprint 7](docs/trabalho/sprint07.md), [Sprint 8](docs/trabalho/sprint08.md)
 
 ## Requisitos
 
@@ -92,7 +92,7 @@ cd sim-ns3/ns-3.48
 cd ../.. && .venv/bin/python sim-ns3/scripts/smoke_sprint3.py   # auditoria CT-003/CA-001..006
 ```
 
-Orquestração e análise estatística de campanhas (Sprints 4–7 — despacho LPT, dimensionamento por núcleos físicos via `--workers 0` e consolidação paralela $O(\\text{max_workers})$, ver [nota.md](docs/trabalho/nota.md)):
+Orquestração, análise estatística e visualização SBC de campanhas (Sprints 4–8 — despacho LPT, dimensionamento por núcleos físicos via `--workers 0`, consolidação paralela $O(\\text{max_workers})$ e exportação determinística de figuras/tabelas, ver [nota.md](docs/trabalho/nota.md)):
 
 ```bash
 uv run python -m src.adapters.driving.cli validate-campaign \
@@ -101,19 +101,23 @@ uv run python -m src.adapters.driving.cli run-campaign \
   --campaign configs/campaigns/main_factorial.yaml --only-degenerate --workers 0 --output-root /tmp/lorawan_deg
 uv run python -m src.adapters.driving.cli analyze-campaign \
   --campaign configs/campaigns/main_factorial.yaml --campaign-dir data/raw/main_factorial --output-dir data/processed --workers 9
+uv run python -m src.adapters.driving.cli plot-campaign \
+  --processed-dir data/processed --figures-dir docs/trabalho/sbc-papers/relatorio-final/figures --tables-dir docs/trabalho/sbc-papers/relatorio-final/tables
 ```
 
-## Relatório parcial (SBC)
+## Relatórios SBC (Parcial e Final)
 
-Compilação com auditoria estrita de citações e contagem exata de 10 páginas:
+Compilação do Relatório Parcial (10 páginas — Marco 1) e do Relatório Final (14 páginas — Marco 2):
 
 ```bash
-cd docs/trabalho/sbc-papers/proposta-parcial
-STRICT_PAGES=1 ./build_paper.sh
+cd docs/trabalho/sbc-papers/proposta-parcial && STRICT_PAGES=1 ./build_paper.sh
+cd docs/trabalho/sbc-papers/relatorio-final && ./build_paper.sh
 ```
 
-Artefato homologado:
+Artefato homologado do Marco 1:
 [relatorio-parcial-2026-12-08.pdf](docs/trabalho/sbc-papers/entregas/relatorio-parcial-2026-12-08.pdf).
+Manuscrito do Marco 2 (Seções 1–5 consolidadas):
+[relatorio.pdf](docs/trabalho/sbc-papers/relatorio-final/relatorio.pdf).
 
 ## Status do projeto
 
@@ -147,6 +151,13 @@ Artefato homologado:
   $< 10^{-9}$), testes *t* pareados (`H2`, `H2-DIST`, `H3`), ANOVA $5 \\times 3 \\times 2$,
   regressão de $H_1$ e `7` artefatos determinísticos auditados em `data/processed/` com
   backup comprimido `zstd` ([sprint07.md](docs/trabalho/sprint07.md)).
-- **Próxima etapa (Sprint 8):** adaptador de visualização científica SBC
-  (`matplotlib`/`seaborn`, PDF vetorial em alto contraste/escala de cinza) e redação da
-  Seção 5 do Relatório Final SBC (14 páginas).
+- **Sprint 8 (concluída):** portas `IPlotExporter`/`ITableExporter` (`RNF-007`),
+  adaptadores `SbcFigureGenerator` (`matplotlib` OO puro, `6` PDFs vetoriais
+  determinísticos `fig03..fig08`, Raj Jain Cap. 10) e `LaTeXTableGenerator` (`tab03`,
+  `tab04` em `booktabs`), subcomando CLI `plot-campaign` (`2,32 s`, SHA-256
+  byte-idêntico `RNF-001`), projeto LaTeX `docs/trabalho/sbc-papers/relatorio-final/`,
+  Seção 4 atualizada e Seção 5 (*Avaliação de Desempenho e Resultados*) redigida e
+  compilada sem erros (`0` `Overfull \hbox`, `14` páginas, [sprint08.md](docs/trabalho/sprint08.md)).
+- **Próxima etapa (Sprint 9):** redação definitiva da Seção 6 (*Conclusões e Trabalhos
+  Futuros*), ajuste fino `STRICT_PAGES=1` para exatas 14 páginas SBC, apresentação
+  Beamer de 20 minutos e congelamento sob a tag `v1.0-final`.

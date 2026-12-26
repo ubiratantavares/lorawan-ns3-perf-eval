@@ -56,13 +56,20 @@ lorawan-ns3-perf-eval/
 │       │   │       └── arquitetura-hexagonal.tex # Figura 2 (TikZ) — Ports & Adapters e contratos
 │       │   ├── entregas/
 │       │   │   └── relatorio-parcial-2026-12-08.pdf # Artefato homologado (tag v0.2-proposta-parcial)
-│       │   └── relatorio-final/            # Marco 2 — Relatório Final (14 páginas, 25/01/2027) (planejado S8-S9)
+│       │   └── relatorio-final/            # Marco 2 — Relatório Final (14 páginas, 25/01/2027) (S8–S9)
+│       │       ├── build_paper.sh          # Compilação automatizada com auditoria STRICT_PAGES=1 (14 págs)
+│       │       ├── relatorio.tex
+│       │       ├── referencias.bib
+│       │       ├── sbc-template.sty
+│       │       ├── sbc.bst
+│       │       ├── figures/                # topologia.tex, arquitetura-hexagonal.tex, fig03..fig08.pdf
+│       │       └── tables/                 # tab03_paired_tests_summary.tex, tab04_three_way_anova.tex
 │       ├── sdd-lorawan.md                  # Fonte única de verdade técnica (SDD v1.0)
 │       ├── plan.md                         # Planejamento estratégico, metodológico e editorial
 │       ├── backlog.md                      # Product Backlog e cronograma das 9 sprints
 │       ├── estrutura_pasta.md              # Este documento
 │       ├── nota.md                         # Caracterização de hardware e paralelismo híbrido
-│       └── sprint01.md .. sprint07.md      # Registros técnicos e homologação das Sprints 1 a 7
+│       └── sprint01.md .. sprint08.md      # Registros técnicos e homologação das Sprints 1 a 8
 │
 ├── sim-ns3/                                # Motor de simulação C++ (código autoral versionado; ns-3.48/ ignorado)
 │   ├── README.md                           # Uso, provisionamento e formatação (ADR-004)
@@ -105,7 +112,8 @@ lorawan-ns3-perf-eval/
 │   │   ├── driving/                        # IExperimentOrchestrator, IAnalysisService
 │   │   │   ├── analysis_service.py
 │   │   │   └── experiment_orchestrator.py
-│   │   └── driven/                         # INs3SimulationRunner, IResultsRepository
+│   │   └── driven/                         # INs3SimulationRunner, IResultsRepository, IPlotExporter, ITableExporter
+│   │       ├── plot_exporter.py
 │   │       ├── results_repository.py
 │   │       └── simulation_runner.py
 │   └── adapters/                           # OUTSIDE: infraestrutura, CLI, persistência e gráficos
@@ -114,8 +122,10 @@ lorawan-ns3-perf-eval/
 │       │   ├── analysis_service.py
 │       │   ├── cli.py
 │       │   └── orchestrator.py
-│       └── driven/                         # SubprocessNs3Adapter, FileSystemResultsAdapter, YAML/JSON Schema, gerador SBC (S8)
+│       └── driven/                         # ns-3, persistência, contratos, figuras PDF SBC e tabelas LaTeX
 │           ├── filesystem_results_adapter.py
+│           ├── latex_table_generator.py
+│           ├── sbc_figure_generator.py
 │           ├── schema_validator.py
 │           ├── subprocess_ns3_adapter.py
 │           └── yaml_config_loader.py
