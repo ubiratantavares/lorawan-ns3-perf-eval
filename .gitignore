@@ -265,6 +265,9 @@ docs/trabalho/sbc-papers/**/*.out
 docs/trabalho/sbc-papers/**/*.toc
 docs/trabalho/sbc-papers/**/*.fls
 docs/trabalho/sbc-papers/**/*.fdb_latexmk
+docs/trabalho/sbc-papers/**/*.nav
+docs/trabalho/sbc-papers/**/*.snm
+docs/trabalho/sbc-papers/**/*.vrb
 
 
 # Simulador ns-3 e seus módulos externos (mantém model/, helper/ e scenarios/ rastreáveis)

@@ -1,0 +1,590 @@
+\documentclass[brazil,landscape,xcolor=dvipsnames,aspectratio=169]{beamer}
+
+\usepackage[brazil]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multicol}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, shapes.geometric, positioning, fit, calc}
+\usepackage{listings}
+\usepackage[absolute,overlay]{textpos}
+\usepackage{UERJpresentation}
+
+% Metadados da apresentação (padrão UERJ — Relatório Final, 20 min)
+\newcommand{\event}{Relatório Final -- PEL/UERJ}
+\newcommand{\eventdate}{Janeiro 2027}
+\newcommand{\mytitle}{Avaliação de Desempenho e Limites de Escalabilidade de Redes LoRaWAN sob Condições de Interferência no Simulador ns-3}
+
+\author[\scriptsize Ubiratan da Silva Tavares -- PEL/DETEL/FEN/UERJ (ust1973@gmail.com)]{%
+  \textbf{Ubiratan da Silva Tavares}\texorpdfstring{\\}{ -- }%
+  {\scriptsize \texttt{ust1973@gmail.com}}
+}
+
+\institute[UERJ]{%
+  \scriptsize
+  Programa de Pós-Graduação em Engenharia Eletrônica (PEL/DETEL/FEN)\\
+  Universidade do Estado do Rio de Janeiro (UERJ) -- Rio de Janeiro, RJ -- Brasil\\[0.25em]
+  \includegraphics[height=2.2em]{Institutional/Logo-UERJ.jpg}\\[0.2em]
+  {\scriptsize \emph{\event{} -- \eventdate}}
+}
+
+% Ajuste da bibliografia no Beamer
+\setbeamertemplate{bibliography item}[text]
+\setbeamerfont{bibliography item}{size=\tiny}
+\setbeamerfont{bibliography entry author}{size=\tiny}
+\setbeamerfont{bibliography entry title}{size=\tiny}
+\setbeamerfont{bibliography entry location}{size=\tiny}
+\setbeamerfont{bibliography entry note}{size=\tiny}
+\let\oldthebibliography\thebibliography
+\renewcommand{\thebibliography}[1]{%
+  \oldthebibliography{#1}%
+  \setlength{\itemsep}{0.4pt}%
+  \setlength{\parskip}{0pt}%
+}
+
+\begin{document}
+
+% =========================================================================
+% QUADRO 1: CAPA
+% =========================================================================
+\begin{frame}
+  \transdissolve[duration=0.2]
+  \vspace{-1.2em}
+  \titlepage
+\end{frame}
+
+% =========================================================================
+% QUADRO 2: AGENDA E SÍNTESE EXECUTIVA
+% =========================================================================
+\begin{frame}{Agenda da Apresentação}{Roteiro da Avaliação Experimental e Resultados Consolidados (20 min)}\includelogo
+  \transdissolve[duration=0.2]
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.45\textwidth}
+      \footnotesize
+      \tableofcontents
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \begin{block}{Síntese da Campanha Executada}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Tecnologia:} LoRaWAN Classe~A em sub-banda \textbf{EU868} (1\% \textit{duty cycle}) \cite{lorawan_spec_v103}.
+          \item \textbf{Simulador:} \texttt{ns-3.48} + \texttt{lorawan} v0.3.7 \cite{magrin2017performance}.
+          \item \textbf{Escala:} $45$ pontos $\times$ $30$ replicações $=$ $\mathbf{1350}$ execuções ($4{,}80$~GiB brutos, \texttt{git\_dirty = false}).
+          \item \textbf{Protocolo Estatístico:} Raj Jain \cite{jain1991art} (IC 95\% $t$-Student, pareados, ANOVA $5 \times 3 \times 2$ e regressão).
+          \item \textbf{Engenharia:} Plataforma Python em \textbf{Arquitetura Hexagonal}, contratos SDD e \textbf{153 testes} ($93{,}2\%$ cobertura).
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+\section{Contexto e Problema}
+% ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+% =========================================================================
+% QUADRO 3: LORAWAN CLASSE A E TOPOLOGIA (REUSO DE ../figures/topologia.tex)
+% =========================================================================
+\begin{frame}{Contexto: Redes LoRaWAN Classe A e Topologia}{Arquitetura Estrela de Estrelas, Acesso ALOHA e Limites Regulatórios EU868}\includelogo
+  \vspace{-0.35em}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Operação LPWAN / LoRaWAN Classe A}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Camada Física (PHY):} modulação LoRa CSS em $B=125$~kHz (EU868), seis fatores de espalhamento (\textbf{SF7--SF12}), $T_s = 2^{SF}/B$ \cite{stallings2005wireless}.
+          \item \textbf{Camada MAC:} topologia estrela de estrelas com \textit{uplink} por \textbf{ALOHA puro} (sem CSMA/CA) e janelas \texttt{RX1}/\texttt{RX2} \cite{adelantado2017understanding}.
+        \end{itemize}
+      \end{block}
+      \vspace{0.1em}
+      \begin{alertblock}{Motivação da Investigação}
+        \scriptsize
+        \begin{itemize}
+          \item Sob alta densidade ($N$ até $2000$ nós/GW), a contenção assíncrona precipita saturação \cite{bor2016lora}.
+          \item O limite regulatório de \textbf{1\% de \textit{duty cycle}} restringe simultaneamente \textit{uplink} e comandos \textbf{ADR} em \textit{downlink} \cite{magrin2017performance}.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \resizebox{0.94\linewidth}{!}{\input{../figures/topologia.tex}}\\[0.2em]
+      {\tiny \textbf{Figura 1:} Topologia estrela de estrelas com anéis concêntricos de SF, acesso ALOHA e Servidor de Rede.\par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% QUADRO 4: QUASE-ORTOGONALIDADE, CAPTURA E TOA
+% =========================================================================
+\begin{frame}{O Problema Físico: Interferência, Captura e Time-on-Air}{Quase-Ortogonalidade Inter-SF e Amplificação da Janela de Vulnerabilidade}\includelogo
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \begin{block}{Mecanismos de Perda no Canal Sem Fio}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Quase-ortogonalidade ($SF_i \neq SF_j$):} transmissões simultâneas em SFs distintos degradam a SINR quando não superam os limiares empíricos de rejeição inter-SF \cite{bor2016lora, magrin2017performance}.
+          \item \textbf{Colisão co-canal e Efeito de Captura:} quadros no mesmo canal e SF colidem, salvo se o sinal mais forte exceder o limiar de captura — beneficiando nós internos em detrimento da borda \cite{9435570}.
+        \end{itemize}
+      \end{block}
+      \vspace{0.15em}
+      \begin{alertblock}{Impacto Exponencial do ToA}
+        \scriptsize
+        Nós em SF12 ocupam o canal \textbf{$\approx 25\times$ mais tempo} do que nós em SF7, ampliando drasticamente colisões e bloqueios por \textit{duty cycle}.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{block}{\textit{Time-on-Air} (20~B carga útil + 13~B, 125~kHz)}
+        \centering
+        \vspace{0.15em}
+        \resizebox{0.96\linewidth}{!}{%
+          \begin{tikzpicture}[font=\scriptsize]
+            \foreach \sf/\toa/\w/\col [count=\y] in {
+              SF7/72~ms/0.22/uerj_blue!55,
+              SF8/133~ms/0.40/uerj_blue!65,
+              SF9/247~ms/0.75/uerj_blue!78,
+              SF10/453~ms/1.38/uerj_darkblue!75,
+              SF11/987~ms/3.00/uerj_darkgold!85,
+              SF12/1810~ms/5.50/uerj_red!85%
+            } {
+              \node[anchor=east, font=\scriptsize\bfseries] at (-0.1, -\y*0.60) {\sf};
+              \fill[\col, rounded corners=1pt] (0, -\y*0.60 - 0.17) rectangle (\w, -\y*0.60 + 0.17);
+              \node[anchor=west, font=\scriptsize] at (\w + 0.12, -\y*0.60) {\toa};
+            }
+            \draw[->, thick, gray!80] (0, -4.05) -- (6.3, -4.05) node[anchor=north east, font=\tiny] {Duração no ar (ToA)};
+          \end{tikzpicture}%
+        }\\[0.15em]
+        {\tiny Ocupação proporcional do canal por quadro \cite{adelantado2017understanding, magrin2017performance}.\par}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% QUADRO 5: QUESTÕES DE PESQUISA E HIPÓTESES
+% =========================================================================
+\begin{frame}{Questões de Pesquisa e Hipóteses Experimentais}{Formulação Quantitativa Submetida à Validação no ns-3.48}\includelogo
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Questões de Pesquisa (QP-01 a QP-04)}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{QP-01 (Escalabilidade ALOHA):} Em que faixa de densidade ($100$--$2000$ nós/GW, $R=2$~km) ocorrem saturação de vazão e queda acentuada da PDR?
+          \item \textbf{QP-02 (Estratégias de SF):} Como \texttt{RANDOM}, \texttt{DISTANCE} e \texttt{ADR} afetam colisões co-canal e PDR agregada?
+          \item \textbf{QP-03 (\textit{Duty Cycle} 1\%):} Qual o impacto isolado da restrição regulatória nos descartes MAC e no atraso?
+          \item \textbf{QP-04 (Equidade Espacial):} Como varia o Índice de Jain (\textbf{JFI}) entre nós internos e de borda?
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{alertblock}{Hipóteses Testadas ($H_1$ a $H_3$)}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{$H_1$:} Sob \texttt{RANDOM}, a PDR decresce de forma não linear com $N$, com degradação acentuada acima de $1000$ nós ($R=2$~km).
+          \item \textbf{$H_2$:} O \textbf{ADR} dinâmico gera ganho significativo ($\alpha=0{,}05$, teste $t$ pareado) de PDR sobre \texttt{RANDOM} ao alocar nós em SF7/SF8.
+          \item \textbf{$H_3$:} O limite de \textbf{1\% de \textit{duty cycle}} introduz descartes determinísticos na MAC, mascarando parcialmente perdas atribuídas a colisões no canal.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+\section{Estado da Arte}
+% ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+% =========================================================================
+% QUADRO 6: SÍNTESE TAXONÔMICA E LACUNA EXPERIMENTAL
+% =========================================================================
+\begin{frame}{Estado da Arte: Síntese Taxonômica e Lacuna}{Posicionamento do Estudo frente à Literatura Recente de Simulação LoRaWAN}\includelogo
+  \vspace{-0.3em}
+  \centering
+  {\fontsize{6.5}{7.7}\selectfont
+  \renewcommand{\arraystretch}{1.04}
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.05cm} >{\raggedright\arraybackslash}p{1.95cm} >{\raggedright\arraybackslash}p{4.00cm} >{\raggedright\arraybackslash}p{4.10cm} @{}}
+    \toprule
+    \textbf{Trabalho} & \textbf{Estratégia SF} & \textbf{Foco Principal} & \textbf{Lacuna frente a este estudo} \\
+    \midrule
+    \cite{9044872} & ADR vs. Fixo & Assimetria e convergência do ADR (ns-3) & Não confronta alocação geométrica \\
+    \cite{10400320} & Distância + ADR & Alocação inicial em anéis (ns-3) & Não isola o \textit{duty cycle} de 1\% \\
+    \cite{9656523} & ADR (Servidor) & Janela de SNR e consumo energético & Análise univariada sem fatorial \\
+    \cite{9435570, 9851311} & Fixo & Captura realista e bandas em mMTC & Sem adaptação dinâmica de taxa \\
+    \cite{9148701, 11206224} & Escalonamento & \textit{Timemaps} e pulsos SFMAC & Modificam a MAC Classe A padrão \\
+    \cite{10498522, 10978526, 11726810} & \textit{Multi-hop}/Cloud & Rotas IA, \textit{relays} e ChirpStack & Desviam do salto único determinístico \\
+    \midrule
+    \textbf{\color{uerj_darkblue}Este Estudo (\texttt{ns-3.48})} & \textbf{\color{uerj_darkblue}RANDOM, DISTANCE, ADR} & \textbf{\color{uerj_darkblue}Fatorial $5\times3\times2$ + E-DC + E-R ($1350$ runs)} & \textbf{\color{uerj_darkgold}IC 95\%, testes $t$ pareados e ANOVA} \\
+    \bottomrule
+  \end{tabular}\par}
+  \vspace{0.2em}
+  \begin{varblock}[0.97\textwidth]{Lacuna Preenchida}
+    \fontsize{6.6}{8.0}\selectfont
+    Confronto fatorial unificado entre \texttt{RANDOM}, \texttt{DISTANCE} e \texttt{ADR} sob o mesmo modelo físico realista no \texttt{ns-3.48}, isolando o \textit{duty cycle} de 1\% e a expansão de raio ($6$~km) com inferência pareada e decomposição de variância.
+  \end{varblock}
+\end{frame}
+
+% ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+\section{Arquitetura e Metodologia}
+% ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+% =========================================================================
+% QUADRO 7: ARQUITETURA HEXAGONAL (REUSO DE ../figures/arquitetura-hexagonal.tex)
+% =========================================================================
+\begin{frame}{Plataforma Experimental: Arquitetura Hexagonal e SDD}{Desacoplamento Domínio--Simulador e Contratos JSON Schema (draft 2020-12)}\includelogo
+  \vspace{-0.2em}
+  \centering
+  \resizebox{0.82\textwidth}{!}{\input{../figures/arquitetura-hexagonal.tex}}
+  \vspace{0.25em}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \begin{block}{CT-001: Cenário}
+        \tiny Parâmetros validados ($N$, raio, estratégia SF, $T_{\text{app}}$, \textit{duty cycle} e sementes).
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{CT-002: Proveniência}
+        \tiny Versão do simulador, \texttt{git\_commit}, tempo de parede e \textit{hashes} SHA-256.
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{alertblock}{CT-003: Métricas Brutas}
+        \tiny \texttt{packets.csv} e \texttt{nodes.csv} do \texttt{MetricsTracker} (energia isolada em $[3000, 6600]$~s).
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% QUADRO 8: MODELO CALIBRADO E VERIFICAÇÃO DEGENERADA
+% =========================================================================
+\begin{frame}{Modelo Calibrado no ns-3.48 e Verificação}{Calibração Empírica de Warm-up / ADR e Testes Degenerados de Validação}\includelogo
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      \centering
+      {\scriptsize
+      \renewcommand{\arraystretch}{1.12}
+      \setlength{\tabcolsep}{3.5pt}
+      \begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{4.3cm} @{}}
+        \toprule
+        \textbf{Parâmetro} & \textbf{Valor Calibrado Executado} \\
+        \midrule
+        Simulador / Módulo & \texttt{ns-3.48} (\texttt{optimized}) / \texttt{lorawan} v0.3.7 \\
+        Banda e Canais & EU868 (868,1; 868,3; 868,5~MHz), $B=125$~kHz \\
+        Potência / Sensib. & $14$~dBm / $-130{,}0$ (SF7) a $-142{,}5$~dBm (SF12) \\
+        Quadro / GW & $20$~B (+$9$~B MAC ns-3) / $8$ demoduladores \\
+        Janela ADR & \texttt{adrHistoryRange} $= 4$ (\texttt{MAXIMUM}) \\
+        Horizonte ($T_{\text{sim}}$) & $6600$~s ($3000$~s \textit{warm-up} + $3600$~s úteis) \\
+        Canal PHY & \texttt{LogDistance} + matriz inter-SF empírica \\
+        \bottomrule
+      \end{tabular}\par}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{block}{Calibração de Regime Permanente}
+        \scriptsize
+        Janela nominal ($600$~s, histórico $20$) mostrou-se insuficiente sob $T_{\text{app}}=600$~s; recalibrou-se para $3000$~s de descarte e \texttt{adrHistoryRange} $= 4$.
+      \end{block}
+      \vspace{0.15em}
+      \begin{alertblock}{Verificação Degenerada \cite{jain1991art}}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{\texttt{D-SINGLE} (1 nó):} $\mathrm{PDR}_{\text{e2e}} = 1{,}0000$, $0$ bloqueios DC, \textit{jitter} $< 1$~ms.
+          \item \textbf{\texttt{D-SF12} e \texttt{D-NEAR}:} taxa de colisão esperada e SHA-256 idêntico em reexecução.
+          \item \textbf{Conservação:} $P_{\text{gen}} = P_{\text{tx}} + P_{\text{dc}}$ em $1350/1350$ runs.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% QUADRO 9: DESENHO FATORIAL, HOST E MOTOR ESTATÍSTICO
+% =========================================================================
+\begin{frame}{Desenho Fatorial, Execução e Protocolo Estatístico}{1350 Simulações no Host i7-1355U e Motor Estatístico Auditado (Raj Jain)}\includelogo
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Matriz Experimental ($45 \times 30 = 1350$ runs)}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Fatorial $5 \times 3 \times 2$ (30 pts, $R=2$~km, DC 1\%):}
+            $N \in \{100, 250, 500, 1000, 2000\}$; SF $\in \{\texttt{RANDOM}, \texttt{DISTANCE}, \texttt{ADR}\}$; $T_{\text{app}} \in \{60, 600\}$~s.
+          \item \textbf{E-DC (5 pts):} \texttt{ADR}, $60$~s, DC desabilitado ($H_3$).
+          \item \textbf{E-R (10 pts):} $R = 6$~km, $600$~s, \texttt{DISTANCE} e \texttt{ADR}.
+          \item \textbf{Sementes:} MRG32k3a, \texttt{RngSeed} $= 1$, \texttt{RngRun} $\in \{1,\ldots,30\}$.
+        \end{itemize}
+      \end{block}
+      \vspace{0.12em}
+      \begin{block}{Execução Paralela}
+        \scriptsize
+        Host \textbf{Intel Core i7-1355U} (2P+8E, 10 núcleos), escalonamento LPT com \texttt{--workers 9} (sem contenção SMT), commit limpo único (\texttt{3337415}).
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{alertblock}{Métricas e Inferência (Domínio Puro)}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{HB:} $\mathrm{PDR}_{\text{e2e}}$, $\mathrm{PDR}_{\text{phy}}$, vazão útil $S$ [bit/s].
+          \item \textbf{LB:} $R_{\text{coll}}$, $R_{\text{dc}}$, $E_{\text{pkt}}$ [J/pacote] e atraso $\bar{D}$ [ms] (incluindo fila \texttt{PostponeTransmission}).
+          \item \textbf{Equidade:} $\mathrm{JFI}$ global e por 3 coroas 3D ($[0,R/3]$, $(R/3,2R/3]$, $>2R/3$).
+          \item \textbf{Inferência:} IC 95\% $t$-Student ($\nu=29$), testes $t$ pareados ($\alpha=0{,}05$), ANOVA 3 fatores ($n=900$, $\nu=899$) e regressão $H_1$.
+          \item \textbf{Precisão:} erro máx.\ $9{,}10 \times 10^{-13}$ vs.\ \texttt{scipy}; processamento completo em $117{,}34$~s.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+\section{Resultados Experimentais}
+% ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+% =========================================================================
+% QUADRO 10: QP-01 / H1 (FIG03)
+% =========================================================================
+\begin{frame}{Resultados: Escalabilidade ALOHA (QP-01 e $H_1$)}{PDR Fim a Fim vs.\ Densidade ($R = 2$~km, IC 95\%, $n = 30$)}\includelogo
+  \vspace{-0.4em}
+  \centering
+  \includegraphics[width=0.88\textwidth,height=0.52\textheight,keepaspectratio]{../figures/fig03_pdr_vs_density.pdf}\\[-0.1em]
+  \begin{block}{Síntese — $H_1$ Parcialmente Confirmada e Refinada}
+    \fontsize{6.6}{7.9}\selectfont
+    \begin{itemize}
+      \item \textbf{\texttt{RANDOM} ($R=2$~km):} queda estritamente monotônica em $60$~s ($0{,}7801 \to 0{,}2597$) e $600$~s ($0{,}9911 \to 0{,}8784$); inflexão ALOHA entre $500$ e $1000$ nós sob $60$~s.
+      \item \textbf{Forma funcional:} ajuste linear ($R^2_{\text{lin}} = 0{,}9644$ / $0{,}9997$) superou o log-linear ($R^2_{\log} = 0{,}9516$ / $0{,}8495$; $\beta_1 = -0{,}1729$ / $-0{,}0361$).
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+% =========================================================================
+% QUADRO 11: GOODPUT E COLISÕES (FIG04)
+% =========================================================================
+\begin{frame}{Resultados: Vazão Útil e Colisões Co-Canal (QP-01)}{Comportamento do \textit{Goodput} ($S$) e Taxa de Colisão ($R_{\text{coll}}$) no Bloco Fatorial}\includelogo
+  \vspace{-0.4em}
+  \centering
+  \includegraphics[width=0.88\textwidth,height=0.52\textheight,keepaspectratio]{../figures/fig04_goodput_and_collisions.pdf}\\[-0.1em]
+  \begin{block}{Saturação Diferenciada por Estratégia ($T_{\text{app}} = 60$~s)}
+    \fontsize{6.6}{7.9}\selectfont
+    \begin{itemize}
+      \item \textbf{\texttt{DISTANCE}} atinge maior vazão ($2131{,}3$~bit/s em $N=2000$, $R_{\text{coll}}=50{,}0\%$); \textbf{\texttt{RANDOM}} desacelera de $796{,}7$ para $1385{,}3$~bit/s ($R_{\text{coll}}=24{,}7\%$).
+      \item \textbf{\texttt{ADR}} colapsa precocemente a partir de $N=250$ ($S = 14{,}3$~bit/s em $N=2000$); $R_{\text{coll}}$ atinge pico de $42{,}4\%$ em $N=500$ e recua para $14{,}1\%$ pela exaustão dos $8$ demoduladores e bloqueios MAC.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+% =========================================================================
+% QUADRO 12: ESTRATÉGIAS DE SF E REFUTAÇÃO DE H2 (FIG05)
+% =========================================================================
+\begin{frame}{Resultados: Gargalo de \textit{Downlink} do ADR (QP-02 e $H_2$)}{Distribuição de Pacotes por SF ($N = 1000$) e Testes $t$ Pareados ($\nu = 29$)}\includelogo
+  \vspace{-0.4em}
+  \centering
+  \includegraphics[width=0.88\textwidth,height=0.51\textheight,keepaspectratio]{../figures/fig05_sf_distribution_collisions.pdf}\\[-0.1em]
+  \begin{alertblock}{Refutação Empírica de $H_2$ sob Gateway Único + DC 1\%}
+    \fontsize{6.6}{7.9}\selectfont
+    \begin{itemize}
+      \item \textbf{Testes pareados:} \texttt{ADR} significativamente \emph{inferior} a \texttt{RANDOM} em \textbf{10/10} estratos ($-2{,}38\%$ a $-98{,}96\%$) e a \texttt{DISTANCE} em \textbf{15/15} estratos ($-6{,}99\%$ a $-99{,}33\%$; até $-0{,}7097$ em $6$~km, $t = -478{,}94$).
+      \item \textbf{Causa física:} fila de \textit{downlink} (\texttt{LinkADRReq}) saturada pelo DC 1\% retém \textbf{$96{,}29\%$} do tráfego ADR em SF12 ($2$~km, $60$~s) e derruba nós adaptados de $96{,}1\%$ ($N=100$) para $0{,}4\%$ ($N=2000$).
+    \end{itemize}
+  \end{alertblock}
+\end{frame}
+
+% =========================================================================
+% QUADRO 13: IMPACTO DO DUTY CYCLE / H3 (FIG06)
+% =========================================================================
+\begin{frame}{Resultados: Impacto Isolado do \textit{Duty Cycle} 1\% (QP-03 e $H_3$)}{Contraste Pareado \texttt{DC\_ON} vs.\ \textbf{E-DC} (\texttt{ADR}, $R = 2$~km, $T_{\text{app}} = 60$~s)}\includelogo
+  \vspace{-0.3em}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.61\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.73\textheight,keepaspectratio]{../figures/fig06_duty_cycle_impact_h3.pdf}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \begin{block}{Confirmação Integral de $H_3$}
+        \fontsize{6.7}{8.2}\selectfont
+        \begin{itemize}
+          \item \textbf{Descartes MAC ($R_{\text{dc}}$):} $12{,}75\%$ ($N=100$) até $\mathbf{63{,}10\%}$ ($N=2000$, $t=3153{,}52$) vs.\ $0{,}00\%$ em E-DC.
+          \item \textbf{$\mathrm{PDR}_{\text{e2e}}$:} queda significativa em 5/5 níveis, até $\mathbf{-22{,}95}$~p.p.\ ($N=250$).
+          \item \textbf{Atraso $\bar{D}$:} acréscimo de $\mathbf{+1002{,}3}$ a $\mathbf{+2440{,}1}$~ms via \texttt{PostponeTransmission}.
+          \item \textbf{Mascaramento PHY ($N \ge 500$):} supressão prévia na MAC eleva $\mathrm{PDR}_{\text{phy}}$ (até $+6{,}61$~p.p.) e reduz $E_{\text{pkt}}$ (até $-24{,}80$~J/pkt).
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% QUADRO 14: EFICIÊNCIA ENERGÉTICA (FIG07)
+% =========================================================================
+\begin{frame}{Resultados: Eficiência Energética por Pacote Entregue ($E_{\text{pkt}}$)}{Custo Energético em Escala Logarítmica ($R = 2$~km, Janela $[3000, 6600]$~s)}\includelogo
+  \vspace{-0.4em}
+  \centering
+  \includegraphics[width=0.88\textwidth,height=0.52\textheight,keepaspectratio]{../figures/fig07_energy_per_packet.pdf}\\[-0.1em]
+  \begin{block}{Ordenação Energética Consistente em $60$~s e $600$~s}
+    \fontsize{6.6}{7.9}\selectfont
+    \begin{itemize}
+      \item \textbf{\texttt{DISTANCE}:} menor custo em toda a faixa ($0{,}0177$--$0{,}0430$~J/pacote em $60$~s; $0{,}0168$--$0{,}0183$~J/pacote em $600$~s), seguido por \textbf{\texttt{RANDOM}} ($0{,}0577$--$0{,}1738$~J/pacote).
+      \item \textbf{\texttt{ADR}:} supera \texttt{RANDOM} apenas em $N=100, 60$~s ($0{,}0329$ vs.\ $0{,}0577$~J/pacote), mas explode para $\mathbf{41{,}45}$~J/pacote em $N=2000$ (pico de $264{,}47$~J/pacote com $P_{\text{succ}}=31$).
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+% =========================================================================
+% QUADRO 15: EQUIDADE ESPACIAL E RAIO 6 KM (FIG08)
+% =========================================================================
+\begin{frame}{Resultados: Equidade Espacial (QP-04) e Raio de $6$~km (E-R)}{JFI Global e Estratificação da $\mathrm{PDR}_{\text{e2e}}$ nas Três Coroas Concêntricas 3D}\includelogo
+  \vspace{-0.4em}
+  \centering
+  \includegraphics[width=0.88\textwidth,height=0.52\textheight,keepaspectratio]{../figures/fig08_jfi_spatial_fairness.pdf}\\[-0.1em]
+  \begin{block}{Efeito de Captura e Mitigação por Anéis de SF ($N = 2000$)}
+    \fontsize{6.6}{7.9}\selectfont
+    \begin{itemize}
+      \item \textbf{$R=2$~km ($60$~s):} \texttt{DISTANCE} sustenta $\mathrm{JFI} = 0{,}6706$ ($0{,}800$ interna vs.\ $0{,}266$ externa); \texttt{ADR} colapsa para $\mathrm{JFI} = 0{,}0044$ (apenas $0{,}024$ na coroa interna e $0{,}000$ fora dela).
+      \item \textbf{Bloco E-R ($R=6$~km, $600$~s):} \texttt{DISTANCE} distribui SFs por distância ($23{,}8\%$ SF7 a $9{,}0\%$ SF12), atingindo $\mathrm{PDR}_{\text{e2e}}=0{,}8847$, $E_{\text{pkt}}=0{,}0697$~J/pkt e $\mathrm{JFI}=\mathbf{0{,}9418}$ (vs.\ $0{,}2791$ no \texttt{ADR}).
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+% =========================================================================
+% QUADRO 16: ANOVA DE TRÊS FATORES
+% =========================================================================
+\begin{frame}{Resultados: Análise Fatorial da Variância (ANOVA $5 \times 3 \times 2$)}{Decomposição de Variância Explicada $\eta^2$ (\%) em $n = 900$ Execuções ($\nu = 899$)}\includelogo
+  \vspace{-0.25em}
+  \centering
+  {\scriptsize
+  \renewcommand{\arraystretch}{1.05}
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    \textbf{Fonte de variação} & $\nu$ & $\mathrm{PDR}_{\text{e2e}}$ & $S$ & $R_{\text{coll}}$ & $E_{\text{pkt}}$ & \textbf{JFI} \\
+    \midrule
+    \textbf{A} ($N$) & $4$ & $24{,}13^{***}$ & $19{,}15^{***}$ & $\mathbf{30{,}60}^{***}$ & $4{,}96^{***}$ & $18{,}94^{***}$ \\
+    \textbf{B} (Estratégia SF) & $2$ & $\mathbf{35{,}64}^{***}$ & $20{,}54^{***}$ & $17{,}96^{***}$ & $3{,}87^{***}$ & $\mathbf{40{,}46}^{***}$ \\
+    \textbf{C} ($T_{\text{app}}$) & $1$ & $27{,}30^{***}$ & $\mathbf{24{,}45}^{***}$ & $9{,}24^{***}$ & $1{,}72^{***}$ & $18{,}37^{***}$ \\
+    \textbf{AB} + \textbf{AC} + \textbf{BC} & $14$ & $9{,}48^{***}$ & $29{,}73^{***}$ & $16{,}15^{***}$ & $17{,}84^{***}$ & $18{,}22^{***}$ \\
+    \textbf{ABC} ($N \times \mathrm{SF} \times T_{\text{app}}$) & $8$ & $3{,}27^{***}$ & $6{,}06^{***}$ & $\mathbf{25{,}66}^{***}$ & $9{,}10^{***}$ & $3{,}85^{***}$ \\
+    \midrule
+    Erro residual & $870$ & $0{,}17$ & $0{,}07$ & $0{,}40$ & $\mathbf{62{,}50}$ & $0{,}17$ \\
+    \bottomrule
+  \end{tabular}\par}
+  {\tiny Todos os fatores principais e interações são significativos ($^{***}\,p < 0{,}001$).\par}
+  \vspace{0.2em}
+  \begin{varblock}[0.97\textwidth]{Interpretação dos Fatores Dominantes}
+    \fontsize{6.7}{8.0}\selectfont
+    \begin{itemize}
+      \item \textbf{Estratégia SF (B)} domina $\mathrm{PDR}_{\text{e2e}}$ ($35{,}64\%$) e \textbf{JFI} ($40{,}46\%$), com erro experimental $\le 0{,}17\%$.
+      \item \textbf{Colisões ($R_{\text{coll}}$):} governadas por densidade (\textbf{A}: $30{,}60\%$) e interação tripla (\textbf{ABC}: $25{,}66\%$, curva não monotônica do ADR).
+      \item \textbf{Energia ($E_{\text{pkt}}$):} resíduo de $62{,}50\%$ reflete a dispersão extrema do \texttt{ADR} colapsado em $N=2000, 60$~s.
+    \end{itemize}
+  \end{varblock}
+\end{frame}
+
+% ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+\section{Conclusões}
+% ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+% =========================================================================
+% QUADRO 17: VEREDITO DAS HIPÓTESES E DIRETRIZES PRÁTICAS
+% =========================================================================
+\begin{frame}{Conclusões: Veredito das Hipóteses e Diretrizes Práticas}{Síntese Científica e Recomendações de Dimensionamento LoRaWAN EU868}\includelogo
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \begin{block}{Veredito das Hipóteses ($1350$ Execuções)}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{$H_1$ — Refinada (parcialmente confirmada):} queda monotônica em \texttt{RANDOM} com inflexão ALOHA entre $500$ e $1000$ nós ($60$~s), mas $R^2_{\text{lin}} > R^2_{\log}$ em ambos os períodos.
+          \item \textbf{$H_2$ — Refutada (GW único + DC 1\%):} saturação da fila de \textit{downlink} retém $96{,}29\%$ em SF12, tornando \texttt{ADR} inferior a \texttt{RANDOM} (10/10) e \texttt{DISTANCE} (15/15).
+          \item \textbf{$H_3$ — Confirmada integralmente:} $R_{\text{dc}}$ de $12{,}75\%$ a $63{,}10\%$, $\mathrm{PDR}_{\text{e2e}}$ até $-22{,}95$~p.p., atraso até $+2440{,}1$~ms e mascaramento de $\mathrm{PDR}_{\text{phy}}$ em $N \ge 500$.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{alertblock}{Diretrizes de Engenharia}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Priorizar \texttt{DISTANCE}} em células estacionárias densas atendidas por gateway único sob EU868 (melhor PDR, vazão, energia e JFI).
+          \item \textbf{Restringir \texttt{ADR} padrão} a baixa carga ($T_{\text{app}} \ge 600$~s e $N \le 500$) ou infraestruturas \textit{multi-gateway}.
+          \item \textbf{Separar $\mathrm{PDR}_{\text{e2e}}$ e $\mathrm{PDR}_{\text{phy}}$} em auditorias sob DC 1\% para evitar interpretações mascaradas.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% QUADRO 18: CONTRIBUIÇÃO METODOLÓGICA, LIMITAÇÕES E TRABALHOS FUTUROS
+% =========================================================================
+\begin{frame}{Contribuição Metodológica, Limitações e Trabalhos Futuros}{Reprodutibilidade Experimental e Agenda de Continuidade}\includelogo
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Contribuição de Engenharia}
+        \scriptsize
+        \begin{itemize}
+          \item Plataforma reprodutível sob \textbf{Arquitetura Hexagonal} e governança \textbf{SDD} (contratos \texttt{CT-001..003}).
+          \item Motor estatístico puro auditado contra \texttt{scipy} (erro $\le 9{,}10 \times 10^{-13}$) e \textbf{153 testes} (\texttt{mypy --strict} sem \texttt{type: ignore}).
+          \item Cadeia criptográfica SHA-256 unindo execuções brutas, tabelas estatísticas, figuras vetoriais e tabelas LaTeX.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{alertblock}{Limitações do Estudo}
+        \scriptsize
+        Gateway único, dispositivos estáticos, tráfego não confirmado Classe~A e canal log-distância sem sombreamento (\texttt{realistic\_channel = false}).
+      \end{alertblock}
+      \vspace{0.15em}
+      \begin{block}{Trabalhos Futuros}
+        \scriptsize
+        \begin{itemize}
+          \item Topologias \textbf{\textit{multi-gateway}} para aliviar o gargalo de \textit{downlink} do ADR.
+          \item Sombreamento correlacionado (\texttt{realistic\_channel = true}) e mobilidade.
+          \item Tráfego confirmado, Classes~B/C e \textbf{ADR ciente da fila de \textit{downlink}} e do \textit{duty cycle}.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+\section{Referências}
+% ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+% =========================================================================
+% QUADRO 19 (2 PÁGINAS VIA allowframebreaks): REFERÊNCIAS BIBLIOGRÁFICAS
+% =========================================================================
+{%
+\setbeamerfont{bibliography item}{size=\fontsize{5.0}{5.7}\selectfont}
+\setbeamerfont{bibliography entry author}{size=\fontsize{5.0}{5.7}\selectfont}
+\setbeamerfont{bibliography entry title}{size=\fontsize{5.0}{5.7}\selectfont}
+\setbeamerfont{bibliography entry location}{size=\fontsize{5.0}{5.7}\selectfont}
+\setbeamerfont{bibliography entry note}{size=\fontsize{5.0}{5.7}\selectfont}
+\renewcommand{\thebibliography}[1]{%
+  \oldthebibliography{#1}%
+  \setlength{\itemsep}{-1.5pt}%
+  \setlength{\parskip}{0pt}%
+}
+\addtobeamertemplate{frametitle}{}{\includelogo}
+\begin{frame}[allowframebreaks]{Principais Referências Bibliográficas}{Fundamentação Teórica, Normativa e Experimental}
+  \fontsize{5.0}{5.7}\selectfont
+  \bibliographystyle{sbc}
+  \bibliography{referencias}
+\end{frame}
+}
+
+% =========================================================================
+% QUADRO 20: ENCERRAMENTO
+% =========================================================================
+\begin{frame}{Obrigado!}{Perguntas e Discussão -- Reprodutibilidade Integral (\texttt{v1.0-final})}\includelogo
+  \transdissolve[duration=0.2]
+  \centering
+  \vspace{0.5em}
+  \includegraphics[height=3.6em]{Institutional/Logo-UERJ.jpg}\\[0.8em]
+  {\large \textbf{\color{uerj_darkblue}Ubiratan da Silva Tavares}}\\[0.3em]
+  {\small Programa de Pós-Graduação em Engenharia Eletrônica (PEL/DETEL/FEN/UERJ)}\\[0.2em]
+  {\small \texttt{ust1973@gmail.com}}\\[1.0em]
+  \begin{varblock}[0.92\textwidth]{Artefatos e Reprodutibilidade}
+    \scriptsize
+    \centering
+    \textbf{Repositório:} \texttt{lorawan-ns3-perf-eval} (tag \texttt{v1.0-final})\\[0.2em]
+    \textbf{Campanha:} $1350$ execuções \texttt{ns-3.48} + \texttt{lorawan} v0.3.7 \;\textbar\; \textbf{Relatório SBC:} $14$ páginas
+  \end{varblock}
+\end{frame}
+
+\end{document}
