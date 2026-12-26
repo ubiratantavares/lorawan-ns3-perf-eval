@@ -23,7 +23,7 @@ O protocolo LoRaWAN opera em faixas ISM sub-GHz (868 MHz na Europa; 915 MHz nas 
 
 ### 2.1 Capacidades Nativas do Módulo `lorawan` 0.3.7 no ns-3.48
 
-Conforme fixado pelo [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), utiliza-se o módulo aberto `lorawan` v0.3.7 (SignetLab/DEI, Universidade de Pádua) sobre o ns-3.48, que provê nativamente:
+Conforme fixado pelo [ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md), utiliza-se o módulo aberto `lorawan` v0.3.7 (SignetLab/DEI, Universidade de Pádua) sobre o ns-3.48, que provê nativamente:
 
 - Camada física LoRa com receptores multicanal, matriz de sensibilidade por SF (SF7 a SF12), interferência co-canal, quase-ortogonalidade inter-SF e efeito de captura.
 - Modelos de propagação log-distância e sombreamento correlacionado para cenários urbanos e suburbanos.
@@ -32,10 +32,10 @@ Conforme fixado pelo [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), utili
 
 ### 2.2 Componentes Implementados pelo Projeto
 
-Conforme especificado no [ADR-002](../adr/002-desenho-experimental.md) e no [sdd-lorawan.md](sdd-lorawan.md), o projeto desenvolve:
+Conforme especificado no [ADR-002](adr/002-desenho-experimental.md) e no [sdd-lorawan.md](sdd-lorawan.md), o projeto desenvolve:
 
 1. **Polimorfismo de alocação de SF:** encapsulamento das políticas `RANDOM`, `DISTANCE`, `ADR` e `FIXED_SF12` sob a interface `ISpreadingFactorAllocationStrategy`, distinguindo explicitamente alocação estática por orçamento de enlace (`DISTANCE`) de ADR dinâmico (`ADR`).
-2. **Instrumentação do *duty cycle* regulatório:** camada `DutyCycleEnforcer` para configurar a ativação/desativação do limite de 1% (experimento E-DC) e distinguir adiamentos na MAC de descartes efetivos `DUTY_CYCLE_BLOCKED` ([ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md)).
+2. **Instrumentação do *duty cycle* regulatório:** camada `DutyCycleEnforcer` para configurar a ativação/desativação do limite de 1% (experimento E-DC) e distinguir adiamentos na MAC de descartes efetivos `DUTY_CYCLE_BLOCKED` ([ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md)).
 3. **Instrumentação desacoplada de métricas (`MetricsTracker`):** captura via callbacks PHY/MAC e exportação padronizada em CSV (`packets.csv` e `nodes.csv`, contrato CT-003).
 4. **Plataforma Python hexagonal:** orquestração paralela de campanhas, validação de contratos JSON Schema, descarte de *warm-up*, inferência estatística e geração de figuras SBC.
 
@@ -114,7 +114,7 @@ A solução divide-se em dois macrocomponentes conectados exclusivamente pelos c
 - **Equidade:**
   - ***Jain's Fairness Index* (JFI):** equidade de PDR entre nós estratificados pela distância ao gateway.
 
-### 5.2 Desenho Experimental e Controle Estatístico ([ADR-002](../adr/002-desenho-experimental.md))
+### 5.2 Desenho Experimental e Controle Estatístico ([ADR-002](adr/002-desenho-experimental.md))
 
 - **Fatorial Completo Principal (5 × 3 × 2 = 30 pontos):**
   - Fator A (Densidade): 100, 250, 500, 1000, 2000 dispositivos.
@@ -174,7 +174,7 @@ A solução divide-se em dois macrocomponentes conectados exclusivamente pelos c
 ```
 
 1. **Etapa 1 — Infraestrutura e Base (Sprint 1, concluída):** provisionamento do ambiente Ubuntu/Python (`uv`), compilação e validação do ns-3.48 + `lorawan` 0.3.7, criação da estrutura hexagonal, registro dos ADRs 001 e 002 e esqueleto SBC (`proposta.tex`, `sbc-template.sty`, `sbc.bst`).
-2. **Etapa 2 — Especificação SDD e Marco 1 (Sprint 2, concluída — tag `v0.2-proposta-parcial`):** publicação do [sdd-lorawan.md](sdd-lorawan.md), esquemas JSON Schema CT-001/002/003 com 12 testes no `pytest`, figuras TikZ e fechamento do Relatório Parcial de 10 páginas ([relatorio-parcial-2026-12-08.pdf](../sbc-papers/entregas/relatorio-parcial-2026-12-08.pdf)).
+2. **Etapa 2 — Especificação SDD e Marco 1 (Sprint 2, concluída — tag `v0.2-proposta-parcial`):** publicação do [sdd-lorawan.md](sdd-lorawan.md), esquemas JSON Schema CT-001/002/003 com 12 testes no `pytest`, figuras TikZ e fechamento do Relatório Parcial de 10 páginas ([relatorio-parcial-2026-12-08.pdf](sbc-papers/entregas/relatorio-parcial-2026-12-08.pdf)).
 3. **Etapa 3 — Engenharia de Software C++ e Python (Sprints 3–4):** implementação das estratégias polimórficas de SF, instrumentação do *duty cycle*, `MetricsTracker` (CT-003), adaptadores Python (`SubprocessNs3Adapter`, `FileSystemResultsAdapter`) e orquestrador de campanhas com validação de contratos.
 4. **Etapa 4 — Experimentação e Inferência Estatística (Sprints 5–7):** testes degenerados (`D-SF12`, `D-SINGLE`, `D-NEAR`), validação do *warm-up* de 600 s, execução paralela das 1350 simulações (`main_factorial.yaml`), cálculo de métricas HB/LB/JFI, IC 95% e testes *t* pareados.
 5. **Etapa 5 — Visualização e Marco 2 (Sprints 8–9):** geração de figuras vetoriais de publicação, redação da análise experimental e conclusões, auditoria estrita de 14 páginas SBC e congelamento sob a tag `v1.0-final`.
@@ -183,8 +183,8 @@ A solução divide-se em dois macrocomponentes conectados exclusivamente pelos c
 
 | Risco Técnico | Impacto | Mitigação | Status |
 | :--- | :---: | :--- | :---: |
-| Incompatibilidade de API entre módulo `lorawan` e versão do ns-3 | Alto | Fixar ns-3.48 + `lorawan` 0.3.7 com patches documentados e validação via `./test.py -s lorawan` ([ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md)). | Mitigado |
+| Incompatibilidade de API entre módulo `lorawan` e versão do ns-3 | Alto | Fixar ns-3.48 + `lorawan` 0.3.7 com patches documentados e validação via `./test.py -s lorawan` ([ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md)). | Mitigado |
 | Tempo elevado de CPU para 1350 execuções (até 2000 nós) em CPU móvel híbrida (2P+8E, 15 W) | Médio | Compilar o ns-3 no perfil `optimized` (`AVX2`/`FMA`), paralelizar processos via `ProcessPoolExecutor` com memória $O(\text{max\_workers})$, despacho LPT anti-*straggler* e *pool* alinhado aos núcleos físicos (`--workers 0`, [nota.md](nota.md)). | Mitigado em código (S4); aferição (S5–S6) |
 | Subestimação de colisões ou erro de conservação de pacotes | Alto | Validar o modelo físico com testes degenerados (Jain, cap. 25) e checagem automática de conservação (CA-003, CA-004). | Planejado (S4–S5) |
-| Não convergência do ADR (`HistoryRange = 20`) ou dupla contagem de adiamentos do *duty cycle* | Alto | Calibrar janela temporal/ADR, distinguir adiamento de descarte efetivo na MAC e isolar energia pós-*warm-up* conforme [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md). | Planejado (S3–S5) |
+| Não convergência do ADR (`HistoryRange = 20`) ou dupla contagem de adiamentos do *duty cycle* | Alto | Calibrar janela temporal/ADR, distinguir adiamento de descarte efetivo na MAC e isolar energia pós-*warm-up* conforme [ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md). | Planejado (S3–S5) |
 | Desvio de formatação ou estouro do limite de páginas SBC | Médio | Utilizar `sbc-template.sty`/`sbc.bst` desde o início e validar automaticamente com `STRICT_PAGES=1 ./build_paper.sh`. | Mitigado (Marco 1) |

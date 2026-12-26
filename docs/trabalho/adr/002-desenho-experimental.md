@@ -2,7 +2,7 @@
 
 - **Status:** Aceito
 - **Data:** 2026-11-26
-- **Referências:** [sdd-lorawan.md](../md/sdd-lorawan.md), [plan.md](../md/plan.md), [backlog.md](../md/backlog.md), [proposta.tex](../sbc-papers/proposta-parcial/proposta.tex), [main_factorial.yaml](../../configs/campaigns/main_factorial.yaml)
+- **Referências:** [sdd-lorawan.md](../sdd-lorawan.md), [plan.md](../plan.md), [backlog.md](../backlog.md), [proposta.tex](../sbc-papers/proposta-parcial/proposta.tex), [main_factorial.yaml](../../../configs/campaigns/main_factorial.yaml)
 
 ## Contexto
 
@@ -51,4 +51,4 @@ As versões iniciais do planejamento, do backlog e da proposta divergiam quanto 
 - **Instrumentação de *duty cycle*:** `DutyCycleEnforcer` atua como camada de configuração e instrumentação do trace nativo `CannotSendBecauseDutyCycle`, sem reimplementação da máquina de estados regulatória.
 - **Abstração de estratégias de SF:** `ISpreadingFactorAllocationStrategy` encapsula os helpers nativos (`SetSpreadingFactorsGivenDistribution`, `SetSpreadingFactorsUp`, `AdrComponent`).
 - **Formulação de hipóteses:** H1 e H2 eliminam limiares numéricos arbitrários sem fonte bibliográfica.
-- **Rastreabilidade de campanha:** a matriz executável encontra-se alinhada ao contrato CT-001 v1.0 em [configs/campaigns/main_factorial.yaml](../../configs/campaigns/main_factorial.yaml) ([ct-001-scenario.schema.json](../../configs/schemas/ct-001-scenario.schema.json)).
+- **Rastreabilidade de campanha:** a matriz executável encontra-se alinhada ao contrato CT-001 v1.0 em [configs/campaigns/main_factorial.yaml](../../../configs/campaigns/main_factorial.yaml) ([ct-001-scenario.schema.json](../../../configs/schemas/ct-001-scenario.schema.json)).

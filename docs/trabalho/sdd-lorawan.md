@@ -1,7 +1,7 @@
 # SDD — Avaliação de Desempenho de Redes LoRaWAN no ns-3
 
 - **Versão:** 1.0 (Sprint 2, 2026-12)
-- **Fontes:** [plan.md](plan.md), [backlog.md](backlog.md), [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](../adr/002-desenho-experimental.md), [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](../adr/004-ambiente-build-cmake-e-ponte-scratch.md)
+- **Fontes:** [plan.md](plan.md), [backlog.md](backlog.md), [ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](adr/002-desenho-experimental.md), [ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](adr/004-ambiente-build-cmake-e-ponte-scratch.md)
 - **Convenções:** `RF` (Requisito Funcional), `RNF` (Requisito Não Funcional), `DOM` (Elemento de Domínio), `CT` (Contrato de Dados), `CA` (Critério de Aceitação), `ADR` (Decisão Arquitetural)
 
 ## 1. Escopo
@@ -19,10 +19,10 @@ Operação em Classes B/C e topologias com múltiplos gateways estão fora do es
 | **RF-003** | Executar simulações com `RngSeed` e `RngRun` explícitos, garantindo reprodutibilidade estocástica. | [plan.md §3.2](plan.md#32-requisitos-funcionais-centrais) |
 | **RF-004** | Registrar transmissões e os seis desfechos: `SUCCESS`, `COLLISION`, `UNDER_SENSITIVITY`, `NO_MORE_RECEIVERS`, `GW_TX_BUSY` e `DUTY_CYCLE_BLOCKED`. | [plan.md §3.2](plan.md#32-requisitos-funcionais-centrais), [sprint02.md](sprint02.md) |
 | **RF-005** | Exportar cada execução para `data/raw/<campaign_id>/<scenario_id>/` com `metadata.json` (CT-002), `packets.csv` e `nodes.csv` (CT-003). | [plan.md §3.2](plan.md#32-requisitos-funcionais-centrais) |
-| **RF-006** | Suportar as estratégias de SF `RANDOM`, `DISTANCE`, `ADR` e `FIXED_SF12` sob a interface `ISpreadingFactorAllocationStrategy`. | [ADR-002](../adr/002-desenho-experimental.md) |
-| **RF-007** | Habilitar ou desabilitar o *duty cycle* regulatório (1% por sub-banda) por cenário. | [ADR-002](../adr/002-desenho-experimental.md) |
+| **RF-006** | Suportar as estratégias de SF `RANDOM`, `DISTANCE`, `ADR` e `FIXED_SF12` sob a interface `ISpreadingFactorAllocationStrategy`. | [ADR-002](adr/002-desenho-experimental.md) |
+| **RF-007** | Habilitar ou desabilitar o *duty cycle* regulatório (1% por sub-banda) por cenário. | [ADR-002](adr/002-desenho-experimental.md) |
 | **RF-008** | Expandir arquivos de campanha (`configs/campaigns/*.yaml`) em instâncias CT-001 e executá-las em paralelo com despacho LPT (*Longest Processing Time first*) e dimensionamento ciente de núcleos físicos (`--workers 0`). | [backlog.md](backlog.md) (S4/S6), [nota.md](nota.md) |
-| **RF-009** | Descartar o período de *warm-up* calibrado (`warmup_seconds = 3000`, `duration_seconds = 6600`, $T_{\text{eff}} = 3600\text{ s}$ com `adrHistoryRange = 4`), computar métricas por execução, intervalos de confiança de 95% por ponto e testes *t* pareados. | [ADR-002](../adr/002-desenho-experimental.md), [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md) |
+| **RF-009** | Descartar o período de *warm-up* calibrado (`warmup_seconds = 3000`, `duration_seconds = 6600`, $T_{\text{eff}} = 3600\text{ s}$ com `adrHistoryRange = 4`), computar métricas por execução, intervalos de confiança de 95% por ponto e testes *t* pareados. | [ADR-002](adr/002-desenho-experimental.md), [ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md) |
 
 ## 3. Requisitos Não Funcionais
 
@@ -32,7 +32,7 @@ Operação em Classes B/C e topologias com múltiplos gateways estão fora do es
 | **RNF-002** | Desempenho | A campanha completa (1350 execuções) deve ser paralelizável em processos independentes com memória $O(\text{max\_workers})$, despacho LPT anti-*straggler* e dimensionamento por núcleos físicos ([nota.md](nota.md)); `wall_clock_s` (`CT-002`) é aferido empiricamente na Sprint 5. |
 | **RNF-003** | Qualidade Python | `ruff check`, `ruff format --check` e `mypy --strict` sem erros em `src/`; cobertura >= 80% via `pytest` (`scripts/qa.sh`). |
 | **RNF-004** | Qualidade C++ | Compilação sem warnings no perfil `optimized`, estilo `.clang-format` do ns-3 e funções concisas (< 20 linhas). |
-| **RNF-005** | Portabilidade | Ubuntu 22.04/24.04 LTS, ns-3.48, `lorawan` 0.3.7 e Python >= 3.14 ([ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md)). |
+| **RNF-005** | Portabilidade | Ubuntu 22.04/24.04 LTS, ns-3.48, `lorawan` 0.3.7 e Python >= 3.14 ([ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md)). |
 | **RNF-006** | Rastreabilidade | Artefatos e commits referenciam explicitamente IDs `RF`, `RNF`, `DOM`, `CT`, `CA` e `ADR`. |
 | **RNF-007** | Isolamento | O núcleo de domínio (`src/core`) não importa `os`, `subprocess` nem bibliotecas de E/S. |
 
@@ -64,7 +64,7 @@ Instâncias de referência versionadas: [default_scenario.yaml](../../configs/de
 | `UNDER_SENSITIVITY` | `UNDER_SENSITIVITY` | Potência recebida inferior à sensibilidade do SF |
 | `NO_MORE_RECEIVERS` | `NO_MORE_RECEIVERS` | Todos os demoduladores paralelos do gateway ocupados |
 | `LOST_BECAUSE_TX` | `GW_TX_BUSY` | Gateway em transmissão *downlink* durante a chegada |
-| Trace `CannotSendBecauseDutyCycle` | `DUTY_CYCLE_BLOCKED` | Pacote efetivamente descartado sem emissão PHY por limite de 1% (`gateway_id = -1`; adiamentos concluídos não geram descarte — ver [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md)) |
+| Trace `CannotSendBecauseDutyCycle` | `DUTY_CYCLE_BLOCKED` | Pacote efetivamente descartado sem emissão PHY por limite de 1% (`gateway_id = -1`; adiamentos concluídos não geram descarte — ver [ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md)) |
 
 ## 6. Critérios de Aceitação
 
@@ -75,7 +75,7 @@ Instâncias de referência versionadas: [default_scenario.yaml](../../configs/de
 | **CA-003** | Teste degenerado `D-SINGLE` resulta em `PDR >= 0,99`. | Validação de cenário (Sprint 5) |
 | **CA-004** | Conservação de pacotes: `packets_generated = transmitidos + DUTY_CYCLE_BLOCKED` e, por gateway, `transmitidos = soma dos desfechos PHY`. | `pytest` (unitário — Sprint 4) |
 | **CA-005** | Diretório de saída existente nunca é sobrescrito; falha com erro explícito. | `pytest` (unitário — Sprint 4) |
-| **CA-006** | Registros com `timestamp_s < warmup_seconds` são excluídos das métricas e `energy_j` reflete apenas o intervalo $[T_{\text{warmup}}, T_{\text{sim}}]$ ([ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md)). | `pytest` (unitário — Sprint 5) |
+| **CA-006** | Registros com `timestamp_s < warmup_seconds` são excluídos das métricas e `energy_j` reflete apenas o intervalo $[T_{\text{warmup}}, T_{\text{sim}}]$ ([ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md)). | `pytest` (unitário — Sprint 5) |
 | **CA-007** | IC 95% computado pelo `StatisticalEngine` coincide com `scipy.stats.t.interval` (tolerância `1e-9`). | `pytest` (unitário — Sprint 7) |
 
 ## 7. Matriz de Rastreabilidade

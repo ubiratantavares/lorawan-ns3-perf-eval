@@ -6,7 +6,7 @@
 
 - **Status:** Concluída
 
-- **Fontes Normativas:** [plan.md](plan.md), [backlog.md](backlog.md), [sdd-lorawan.md](sdd-lorawan.md), [estrutura_pasta.md](estrutura_pasta.md), [termos-tecnicos-lorawan.md](termos-tecnicos-lorawan.md), [nota.md](nota.md), [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](../adr/002-desenho-experimental.md), [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](../adr/004-ambiente-build-cmake-e-ponte-scratch.md)
+- **Fontes Normativas:** [plan.md](plan.md), [backlog.md](backlog.md), [sdd-lorawan.md](sdd-lorawan.md), [estrutura_pasta.md](estrutura_pasta.md), [termos-tecnicos-lorawan.md](termos-tecnicos-lorawan.md), [nota.md](nota.md), [ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](adr/002-desenho-experimental.md), [ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](adr/004-ambiente-build-cmake-e-ponte-scratch.md)
 
 - **Insumos Consolidados:** [sprint01.md](sprint01.md) (`ns-3.48` + `lorawan` 0.3.7), [sprint02.md](sprint02.md) (SDD v1.0, contratos JSON Schema e tag `v0.2-proposta-parcial`), [sprint03.md](sprint03.md) (binário C++ `ns3.48-lorawan-eval-scenario-optimized`) e [sprint04.md](sprint04.md) (orquestrador Python hexagonal homologado com 57 testes e 89,8% de cobertura)
 
@@ -14,9 +14,9 @@ A Sprint 5 inicia o épico **EP-05**, conectando a plataforma construída nas Sp
 
 1. Serviços puros em `src/core/services/` (**RNF-007**): filtro estacionário `WarmupFilter` (**CA-006**), modelo analítico CSS `LoraToaCalculator` e diagnóstico `CalibrationAuditor`.
 
-2. Validação física da topologia celular Classe A em estrela-de-estrelas (`RF-001`, `RF-002`) e dos testes degenerados `D-SINGLE` (**CA-003**), `D-NEAR` e `D-SF12` ([ADR-002](../adr/002-desenho-experimental.md)).
+2. Validação física da topologia celular Classe A em estrela-de-estrelas (`RF-001`, `RF-002`) e dos testes degenerados `D-SINGLE` (**CA-003**), `D-NEAR` e `D-SF12` ([ADR-002](adr/002-desenho-experimental.md)).
 
-3. Calibração empírica dos quatro riscos do [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md): convergência do *Adaptive Data Rate* (`ADR`), separação entre adiamento MAC (`PostponeTransmission`) e descarte `DUTY_CYCLE_BLOCKED` (**CA-004**, `RF-007`), validação cruzada C++/Python do *Time-on-Air* e isolamento energético pós-*warm-up* (**CA-006**).
+3. Calibração empírica dos quatro riscos do [ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md): convergência do *Adaptive Data Rate* (`ADR`), separação entre adiamento MAC (`PostponeTransmission`) e descarte `DUTY_CYCLE_BLOCKED` (**CA-004**, `RF-007`), validação cruzada C++/Python do *Time-on-Air* e isolamento energético pós-*warm-up* (**CA-006**).
 
 4. Aferição empírica de tempo de CPU, *speedup* paralelo e volume em disco (**RNF-002**), mantendo `data/raw/` limpo para a campanha oficial da Sprint 6.
 
@@ -99,13 +99,13 @@ Revise o artefato via `/artifact` confirmando: (1) zero dependências de E/S em 
 Para eliminar o viés de *cold-start* ([termos-tecnicos-lorawan.md §4](termos-tecnicos-lorawan.md#4-avaliação-de-desempenho-e-protocolo-estatístico-de-raj-jain), **CA-006**), `WarmupFilter` projeta um `SimulationRun` na janela estacionária $[T_{\text{warmup}}, T_{\text{sim}}]$ de duração efetiva $T_{\text{eff}} = \text{duration\_seconds} - \text{warmup\_seconds} > 0$:
 
 - **Filtragem temporal:** descarta todo `PacketRecord` com `timestamp_s < warmup_seconds` e retém `timestamp_s >= warmup_seconds`.
-- **Contagem desduplicada por `packet_id` (suporte a 1..*M* gateways e [ADR-003 §3](../adr/003-mitigacao-riscos-simulacao-lorawan.md)):**
+- **Contagem desduplicada por `packet_id` (suporte a 1..*M* gateways e [ADR-003 §3](adr/003-mitigacao-riscos-simulacao-lorawan.md)):**
   - `transient_discarded_count`: cardinalidade de `packet_id` distintos com `timestamp_s < warmup_seconds`.
   - `steady_transmitted_count` ($P_{\text{tx}}$): `packet_id` distintos emitidos na PHY (`status != DUTY_CYCLE_BLOCKED`) na janela estacionária.
   - `steady_dc_blocked_count` ($P_{\text{dc}}$): `packet_id` distintos com `status == DUTY_CYCLE_BLOCKED` na janela estacionária.
   - `steady_generated_count` ($P_{\text{gen}}$): $P_{\text{tx}} + P_{\text{dc}}$.
   - `steady_delivered_count` ($P_{\text{succ}}$): `packet_id` distintos em $P_{\text{tx}}$ com `status == SUCCESS` em ao menos um gateway.
-  - Denominadores normativos de PDR ([ADR-003 §3](../adr/003-mitigacao-riscos-simulacao-lorawan.md)): $\mathrm{PDR}_{\text{e2e}} = P_{\text{succ}} / P_{\text{gen}}$ e $\mathrm{PDR}_{\text{phy}} = P_{\text{succ}} / P_{\text{tx}}$ (`0.0` quando o denominador for nulo).
+  - Denominadores normativos de PDR ([ADR-003 §3](adr/003-mitigacao-riscos-simulacao-lorawan.md)): $\mathrm{PDR}_{\text{e2e}} = P_{\text{succ}} / P_{\text{gen}}$ e $\mathrm{PDR}_{\text{phy}} = P_{\text{succ}} / P_{\text{tx}}$ (`0.0` quando o denominador for nulo).
 - **Energia estacionária:** valida `node.energy_j >= 0.0` (já isolado no C++ por $\mathcal{E}_i = E_i(T_{\text{warmup}}) - E_i(T_{\text{sim}})$, [metrics-tracker.cc](../../sim-ns3/helper/metrics-tracker.cc)) e totaliza `total_steady_energy_j`.
 
 ```python
@@ -208,7 +208,7 @@ class LoraToaCalculator:
 
 ### Passo 4: Auditor de Calibração (`src/core/services/calibration_auditor.py`)
 
-Como o esquema [ct-003-metrics.schema.json](../../configs/schemas/ct-003-metrics.schema.json) fixa 11 colunas em `packets.csv` com `timestamp_s` registrando o instante de geração/enfileiramento $t_{\text{gen}}$ ([ADR-003 §3](../adr/003-mitigacao-riscos-simulacao-lorawan.md), sem coluna `rx_timestamp_s`), a validação de atraso em `D-SINGLE` (**CA-003**) não deve comparar duas fórmulas Python entre si, mas verificar empiricamente nos dados emitidos pelo C++ que **não houve atraso de adiamento MAC** ($|(t_{k+1} - t_k) - T_{\text{app}}| < 1\text{ ms}$ entre transmissões consecutivas e $P_{\text{dc}} = 0$), condição sob a qual o atraso físico no `SimpleGatewayLoraPhy` reduz-se a $\bar{D} = \mathrm{ToA}(\mathrm{SF}) + d / c$ (diferindo de $\mathrm{ToA}(\mathrm{SF})$ por $d / c \le 6{,}7\,\mu\text{s} \ll 1\text{ ms}$).
+Como o esquema [ct-003-metrics.schema.json](../../configs/schemas/ct-003-metrics.schema.json) fixa 11 colunas em `packets.csv` com `timestamp_s` registrando o instante de geração/enfileiramento $t_{\text{gen}}$ ([ADR-003 §3](adr/003-mitigacao-riscos-simulacao-lorawan.md), sem coluna `rx_timestamp_s`), a validação de atraso em `D-SINGLE` (**CA-003**) não deve comparar duas fórmulas Python entre si, mas verificar empiricamente nos dados emitidos pelo C++ que **não houve atraso de adiamento MAC** ($|(t_{k+1} - t_k) - T_{\text{app}}| < 1\text{ ms}$ entre transmissões consecutivas e $P_{\text{dc}} = 0$), condição sob a qual o atraso físico no `SimpleGatewayLoraPhy` reduz-se a $\bar{D} = \mathrm{ToA}(\mathrm{SF}) + d / c$ (diferindo de $\mathrm{ToA}(\mathrm{SF})$ por $d / c \le 6{,}7\,\mu\text{s} \ll 1\text{ ms}$).
 
 `CalibrationAuditor` produz `CalibrationReport` (`@dataclass(frozen=True, slots=True)`):
 
@@ -216,7 +216,7 @@ Como o esquema [ct-003-metrics.schema.json](../../configs/schemas/ct-003-metrics
 
 - `pdr_end_to_end: float`, `pdr_phy: float`, `mean_analytic_delay_s: float` e `max_inter_tx_jitter_s: float` (máximo $|(t_{k+1} - t_k) - T_{\text{app}}|$ para cenários de nó único);
 
-- `nodes_sf_changed_count: int`, `nodes_sf_changed_fraction: float` (fração de nós em `nodes.csv` com `sf_final != sf_initial`, [ADR-003 §1](../adr/003-mitigacao-riscos-simulacao-lorawan.md)), 
+- `nodes_sf_changed_count: int`, `nodes_sf_changed_fraction: float` (fração de nós em `nodes.csv` com `sf_final != sf_initial`, [ADR-003 §1](adr/003-mitigacao-riscos-simulacao-lorawan.md)), 
 
 `mean_sf_final: float` e `steady_sf_drift: float` ($|\overline{\mathrm{SF}}_{\text{2ª metade}} - \overline{\mathrm{SF}}_{\text{1ª metade}}|$ em $[T_{\text{warmup}}, T_{\text{sim}}]$, 
 
@@ -294,7 +294,7 @@ print("[PASS] CA-003 (D-SINGLE), D-NEAR (SF7), D-SF12 (SF12) e frequências EU86
 PY
 ```
 
-## 4. [EP-05] - Tarefa 5.3: Calibração Científica do `ADR`, *Duty Cycle* (`E-DC`) e Energia Estacionária ([ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md))
+## 4. [EP-05] - Tarefa 5.3: Calibração Científica do `ADR`, *Duty Cycle* (`E-DC`) e Energia Estacionária ([ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md))
 
 Em [sf-allocation-strategy.cc](../../sim-ns3/model/sf-allocation-strategy.cc), `AdrSfStrategy::Configure` inicializa os dispositivos em `DR0` (`SF12`, `14 dBm`) com bit `ADR` ativo, cabendo ao `ns3::AdrComponent` no *Network Server* enviar comandos `LinkADRReq` nas janelas `RX1`/`RX2`.
 

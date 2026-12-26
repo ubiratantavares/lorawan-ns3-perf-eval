@@ -6,7 +6,7 @@
 
 - **Status:** Planejada (especificação pronta para execução)
 
-- **Fontes Normativas:** [plan.md](plan.md), [backlog.md](backlog.md), [sdd-lorawan.md](sdd-lorawan.md), [estrutura_pasta.md](estrutura_pasta.md), [termos-tecnicos-lorawan.md](termos-tecnicos-lorawan.md), [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](../adr/002-desenho-experimental.md), [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](../adr/004-ambiente-build-cmake-e-ponte-scratch.md)
+- **Fontes Normativas:** [plan.md](plan.md), [backlog.md](backlog.md), [sdd-lorawan.md](sdd-lorawan.md), [estrutura_pasta.md](estrutura_pasta.md), [termos-tecnicos-lorawan.md](termos-tecnicos-lorawan.md), [ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](adr/002-desenho-experimental.md), [ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](adr/004-ambiente-build-cmake-e-ponte-scratch.md)
 
 - **Insumos Consolidados:** [sprint01.md](sprint01.md), [sprint02.md](sprint02.md) (tag `v0.2-proposta-parcial`) e [sprint03.md](sprint03.md) (binário C++ `lorawan-eval-scenario` homologado)
 
@@ -31,7 +31,7 @@ automatizada (`pytest` >= 80%, `ruff` e `mypy --strict`).
 ### 1.2 Insumos Herdados e Fluxo Arquitetural
 
 - **Contratos JSON Schema (draft 2020-12):** [ct-001-scenario.schema.json](../../configs/schemas/ct-001-scenario.schema.json) (`n_channels` em `1..8`, 
-[ADR-004](../adr/004-ambiente-build-cmake-e-ponte-scratch.md)), [ct-002-metadata.schema.json](../../configs/schemas/ct-002-metadata.schema.json) 
+[ADR-004](adr/004-ambiente-build-cmake-e-ponte-scratch.md)), [ct-002-metadata.schema.json](../../configs/schemas/ct-002-metadata.schema.json) 
 (14 campos obrigatórios + `host`) e [ct-003-metrics.schema.json](../../configs/schemas/ct-003-metrics.schema.json) (descritor tabular de `packets.csv` e `nodes.csv`).
 
 - **Configurações e fixtures:** [default_scenario.yaml](../../configs/default_scenario.yaml), [main_factorial.yaml](../../configs/campaigns/main_factorial.yaml) e 
@@ -391,5 +391,5 @@ git commit -m "feat(python): implementa orquestrador hexagonal, adaptadores ns-3
 
 Encerrado o épico **EP-04**, a **Sprint 5** iniciará o épico **EP-05 (Campanhas de Simulação e Controle Estocástico)** empregando `run-campaign --only-degenerate` 
 para validar `D-SF12`, `D-SINGLE` (**CA-003**: $\mathrm{PDR} \ge 0{,}99$ e atraso igual ao *Time-on-Air* analítico) e `D-NEAR`, 
-calibrar a convergência do `ADR` ([ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md)), aferir o tempo de CPU por execução (**RNF-002**) e implementar em `src/core/services/` 
+calibrar a convergência do `ADR` ([ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md)), aferir o tempo de CPU por execução (**RNF-002**) e implementar em `src/core/services/` 
 o filtro de descarte de *warm-up* (`timestamp_s >= warmup_seconds`, **CA-006**).

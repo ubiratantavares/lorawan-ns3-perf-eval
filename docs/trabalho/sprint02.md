@@ -4,7 +4,7 @@
 - **Status:** Concluída (tag `v0.2-proposta-parcial`)
 - **Marco Atendido:** Marco 1 — Entrega do Relatório Parcial (exatamente 10 páginas SBC) em **08/12/2026**
 - **Objetivo:** Publicar a especificação normativa SDD v1.0 com contratos de dados validados em JSON Schema e homologar o Relatório Parcial de 10 páginas no padrão SBC.
-- **Insumos Herdados da Sprint 1:** [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](../adr/002-desenho-experimental.md), [main_factorial.yaml](../../configs/campaigns/main_factorial.yaml) e [proposta.tex](../sbc-papers/proposta-parcial/proposta.tex) (Seções 1 e 2).
+- **Insumos Herdados da Sprint 1:** [ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](adr/002-desenho-experimental.md), [main_factorial.yaml](../../configs/campaigns/main_factorial.yaml) e [proposta.tex](sbc-papers/proposta-parcial/proposta.tex) (Seções 1 e 2).
 
 ## 1. Resumo do Backlog e Entregáveis
 
@@ -16,7 +16,7 @@
 | **2.4** | EP-03 | Diagramação vetorial TikZ das Figuras 1 (`topologia.tex`) e 2 (`arquitetura-hexagonal.tex`) | Concluída |
 | **2.5** | EP-03 | Auditoria técnica/bibliográfica, calibração de exatamente 10 páginas e tag `v0.2-proposta-parcial` | Concluída |
 
-**Entregáveis consolidados:** [sdd-lorawan.md](sdd-lorawan.md), esquemas JSON Schema CT-001..003 validados por 12 testes no `pytest`, e [relatorio-parcial-2026-12-08.pdf](../sbc-papers/entregas/relatorio-parcial-2026-12-08.pdf) (10 páginas exatas, 20 referências, 2 figuras TikZ).
+**Entregáveis consolidados:** [sdd-lorawan.md](sdd-lorawan.md), esquemas JSON Schema CT-001..003 validados por 12 testes no `pytest`, e [relatorio-parcial-2026-12-08.pdf](sbc-papers/entregas/relatorio-parcial-2026-12-08.pdf) (10 páginas exatas, 20 referências, 2 figuras TikZ).
 
 ---
 
@@ -24,7 +24,7 @@
 
 ### 2.1 Refinamentos de Contrato em Relação ao Planejamento Inicial
 
-A inspeção do módulo `lorawan` 0.3.7 e do [ADR-002](../adr/002-desenho-experimental.md) determinou três refinamentos incorporados aos contratos:
+A inspeção do módulo `lorawan` 0.3.7 e do [ADR-002](adr/002-desenho-experimental.md) determinou três refinamentos incorporados aos contratos:
 
 1. **Seis desfechos no CT-003:** `LoraPacketTracker` (`helper/lora-packet-tracker.h`) classifica recepções em cinco estados PHY (`RECEIVED`, `INTERFERED`, `UNDER_SENSITIVITY`, `NO_MORE_RECEIVERS`, `LOST_BECAUSE_TX`), aos quais se soma o desfecho MAC `DUTY_CYCLE_BLOCKED` (trace `CannotSendBecauseDutyCycle`, com `gateway_id = -1`).
 2. **Granularidade por pacote e por nó:** o CT-003 divide-se em `packets.csv` (11 colunas, incluindo `packet_id`, `distance_m` e `tx_power_dbm`) e `nodes.csv` (6 colunas, incluindo `packets_generated` e `energy_j`) para viabilizar atraso, energia por pacote e JFI estratificado por distância.
@@ -59,7 +59,7 @@ A inspeção do módulo `lorawan` 0.3.7 e do [ADR-002](../adr/002-desenho-experi
 
 ## 3. [EP-03] Tarefa 2.2 — Seção 3 da Proposta (Revisão Bibliográfica)
 
-A Seção 3 (`\label{sec:revisao}`) de [proposta.tex](../sbc-papers/proposta-parcial/proposta.tex) foi estruturada em cinco subseções (~2,5 páginas SBC), integrando 13 artigos especializados do IEEE Xplore catalogados em [referencias.bib](../sbc-papers/proposta-parcial/referencias.bib):
+A Seção 3 (`\label{sec:revisao}`) de [proposta.tex](sbc-papers/proposta-parcial/proposta.tex) foi estruturada em cinco subseções (~2,5 páginas SBC), integrando 13 artigos especializados do IEEE Xplore catalogados em [referencias.bib](sbc-papers/proposta-parcial/referencias.bib):
 
 | Subseção | Escopo | Chaves BibTeX Integradas |
 | :--- | :--- | :--- |
@@ -78,12 +78,12 @@ A Seção 3 (`\label{sec:revisao}`) de [proposta.tex](../sbc-papers/proposta-par
 
 ## 4. [EP-03] Tarefa 2.3 — Seção 4 da Proposta (Metodologia de Raj Jain)
 
-A Seção 4 (`\label{sec:metodologia}`) de [proposta.tex](../sbc-papers/proposta-parcial/proposta.tex) formaliza a metodologia experimental em conformidade com os passos sistemáticos de Raj Jain (`jain1991art`), o [ADR-002](../adr/002-desenho-experimental.md) e o [sdd-lorawan.md](sdd-lorawan.md):
+A Seção 4 (`\label{sec:metodologia}`) de [proposta.tex](sbc-papers/proposta-parcial/proposta.tex) formaliza a metodologia experimental em conformidade com os passos sistemáticos de Raj Jain (`jain1991art`), o [ADR-002](adr/002-desenho-experimental.md) e o [sdd-lorawan.md](sdd-lorawan.md):
 
 | Subseção | Conteúdo Formalizado | Fonte Normativa |
 | :--- | :--- | :--- |
-| **4.1** Modelo, Arquitetura e Parâmetros Fixos | Topologia estrela (1 GW, disco de raio *R*), ns-3.48 / `lorawan` 0.3.7, tabela de parâmetros fixos (`tab:parametros_fixos`) e contratos CT-001/002/003 | [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), [sdd-lorawan.md](sdd-lorawan.md) |
-| **4.2** Desenho Experimental e Fatores | Fatorial 5 × 3 × 2 (30 pontos) + E-DC (5 pontos) + E-R (10 pontos) = 45 pontos; testes degenerados | [ADR-002](../adr/002-desenho-experimental.md), [main_factorial.yaml](../../configs/campaigns/main_factorial.yaml) |
+| **4.1** Modelo, Arquitetura e Parâmetros Fixos | Topologia estrela (1 GW, disco de raio *R*), ns-3.48 / `lorawan` 0.3.7, tabela de parâmetros fixos (`tab:parametros_fixos`) e contratos CT-001/002/003 | [ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md), [sdd-lorawan.md](sdd-lorawan.md) |
+| **4.2** Desenho Experimental e Fatores | Fatorial 5 × 3 × 2 (30 pontos) + E-DC (5 pontos) + E-R (10 pontos) = 45 pontos; testes degenerados | [ADR-002](adr/002-desenho-experimental.md), [main_factorial.yaml](../../configs/campaigns/main_factorial.yaml) |
 | **4.3** Formulação das Métricas | Equações formais: HB (PDR, *Goodput*), LB (Taxa de Colisão, Atraso Médio, Energia/Pacote, Descartes *Duty Cycle*) e Equidade (JFI) | [plan.md §5.1](plan.md#51-seleção-sistemática-de-métricas), [sdd-lorawan.md §4](sdd-lorawan.md#4-modelo-de-domínio) |
 | **4.4** Tratamento Estatístico e Reprodutibilidade | Descarte de *warm-up* (600 s), 30 replicações (`RngSeed = 1`, `RngRun = 1..30`), IC 95% (*t*-Student, $t_{29;\,0{,}975} \approx 2{,}045$) e testes *t* pareados ($\alpha = 0{,}05$) | [sdd-lorawan.md §6](sdd-lorawan.md#6-critérios-de-aceitação) (CA-006, CA-007) |
 
@@ -98,8 +98,8 @@ A Seção 4 (`\label{sec:metodologia}`) de [proposta.tex](../sbc-papers/proposta
 
 Foram criadas e integradas via `\input{...}` duas figuras vetoriais monocromáticas de alto contraste (compatíveis com impressão P&B no padrão SBC):
 
-- **Figura 1 — Topologia LoRaWAN:** [figures/topologia.tex](../sbc-papers/proposta-parcial/figures/topologia.tex) (`\label{fig:topologia}`), inserida na Seção 1. Ilustra a célula estrela-de-estrelas, anéis concêntricos SF7–SF12, enlaces *uplink* ALOHA (EU868), Gateway central e *backhaul* IP até o Network Server com ADR.
-- **Figura 2 — Arquitetura Hexagonal:** [figures/arquitetura-hexagonal.tex](../sbc-papers/proposta-parcial/figures/arquitetura-hexagonal.tex) (`\label{fig:arquitetura}`), inserida na Seção 4. Representa o núcleo de domínio (`Core`), portas *driving* e *driven* (DIP), adaptadores concretos (`SubprocessNs3Adapter`, `FileSystemResultsAdapter`), motor ns-3.48 e o fluxo dos contratos CT-001, CT-002 e CT-003.
+- **Figura 1 — Topologia LoRaWAN:** [figures/topologia.tex](sbc-papers/proposta-parcial/figures/topologia.tex) (`\label{fig:topologia}`), inserida na Seção 1. Ilustra a célula estrela-de-estrelas, anéis concêntricos SF7–SF12, enlaces *uplink* ALOHA (EU868), Gateway central e *backhaul* IP até o Network Server com ADR.
+- **Figura 2 — Arquitetura Hexagonal:** [figures/arquitetura-hexagonal.tex](sbc-papers/proposta-parcial/figures/arquitetura-hexagonal.tex) (`\label{fig:arquitetura}`), inserida na Seção 4. Representa o núcleo de domínio (`Core`), portas *driving* e *driven* (DIP), adaptadores concretos (`SubprocessNs3Adapter`, `FileSystemResultsAdapter`), motor ns-3.48 e o fluxo dos contratos CT-001, CT-002 e CT-003.
 
 ### Critérios de Aceitação (DoD)
 
@@ -120,7 +120,7 @@ Foram criadas e integradas via `\input{...}` duas figuras vetoriais monocromáti
 2. **Integridade bibliográfica (20 referências biunívocas em `referencias.bib`):**
    - 13 artigos IEEE Xplore: `9044872`, `10400320`, `9656523`, `9042485`, `9149174`, `9148701`, `9435570`, `9851311`, `11206224`, `10498522`, `10978526`, `11726810`, `10616711`.
    - 7 obras clássicas e normativas: `jain1991art`, `stallings2005wireless`, `tanenbaum2021redes`, `magrin2017performance`, `adelantado2017understanding`, `bor2016lora`, `lorawan_spec_v103`.
-3. **Automação de auditoria em [build_paper.sh](../sbc-papers/proposta-parcial/build_paper.sh):** validação automática de citações/referências indefinidas, avisos BibTeX, contagem de *overfull hbox* e modo estrito `STRICT_PAGES=1` exigindo exatamente 10 páginas.
+3. **Automação de auditoria em [build_paper.sh](sbc-papers/proposta-parcial/build_paper.sh):** validação automática de citações/referências indefinidas, avisos BibTeX, contagem de *overfull hbox* e modo estrito `STRICT_PAGES=1` exigindo exatamente 10 páginas.
 
 ### 6.2 Comandos de Homologação e Empacotamento
 
@@ -143,7 +143,7 @@ pdfinfo ../entregas/relatorio-parcial-2026-12-08.pdf | grep Pages
 - [x] **[EP-02]** SDD v1.0 e esquemas CT-001/002/003 validados por 12 testes no `pytest`.
 - [x] **[EP-03]** Seções 1 a 4 redigidas e Figuras 1 e 2 em TikZ integradas.
 - [x] **[EP-03]** `STRICT_PAGES=1 ./build_paper.sh` aprovado com exatamente 10 páginas e 20 referências.
-- [x] **[EP-03]** Entrega arquivada em [relatorio-parcial-2026-12-08.pdf](../sbc-papers/entregas/relatorio-parcial-2026-12-08.pdf) e congelada na tag `v0.2-proposta-parcial`.
+- [x] **[EP-03]** Entrega arquivada em [relatorio-parcial-2026-12-08.pdf](sbc-papers/entregas/relatorio-parcial-2026-12-08.pdf) e congelada na tag `v0.2-proposta-parcial`.
 
 ---
 

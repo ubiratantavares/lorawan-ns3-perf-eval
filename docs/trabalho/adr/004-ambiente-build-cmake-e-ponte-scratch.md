@@ -2,7 +2,7 @@
 
 - **Status:** Aceito
 - **Data:** 2026-12-11
-- **Referências:** [ADR-001](001-versao-ns3-e-modulo-lorawan.md), [ADR-003](003-mitigacao-riscos-simulacao-lorawan.md), [sprint03.md](../md/sprint03.md), [sdd-lorawan.md](../md/sdd-lorawan.md)
+- **Referências:** [ADR-001](001-versao-ns3-e-modulo-lorawan.md), [ADR-003](003-mitigacao-riscos-simulacao-lorawan.md), [sprint03.md](../sprint03.md), [sdd-lorawan.md](../sdd-lorawan.md)
 
 ## Contexto
 

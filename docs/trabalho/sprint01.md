@@ -3,7 +3,7 @@
 - **Período:** 23/11/2026 a 29/11/2026
 - **Status:** Concluída
 - **Objetivo:** Provisionar o ambiente de build C++/Python, compilar e validar o **ns-3.48** com o módulo **`lorawan` 0.3.7**, estruturar o repositório em Arquitetura Hexagonal e configurar o esqueleto do Relatório Parcial no padrão SBC.
-- **Referências:** [plan.md](plan.md), [backlog.md](backlog.md), [estrutura_pasta.md](estrutura_pasta.md), [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](../adr/002-desenho-experimental.md)
+- **Referências:** [plan.md](plan.md), [backlog.md](backlog.md), [estrutura_pasta.md](estrutura_pasta.md), [ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](adr/002-desenho-experimental.md)
 
 ## 1. Resumo do Backlog e Entregáveis
 
@@ -30,7 +30,7 @@
 | Compiladores C/C++ | `gcc` / `g++` `11.4.0` (C++17) | >= 11.0 |
 | Sistema de Build | `cmake` `3.22.1`, `ninja` `1.10.1`, `ccache` `4.5.1` | CMake >= 3.22, Ninja >= 1.10 |
 | Python / Gerenciador | Python `3.14.4` via `uv` | Python >= 3.14 ([pyproject.toml](../../pyproject.toml)) |
-| Simulador / Módulo | `ns-3.48` / `lorawan` `0.3.7` (`NS3-VERSION`: ns-3.38) | Fixado no [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md) |
+| Simulador / Módulo | `ns-3.48` / `lorawan` `0.3.7` (`NS3-VERSION`: ns-3.38) | Fixado no [ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md) |
 
 Hardware mínimo recomendado: 4 vCPUs, 8 GB RAM e 25 GB livres em partição EXT4.
 
@@ -64,7 +64,7 @@ uv sync
 
 ### 3.1 Provisionamento Local
 
-Conforme [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), o módulo `lorawan` 0.3.7 reside em `sim-ns3/ns-3.48/src/lorawan/` (diretório `/sim-ns3/` ignorado no `.gitignore`):
+Conforme [ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md), o módulo `lorawan` 0.3.7 reside em `sim-ns3/ns-3.48/src/lorawan/` (diretório `/sim-ns3/` ignorado no `.gitignore`):
 
 ```bash
 mkdir -p sim-ns3 && cd sim-ns3
@@ -115,7 +115,7 @@ O exemplo `src/lorawan/examples/complete-network-example.cc` instancia a pilha c
 
 ### 4.1 Parâmetros CLI Relevantes (v0.3.7)
 
-| Parâmetro | Padrão | Uso nas Campanhas ([ADR-002](../adr/002-desenho-experimental.md)) |
+| Parâmetro | Padrão | Uso nas Campanhas ([ADR-002](adr/002-desenho-experimental.md)) |
 | :--- | :---: | :--- |
 | `--nDevices` | `200` | Fator A: 100, 250, 500, 1000, 2000 |
 | `--radius` | `6400` m | 2000 m (base) e 6000 m (E-R) |
@@ -158,7 +158,7 @@ Materializada conforme [estrutura_pasta.md](estrutura_pasta.md):
 1. **Remoção de pacote stub:** exclusão de `src/lorawan_ns3_perf_eval/` gerado pelo `uv init`; empacotamento configurado para `module-name = "src"` em [pyproject.toml](../../pyproject.toml).
 2. **Separação de dependências:** bibliotecas científicas (`numpy`, `scipy`, `pandas`, `matplotlib`, `seaborn`, `pyyaml`) em `dependencies`; ferramentas de QA (`mypy`, `ruff`, `pytest`, `pytest-cov`, `mdformat`) em `[dependency-groups].dev`.
 3. **Blindagem do `.gitignore`:** exclusão de `/sim-ns3/`, `data/{raw,processed}/*`, caches Python e arquivos intermediários LaTeX.
-4. **Decisões arquiteturais e campanha base:** criação de [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](../adr/002-desenho-experimental.md) e [main_factorial.yaml](../../configs/campaigns/main_factorial.yaml).
+4. **Decisões arquiteturais e campanha base:** criação de [ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](adr/002-desenho-experimental.md) e [main_factorial.yaml](../../configs/campaigns/main_factorial.yaml).
 5. **Documentação de entrada:** ampliação do [README.md](../../README.md).
 
 ### 5.3 Critérios de Aceitação (DoD)
@@ -176,9 +176,9 @@ Materializada conforme [estrutura_pasta.md](estrutura_pasta.md):
 Diretório: `docs/sbc-papers/proposta-parcial/`.
 
 - **Template oficial SBC:** `sbc-template.sty` e `sbc.bst` extraídos do pacote oficial da SBC (`modelosparapublicaodeartigos.zip`).
-- **Documento principal:** [proposta.tex](../sbc-papers/proposta-parcial/proposta.tex) com identificação institucional (Ubiratan da Silva Tavares, UERJ/PEL/DETEL/FEN), `abstract`, `resumo`, **Seção 1 (Introdução e Justificativa)** e **Seção 2 (O Problema de Pesquisa, QP-01..QP-04 e Hipóteses H1..H3)** alinhadas ao [ADR-002](../adr/002-desenho-experimental.md).
-- **Bibliografia base:** [referencias.bib](../sbc-papers/proposta-parcial/referencias.bib) inicializado com 7 obras fundamentais (`jain1991art`, `stallings2005wireless`, `tanenbaum2021redes`, `magrin2017performance`, `adelantado2017understanding`, `bor2016lora`, `lorawan_spec_v103`).
-- **Automação de build:** [build_paper.sh](../sbc-papers/proposta-parcial/build_paper.sh) compilando via `pdflatex` + `bibtex` e auditando a contagem de páginas via `pdfinfo`.
+- **Documento principal:** [proposta.tex](sbc-papers/proposta-parcial/proposta.tex) com identificação institucional (Ubiratan da Silva Tavares, UERJ/PEL/DETEL/FEN), `abstract`, `resumo`, **Seção 1 (Introdução e Justificativa)** e **Seção 2 (O Problema de Pesquisa, QP-01..QP-04 e Hipóteses H1..H3)** alinhadas ao [ADR-002](adr/002-desenho-experimental.md).
+- **Bibliografia base:** [referencias.bib](sbc-papers/proposta-parcial/referencias.bib) inicializado com 7 obras fundamentais (`jain1991art`, `stallings2005wireless`, `tanenbaum2021redes`, `magrin2017performance`, `adelantado2017understanding`, `bor2016lora`, `lorawan_spec_v103`).
+- **Automação de build:** [build_paper.sh](sbc-papers/proposta-parcial/build_paper.sh) compilando via `pdflatex` + `bibtex` e auditando a contagem de páginas via `pdfinfo`.
 
 ### 6.2 Critérios de Aceitação (DoD)
 

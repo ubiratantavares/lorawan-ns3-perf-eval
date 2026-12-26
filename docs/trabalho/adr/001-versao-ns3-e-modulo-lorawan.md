@@ -2,7 +2,7 @@
 
 - **Status:** Aceito
 - **Data:** 2026-11-26
-- **Referências:** [plan.md](../md/plan.md#8-matriz-de-riscos-técnicos-e-mitigações), [sdd-lorawan.md](../md/sdd-lorawan.md), [sprint01.md](../md/sprint01.md), [ADR-004](004-ambiente-build-cmake-e-ponte-scratch.md)
+- **Referências:** [plan.md](../plan.md#8-matriz-de-riscos-técnicos-e-mitigações), [sdd-lorawan.md](../sdd-lorawan.md), [sprint01.md](../sprint01.md), [ADR-004](004-ambiente-build-cmake-e-ponte-scratch.md)
 
 ## Contexto
 
@@ -22,7 +22,7 @@ A árvore local `sim-ns3/ns-3.41` constitui instalação legada sem uso document
 
 ## Consequências
 
-- Mitiga o risco de incompatibilidade de API entre versões do ns-3 registrado em [plan.md](../md/plan.md#8-matriz-de-riscos-técnicos-e-mitigações).
-- Garante reprodutibilidade: as constantes `ns3_version = "3.48"` e `lorawan_version = "0.3.7"` são registradas em `metadata.json` conforme o contrato CT-002 ([ct-002-metadata.schema.json](../../configs/schemas/ct-002-metadata.schema.json)).
+- Mitiga o risco de incompatibilidade de API entre versões do ns-3 registrado em [plan.md](../plan.md#8-matriz-de-riscos-técnicos-e-mitigações).
+- Garante reprodutibilidade: as constantes `ns3_version = "3.48"` e `lorawan_version = "0.3.7"` são registradas em `metadata.json` conforme o contrato CT-002 ([ct-002-metadata.schema.json](../../../configs/schemas/ct-002-metadata.schema.json)).
 - O ajuste de CMake para hosts com `cmake` < 3.25, a ponte de build `scratch` e o provisionamento reprodutível (`sim-ns3/scripts/provision.sh`) complementam esta decisão em [ADR-004](004-ambiente-build-cmake-e-ponte-scratch.md).
 - Qualquer atualização futura do ns-3 ou do módulo `lorawan` exige novo ADR e reexecução integral de `./test.py -s lorawan`.

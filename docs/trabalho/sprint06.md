@@ -6,11 +6,11 @@
 
 - **Status:** Concluída
 
-- **Fontes Normativas:** [plan.md](plan.md), [backlog.md](backlog.md), [sdd-lorawan.md](sdd-lorawan.md), [estrutura_pasta.md](estrutura_pasta.md), [termos-tecnicos-lorawan.md](termos-tecnicos-lorawan.md), [verbos.md](verbos.md), [nota.md](nota.md), [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](../adr/002-desenho-experimental.md), [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](../adr/004-ambiente-build-cmake-e-ponte-scratch.md)
+- **Fontes Normativas:** [plan.md](plan.md), [backlog.md](backlog.md), [sdd-lorawan.md](sdd-lorawan.md), [estrutura_pasta.md](estrutura_pasta.md), [termos-tecnicos-lorawan.md](termos-tecnicos-lorawan.md), [verbos.md](verbos.md), [nota.md](nota.md), [ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](adr/002-desenho-experimental.md), [ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](adr/004-ambiente-build-cmake-e-ponte-scratch.md)
 
 - **Insumos Consolidados:** [sprint01.md](sprint01.md) (`ns-3.48` + `lorawan` 0.3.7), [sprint02.md](sprint02.md) (SDD v1.0, contratos JSON Schema `CT-001..003` e tag `v0.2-proposta-parcial`), [sprint03.md](sprint03.md) (binário otimizado `ns3.48-lorawan-eval-scenario-optimized`), [sprint04.md](sprint04.md) (plataforma Python hexagonal com despacho LPT e proteção `CA-005`) e [sprint05.md](sprint05.md) (calibração do *Adaptive Data Rate* `adrHistoryRange = 4`, janela estacionária `3000/6600 s` com $T_{\text{eff}} = 3600\text{ s}$, aprovação de `D-SINGLE`/`CA-003`, `D-NEAR`, `D-SF12` e aferição empírica `RNF-002` indicando `--workers 9` como configuração ótima no host `i7-1355U`)
 
-A Sprint 6 encerra o épico **EP-05**, materializando a coleta experimental completa prevista no [ADR-002](../adr/002-desenho-experimental.md) e especificada em [configs/campaigns/main_factorial.yaml](../../configs/campaigns/main_factorial.yaml). Concluídas a implementação do motor C++ (Sprint 3), a orquestração hexagonal em Python (Sprint 4) e a calibração científica e computacional (Sprint 5), executa-se integralmente a matriz composta por **45 pontos experimentais** × **30 replicações estocásticas independentes** (`RngSeed = 1`, `RngRun = 1..30`), totalizando **1350 execuções** persistidas sob `data/raw/main_factorial/`.
+A Sprint 6 encerra o épico **EP-05**, materializando a coleta experimental completa prevista no [ADR-002](adr/002-desenho-experimental.md) e especificada em [configs/campaigns/main_factorial.yaml](../../configs/campaigns/main_factorial.yaml). Concluídas a implementação do motor C++ (Sprint 3), a orquestração hexagonal em Python (Sprint 4) e a calibração científica e computacional (Sprint 5), executa-se integralmente a matriz composta por **45 pontos experimentais** × **30 replicações estocásticas independentes** (`RngSeed = 1`, `RngRun = 1..30`), totalizando **1350 execuções** persistidas sob `data/raw/main_factorial/`.
 
 Considerando-se o custo computacional aferido na Sprint 5 no host **Intel Core i7-1355U** (`2 P-cores` SMT + `8 E-cores` = 10 núcleos físicos / 12 *threads* lógicas, [nota.md](nota.md)) — projetado em **~8,70 h (~522,3 min)** de tempo de parede sob despacho **LPT** (*Longest Processing Time first*) com `--workers 9` e **~4,71 GiB (~4825,2 MiB; ~5,06 GB)** em disco —, estabelece-se um protocolo operacional em cinco etapas que assegura:
 
@@ -38,9 +38,9 @@ Considerando-se o custo computacional aferido na Sprint 5 no host **Intel Core i
 | **[EP-05] - Tarefa 6.4** | Auditoria paralela integral (`audit-campaign`) dos 1350 diretórios (`5400` arquivos), geração do manifesto `data/processed/sprint06_campaign_manifest.json`, verificação amostral SHA-256 (`CA-002`) e backup local comprimido da base bruta + log | `RF-003..005`, `RNF-001`, `RNF-006` | `CT-001..003`, `CA-002`, `CA-004`, `CA-006`, zero `.tmp_*` |
 | **[EP-05] - Tarefa 6.5** | Suíte `pytest` da Sprint 6, pipeline `./scripts/qa.sh`, auditoria *headless* `agy -p`, encerramento de `tmux`/limpeza de `/tmp/s6_*`, atualização de documentação e commit Git final | `RNF-003`, `RNF-006`, `RNF-007` | Cobertura >= 85% (piso `RNF-003` >= 80%), `git status` sem dados brutos |
 
-### 1.2 Composição Quantitativa da Matriz Experimental ([ADR-002](../adr/002-desenho-experimental.md))
+### 1.2 Composição Quantitativa da Matriz Experimental ([ADR-002](adr/002-desenho-experimental.md))
 
-Parâmetros fixos calibrados e homologados na Sprint 5 ([ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md)): `duration_seconds = 6600`, `warmup_seconds = 3000` ($T_{\text{eff}} = 3600\text{ s}$ estacionários), `adrHistoryRange = 4`, `n_gateways = 1`, banda `EU868` com `n_channels = 3` (`868,1`, `868,3` e `868,5 MHz`; largura de banda `125 kHz`), `payload_bytes = 20` ($\mathrm{PL} = 29\text{ B}$ efetivos no módulo `lorawan` 0.3.7), `realistic_channel = false`, `rng_seed = 1` e `rng_run = 1..30`.
+Parâmetros fixos calibrados e homologados na Sprint 5 ([ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md)): `duration_seconds = 6600`, `warmup_seconds = 3000` ($T_{\text{eff}} = 3600\text{ s}$ estacionários), `adrHistoryRange = 4`, `n_gateways = 1`, banda `EU868` com `n_channels = 3` (`868,1`, `868,3` e `868,5 MHz`; largura de banda `125 kHz`), `payload_bytes = 20` ($\mathrm{PL} = 29\text{ B}$ efetivos no módulo `lorawan` 0.3.7), `realistic_channel = false`, `rng_seed = 1` e `rng_run = 1..30`.
 
 | Bloco Experimental | Dimensões Variadas | Pontos | Replicações | Total de Execuções | Padrão de `scenario_id` (`CampaignExpander`) | Questões / Hipóteses |
 | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
@@ -163,7 +163,7 @@ apenas um `AuditedRunDigest` (~250 B), evitando acumular milhões de `PacketReco
 
      - `digest.node_count != expected_spec.topology.n_devices`;
 
-     - `metadata.campaign_id != campaign_id`, `ns3_version != "3.48"`, `lorawan_version != "0.3.7"` ([ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md)), `exit_code != 0` ou `rng_seed`/`rng_run` divergentes do `ScenarioSpec`;
+     - `metadata.campaign_id != campaign_id`, `ns3_version != "3.48"`, `lorawan_version != "0.3.7"` ([ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md)), `exit_code != 0` ou `rng_seed`/`rng_run` divergentes do `ScenarioSpec`;
 
      - mais de um `git_commit` distinto no lote auditado;
 
