@@ -6,8 +6,8 @@ O cronograma abrange o período de **23/11/2026 a 25/01/2027**, organizado em **
 
 - **Marco 2 — Relatório Final (14 páginas SBC):** 25/01/2027 (conclusão da Sprint 9).
 
-Referências normativas: [sdd-lorawan.md](sdd-lorawan.md), [plan.md](plan.md), [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](../adr/002-desenho-experimental.md), 
-[ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](../adr/004-ambiente-build-cmake-e-ponte-scratch.md).
+Referências normativas: [sdd-lorawan.md](sdd-lorawan.md), [plan.md](plan.md), [ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](adr/002-desenho-experimental.md), 
+[ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](adr/004-ambiente-build-cmake-e-ponte-scratch.md).
 
 ## 1. Estrutura Scrum e Definição de Pronto (DoD)
 
@@ -57,7 +57,7 @@ Registro detalhado: [sprint01.md](sprint01.md).
 
   1. `[EP-01]` Provisionamento do ambiente Ubuntu LTS, toolchain C++17 (`gcc`, `g++`, `cmake`, `ninja`, `ccache`) e ambiente Python >= 3.14 via `uv`.
 
-  2. `[EP-01]` Compilação do ns-3.48 integrado ao módulo `lorawan` 0.3.7 com patches de cabeçalho documentados ([ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md)).
+  2. `[EP-01]` Compilação do ns-3.48 integrado ao módulo `lorawan` 0.3.7 com patches de cabeçalho documentados ([ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md)).
 
   3. `[EP-01]` Validação do cenário canônico `complete-network-example.cc` (`LoraPacketTracker`, PDR de 92,5% em 20 nós).
 
@@ -85,19 +85,19 @@ Registro detalhado: [sprint02.md](sprint02.md).
 
   5. `[EP-03]` Revisão técnica, auditoria das 20 referências e homologação com `STRICT_PAGES=1 ./build_paper.sh`.
 
-- **Entregável:** [relatorio-parcial-2026-12-08.pdf](../sbc-papers/entregas/relatorio-parcial-2026-12-08.pdf) (exatamente 10 páginas SBC) e especificação SDD versionada.
+- **Entregável:** [relatorio-parcial-2026-12-08.pdf](sbc-papers/entregas/relatorio-parcial-2026-12-08.pdf) (exatamente 10 páginas SBC) e especificação SDD versionada.
 
 ### Fase 2: Desenvolvimento, Simulação e Relatório Final (Em Execução)
 
 #### Sprint 3 (08/12/2026 a 14/12/2026) — Concluída
 
-Registro detalhado: [sprint03.md](sprint03.md). Decisões de ambiente: [ADR-004](../adr/004-ambiente-build-cmake-e-ponte-scratch.md).
+Registro detalhado: [sprint03.md](sprint03.md). Decisões de ambiente: [ADR-004](adr/004-ambiente-build-cmake-e-ponte-scratch.md).
 
 - **Objetivo:** implementar em C++ no ns-3.48 o cenário CLI customizado, as estratégias de alocação de SF e a instrumentação de métricas no formato CT-003.
 
 - **Backlog:**
 
-  1. `[EP-04]` Implementar `DutyCycleEnforcer` como camada de configuração (`SubBand` com `dutyCycle = 1.0` no E-DC) e instrumentação distinguindo adiamento (`PostponeTransmission`) de descarte efetivo (`DUTY_CYCLE_BLOCKED`), conforme [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md).
+  1. `[EP-04]` Implementar `DutyCycleEnforcer` como camada de configuração (`SubBand` com `dutyCycle = 1.0` no E-DC) e instrumentação distinguindo adiamento (`PostponeTransmission`) de descarte efetivo (`DUTY_CYCLE_BLOCKED`), conforme [ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md).
 
   2. `[EP-04]` Implementar `ISpreadingFactorAllocationStrategy` (OCP) com as variantes `RANDOM`, `DISTANCE`, `ADR` e `FIXED_SF12`, encapsulando `SetSpreadingFactorsGivenDistribution`, `SetSpreadingFactorsUp` e `AdrComponent`.
 
@@ -132,7 +132,7 @@ Registro detalhado: [sprint05.md](sprint05.md).
   1. `[EP-05]` Validar a topologia base (1 gateway, raio 2000 m / 6000 m em E-R, EU868 com 3 canais, payload 20 B).
 
   2. `[EP-05]` Executar os testes degenerados `D-SF12`, `D-SINGLE` (critério CA-003: PDR >= 0,99) e `D-NEAR`, verificar convergência do ADR, conservação CA-004 e isolamento energético 
-  pós-*warm-up* ([ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md)), além de aferir o tempo de CPU por execução (RNF-002).
+  pós-*warm-up* ([ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md)), além de aferir o tempo de CPU por execução (RNF-002).
 
   3. `[EP-05]` Implementar no domínio Python o filtro de descarte dos 600 s iniciais de *warm-up* (CA-006).
 
@@ -142,7 +142,7 @@ Registro detalhado: [sprint05.md](sprint05.md).
 
 Registro detalhado: [sprint06.md](sprint06.md).
 
-- **Objetivo:** executar integralmente a matriz experimental definida no [ADR-002](../adr/002-desenho-experimental.md) e em [main_factorial.yaml](../../configs/campaigns/main_factorial.yaml).
+- **Objetivo:** executar integralmente a matriz experimental definida no [ADR-002](adr/002-desenho-experimental.md) e em [main_factorial.yaml](../../configs/campaigns/main_factorial.yaml).
 
 - **Backlog:**
 
@@ -178,7 +178,7 @@ Registro detalhado: [sprint07.md](sprint07.md).
 
   1. `[EP-06]` Implementar gerador de figuras SBC (`matplotlib`/`seaborn`, vetores PDF em alto contraste/escala de cinza): PDR vs. densidade com barras de erro IC 95%, colisões por SF (SF7–SF12), consumo energético e JFI estratificado por distância.
 
-  2. `[EP-07]` Integrar figuras e tabelas em `docs/sbc-papers/relatorio-final/`.
+  2. `[EP-07]` Integrar figuras e tabelas em `docs/trabalho/sbc-papers/relatorio-final/`.
 
   3. `[EP-07]` Redigir a Seção 5 confrontando evidências empíricas com as questões QP-01..QP-04 e hipóteses H1..H3.
 

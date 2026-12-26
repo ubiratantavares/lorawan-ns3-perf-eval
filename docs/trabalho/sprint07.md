@@ -8,8 +8,8 @@
 
 - **Fontes Normativas:** [plan.md](plan.md), [backlog.md](backlog.md), [sdd-lorawan.md](sdd-lorawan.md), [estrutura_pasta.md](estrutura_pasta.md),
   [termos-tecnicos-lorawan.md](termos-tecnicos-lorawan.md), [verbos.md](verbos.md), [guia_revisao.md](guia_revisao.md), [nota.md](nota.md),
-  [proposta.tex](../sbc-papers/proposta-parcial/proposta.tex), [ADR-001](../adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](../adr/002-desenho-experimental.md),
-  [ADR-003](../adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](../adr/004-ambiente-build-cmake-e-ponte-scratch.md)
+  [proposta.tex](sbc-papers/proposta-parcial/proposta.tex), [ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](adr/002-desenho-experimental.md),
+  [ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](adr/004-ambiente-build-cmake-e-ponte-scratch.md)
 
 - **Insumos Consolidados:**
 
@@ -87,7 +87,7 @@ de CSVs brutos (**RNF-002**).
 ### 1.2 Decisões de Engenharia
 
 1. **Janela estacionária parametrizada (`ADR-003 §1`).** Referências anteriores à calibração ([plan.md §5.2](plan.md#52-desenho-experimental-e-controle-estat%C3%ADstico-adr-002),
-   [termos-tecnicos-lorawan.md §4](termos-tecnicos-lorawan.md#4-avalia%C3%A7%C3%A3o-de-desempenho-e-protocolo-estat%C3%ADstico-de-raj-jain), Tabela 2 de [proposta.tex](../sbc-papers/proposta-parcial/proposta.tex))
+   [termos-tecnicos-lorawan.md §4](termos-tecnicos-lorawan.md#4-avalia%C3%A7%C3%A3o-de-desempenho-e-protocolo-estat%C3%ADstico-de-raj-jain), Tabela 2 de [proposta.tex](sbc-papers/proposta-parcial/proposta.tex))
    registram a janela nominal `600/4200 s`. A Sprint 5 recalibrou para `warmup_seconds = 3000` e `duration_seconds = 6600` ($T\_{\\text{eff}} = 3600\\text{ s}$, `adrHistoryRange = 4`,
    [sdd-lorawan.md §2](sdd-lorawan.md#2-requisitos-funcionais)). `MetricsCalculator` lê `warmup_seconds` e `effective_duration_s` de `ScenarioSpec` / `SteadyStateRun`, sem constantes temporais fixas.
 
@@ -102,8 +102,8 @@ de CSVs brutos (**RNF-002**).
    pertencem à sub-banda `g1` (`1%`, `LogicalLoraChannelHelper::AddEvent`). Rastrear cada nó desde $t = 0$ com o instante de liberação $t\_{\\text{free}, i}$ reconstrói o atraso de
    fila $\\Delta\_{\\text{mac}, k} = \\max(0, t\_{\\text{free}, i} - t\_{\\text{gen}, k})$ sem desvios (`0` divergências em `137.500` pacotes reais de `ADR` e `RANDOM`).
    O atraso é nulo com `duty_cycle_enabled == False` ou $T\_{\\text{app}} = 600\\text{ s}$; é positivo com $T\_{\\text{app}} = 60\\text{ s}$ e DC ativo para `SF11..SF12`, ou
-   para `SF7..SF10` sob bloqueio residual após transição descendente do `ADR`. Reportam-se `mean_e2e_delay_ms` ($\\bar{D}$, [ADR-003 §3](../adr/003-mitigacao-riscos-simulacao-lorawan.md),
-   Eq. 4 de [proposta.tex](../sbc-papers/proposta-parcial/proposta.tex)) e `mean_phy_delay_ms` ($\\mathrm{ToA} + d/c$).
+   para `SF7..SF10` sob bloqueio residual após transição descendente do `ADR`. Reportam-se `mean_e2e_delay_ms` ($\\bar{D}$, [ADR-003 §3](adr/003-mitigacao-riscos-simulacao-lorawan.md),
+   Eq. 4 de [proposta.tex](sbc-papers/proposta-parcial/proposta.tex)) e `mean_phy_delay_ms` ($\\mathrm{ToA} + d/c$).
 
 1. **Guardas de denominador nulo.** Com `DISTANCE` e $R = 2000\\text{ m}$ (`realistic_channel = false`), 100% dos nós usam `SF7` ($P\_{\\text{tx,SF}} = 0$ para `SF8..SF12`).
    No contraste de $H_3$, o sistema `E-DC` (`DC Off`) tem `dc_block_rate == 0.0` em todas as replicações ($\\bar{Y} = 0$). Guardas: `collision_rate_sf = 0.0` se $P\_{\\text{tx,SF}} = 0$;
@@ -328,7 +328,7 @@ $$P\_{\\text{succ}} + P\_{\\text{coll}} + P\_{\\text{under}} + P\_{\\text{nomore
 $$\\mathrm{PDR}_{\\text{e2e}} = \\frac{P_{\\text{succ}}}{P\_{\\text{gen}}}, \\qquad \\mathrm{PDR}_{\\text{phy}} = \\frac{P_{\\text{succ}}}{P\_{\\text{tx}}},
 \\qquad S = \\frac{8 \\cdot L\_{\\text{payload}} \\cdot P\_{\\text{succ}}}{T\_{\\text{eff}}} ;; [\\text{bit/s}]$$
 
-Retorna `0.0` se o denominador ($P\_{\\text{gen}}$ ou $P\_{\\text{tx}}$) for nulo ([ADR-003 §3](../adr/003-mitigacao-riscos-simulacao-lorawan.md)).
+Retorna `0.0` se o denominador ($P\_{\\text{gen}}$ ou $P\_{\\text{tx}}$) for nulo ([ADR-003 §3](adr/003-mitigacao-riscos-simulacao-lorawan.md)).
 
 #### 3.5 Métricas *Lower is Better*
 
@@ -355,7 +355,7 @@ Retorna `0.0` se o denominador ($P\_{\\text{gen}}$ ou $P\_{\\text{tx}}$) for nul
 
   $$E\_{\\text{pkt}} = \\frac{\\sum\_{i=1}^{N} \\mathcal{E}_i}{P_{\\text{succ}}} ;; [\\text{J/pacote}]$$
 
-  $\\mathcal{E}_i = \\text{node.energy_j}$ cobre apenas $\[T_{\\text{warmup}}, T\_{\\text{sim}}\]$ (**CA-006**, [ADR-003 §4](../adr/003-mitigacao-riscos-simulacao-lorawan.md)). Retorna `None` se $P\_{\\text{succ}} = 0$ (cenários sintéticos); nas `1350` execuções oficiais, $P\_{\\text{succ}} \\ge 185$ e o valor é sempre `float` finito positivo.
+  $\\mathcal{E}_i = \\text{node.energy_j}$ cobre apenas $\[T_{\\text{warmup}}, T\_{\\text{sim}}\]$ (**CA-006**, [ADR-003 §4](adr/003-mitigacao-riscos-simulacao-lorawan.md)). Retorna `None` se $P\_{\\text{succ}} = 0$ (cenários sintéticos); nas `1350` execuções oficiais, $P\_{\\text{succ}} \\ge 185$ e o valor é sempre `float` finito positivo.
 
 - **Colisão co-canal e descartes por *duty cycle*.**
 
@@ -408,7 +408,7 @@ $$\\bar{X} = \\frac{1}{n} \\sum\_{r=1}^{n} X_r, \\qquad S_X^2 = \\frac{1}{n - 1}
 
 - **Variância nula ($S_X = 0$, ex.: `dc_block_rate == 0.0` em `E-DC`).** Retorna `ConfidenceInterval` degenerado $[\\bar{X}, \\bar{X}]$ com `half_width = 0.0`, evitando o `NaN` de `scipy.stats.t.interval(..., scale=0.0)`.
 
-- **Descritores de ordem (`MetricStatisticalSummary`, [proposta.tex §4.4](../sbc-papers/proposta-parcial/proposta.tex)):**
+- **Descritores de ordem (`MetricStatisticalSummary`, [proposta.tex §4.4](sbc-papers/proposta-parcial/proposta.tex)):**
 
   ```python
   @dataclass(frozen=True, slots=True)
@@ -428,7 +428,7 @@ $$\\bar{X} = \\frac{1}{n} \\sum\_{r=1}^{n} X_r, \\qquad S_X^2 = \\frac{1}{n - 1}
 
 ### 3.2 Testes *t* Pareados pelo Mesmo `RngRun` ($H_2$, `H2-DIST`, $H_3$)
 
-Conforme Raj Jain (Cap. 13) e [ADR-002 §4](../adr/002-desenho-experimental.md), o pareamento por `RngRun` ($r \\in {1, \\dots, 30}$, `MRG32k3a`, `RngSeed = 1`, *Common Random Numbers*)
+Conforme Raj Jain (Cap. 13) e [ADR-002 §4](adr/002-desenho-experimental.md), o pareamento por `RngRun` ($r \\in {1, \\dots, 30}$, `MRG32k3a`, `RngSeed = 1`, *Common Random Numbers*)
 elimina a variância posicional entre sistemas, via $d_r = X_r - Y_r$.
 
 ```python
@@ -467,7 +467,7 @@ class PairedTTestResult:
 | **`H2-DIST`** | `ADR` (`factors`, `E-R`) | `DISTANCE` (`factors`, `E-R`) | `10` pares em $R = 2000\\text{ m}$ (`factors`) + `5` em $R = 6000\\text{ m}$ (`E-R`, $T\_{\\text{app}} = 600\\text{ s}$) | `15` | idem `H2` |
 | **`H3`** | `DC_ON` (`factors`: `ADR`, $p = 60\\text{ s}$) | `DC_OFF` (`E-DC`: `ADR`, $p = 60\\text{ s}$) | $N \\in {100, 250, 500, 1000, 2000}$, $R = 2000\\text{ m}$ | `5` | `dc_block_rate`, `collision_rate_phy`, `pdr_end_to_end`, `pdr_phy`, `mean_e2e_delay_ms`, `energy_per_delivered_packet_j` |
 
-### 3.3 ANOVA de Três Fatores e Regressão Log-Linear de $H_1$ ([proposta.tex §4.4](../sbc-papers/proposta-parcial/proposta.tex))
+### 3.3 ANOVA de Três Fatores e Regressão Log-Linear de $H_1$ ([proposta.tex §4.4](sbc-papers/proposta-parcial/proposta.tex))
 
 - **ANOVA balanceada com replicações (`compute_three_way_anova`, Raj Jain Cap. 22).** Descobrir, a partir do bloco `factors`, os níveis ordenados de $A = \\text{n_devices}$ ($a \\ge 2$), $B = \\text{sf_strategy}$ ($b \\ge 2$), $C = \\text{app_period_s}$ ($c \\ge 2$) e o número uniforme de replicações $r \\ge 2$ por célula $(i, j, k)$. Campanha oficial: $a = 5$, $b = 3$, $c = 2$, $r = 30$ (`900` observações); a parametrização permite validar minimatrizes sintéticas nos testes E2E. Decomposição a partir da média global, das médias marginais e das médias de célula:
 
@@ -784,9 +784,9 @@ git status -s
 git add \
   src/ \
   tests/ \
-  docs/md/sprint07.md \
-  docs/md/backlog.md \
-  docs/md/estrutura_pasta.md \
+  docs/trabalho/sprint07.md \
+  docs/trabalho/backlog.md \
+  docs/trabalho/estrutura_pasta.md \
   README.md
 
 git commit -m "feat(analytics): implementa MetricsCalculator, StatisticalEngine CA-007 e consolidacao estatistica das 1350 simulacoes (EP-06 Sprint 7, RF-009, RNF-001..003, RNF-006..007, DOM-02, DOM-04, CT-003, CA-006..007, ADR-002..003)"
@@ -835,14 +835,15 @@ Achados extraídos de `data/processed/sprint07_analysis_report.json`, `point_sta
   - `goodput_bps`: `C` (`24,45%`), `B` (`20,54%`), `A` (`19,15%`), `AB` (`12,49%`), `BC` (`12,33%`), `Error = 0,07%`;
   - `collision_rate_phy`: `A` (`30,60%`), `ABC` (`25,66%`), `B` (`17,96%`), `C` (`9,24%`), `Error = 0,40%`;
   - `jfi_global`: `B` (`40,46%`), `A` (`18,94%`), `C` (`18,37%`), `AB` (`10,35%`), `Error = 0,17%`;
-  - `energy_per_delivered_packet_j`: `AB` (`9,83%`, $p = 9{,}5 \times 10^{-24}$), `ABC` (`9,10%`, $p = 6{,}1 \times 10^{-22}$), `A` (`4,96%`, $p = 1{,}2 \times 10^{-13}$), `Error = 62,50%` (alta dispersão relativa nas replicações saturadas de `ADR` com $N=2000, p=60\text{ s}$).
-- **Backup:** `~/backups/lorawan-ns3-perf-eval/sprint07_processed_tables.tar.zst` (`206 KiB`), `SHA-256 = 0de2ada81ea4ad001e8442997e37a897787e8be7f93b3cf55dff8d5062e892ea` (checksum arquivado em `sprint07_processed_tables.tar.zst.sha256`).
+  - `energy_per_delivered_packet_j`: `AB` (`9,83%`, $p = 9{,}5 \times 10^{-24}$), `ABC` (`9,10%`, $p = 6{,}1 \times 10^{-22}$), `A` (`4,96%`, $p = 1{,}2 \times 10^{-13}$), `Error = 62,50%` (alta dispersão relativa nas replicações saturadas de `ADR` com $N=2000, p=60\text{ s}$, onde o mínimo estacionário observado em toda a campanha foi $P_{\text{succ}} = 31$ pacotes em `fact_n2000_adr_p60_r12`, $E_{\text{pkt}} = 264{,}47\text{ J}$; ainda assim $P_{\text{succ}} > 0$ e $E_{\text{pkt}}$ é finito positivo em 100% das `1350` execuções).
+- **Revalidação cruzada independente (`scipy` / `numpy` sobre os 7 artefatos reais):** `point_statistics.csv` (`540` linhas) vs. `scipy.stats.t.interval` com erro máximo $9{,}10 \times 10^{-13}$ (quantis vs. `numpy.percentile`: $8{,}88 \times 10^{-16}$); `hypothesis_paired_tests.csv` (`180` linhas) vs. `scipy.stats.ttest_rel` com erro máximo $2{,}27 \times 10^{-13}$ em $t$ e $1{,}06 \times 10^{-14}$ em $p$; regressão $H_1$ vs. `scipy.stats.linregress` com erro $\le 6{,}66 \times 10^{-16}$; ANOVA *p*-valores vs. `scipy.stats.f.sf` com erro máximo $2{,}14 \times 10^{-19}$ e identidade $\sum SS = SST$ com erro relativo $< 10^{-15}$. Zero `NaN` ou `Inf` nos 7 artefatos; únicos `5` campos vazios correspondem à guarda `relative_gain_pct = None` em `H3 / dc_block_rate` ($\bar{Y} = 0$).
+- **Backup:** `~/backups/lorawan-ns3-perf-eval/sprint07_processed_tables.tar.zst` (`206 KiB`), `SHA-256 = 0de2ada81ea4ad001e8442997e37a897787e8be7f93b3cf55dff8d5062e892ea` (checksum verificado com `sha256sum -c`: `SUCESSO`).
 
 ## 9. Transição para a Sprint 8 (12/01/2027 a 18/01/2027)
 
 Com `MetricsCalculator` e `StatisticalEngine` (**CA-007**) homologados e as tabelas persistidas em `data/processed/`, a **Sprint 8** conclui o `EP-06` e inicia o `EP-07` (Relatório Final SBC — 14 páginas):
 
-1. **Visualização científica SBC (`src/adapters/driven/` + CLI `plot-campaign`, Raj Jain Cap. 10):** figuras PDF vetoriais determinísticas, em alto contraste e com distinção por marcadores/tracejados (compatível com escala de cinza), exportadas para `docs/sbc-papers/relatorio-final/figures/`:
+1. **Visualização científica SBC (`src/adapters/driven/` + CLI `plot-campaign`, Raj Jain Cap. 10):** figuras PDF vetoriais determinísticas, em alto contraste e com distinção por marcadores/tracejados (compatível com escala de cinza), exportadas para `docs/trabalho/sbc-papers/relatorio-final/figures/`:
    - PDR vs. densidade com barras de erro IC 95% (`point_statistics.csv`);
    - colisões e tráfego por SF (`sf_distribution_statistics.csv`);
    - energia por pacote entregue (`point_statistics.csv`);
