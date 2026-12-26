@@ -5,11 +5,13 @@ from typing import TYPE_CHECKING
 from src.adapters.driven import (
     FileSystemResultsAdapter,
     JsonSchemaContractValidator,
+    SbcFigureGenerator,
     SubprocessNs3Adapter,
     YamlConfigLoader,
     compute_scenario_sha256,
     resolve_git_provenance,
     resolve_host_info,
+    validate_processed_manifest,
 )
 from src.adapters.driving import (
     CampaignAnalysisService,
@@ -26,6 +28,7 @@ __all__ = [
     "FileSystemResultsAdapter",
     "JsonSchemaContractValidator",
     "ProcessWorkerConfig",
+    "SbcFigureGenerator",
     "SubprocessNs3Adapter",
     "YamlConfigLoader",
     "build_parser",
@@ -33,6 +36,7 @@ __all__ = [
     "main",
     "resolve_git_provenance",
     "resolve_host_info",
+    "validate_processed_manifest",
 ]
 
 
