@@ -1,0 +1,49 @@
+% Figura 1 - Topologia celular e alocação de SFs em rede LoRaWAN Classe A
+\begin{tikzpicture}[
+    scale=0.88, transform shape,
+    font=\scriptsize, 
+    >={Stealth[length=2mm]},
+    ed/.style={circle, draw=black, fill=gray!30, minimum size=3.5mm, inner sep=0pt},
+    gw/.style={draw=black, fill=gray!60, text=white, font=\scriptsize\bfseries, minimum width=15mm, minimum height=6mm, rounded corners=1pt},
+    ns/.style={draw=black, fill=gray!15, align=center, font=\scriptsize\bfseries, minimum width=22mm, minimum height=9mm, rounded corners=2pt}
+]
+  % Anéis concêntricos representando as zonas de SF (Chen et al., 2023 / Sari et al., 2019)
+  \draw[gray!40, dashed, fill=gray!5] (0,0) circle (1.9cm);
+  \draw[gray!60, dashed, fill=gray!10] (0,0) circle (1.4cm);
+  \draw[gray!80, dashed, fill=gray!20] (0,0) circle (0.9cm);
+
+  % Rótulos dos anéis concêntricos
+  \node[font=\tiny, gray!75] at (0, 0.65) {SF7 / SF8};
+  \node[font=\tiny, gray!85] at (0, 1.15) {SF9 / SF10};
+  \node[font=\tiny, gray!95] at (0, 1.65) {SF11 / SF12};
+
+  % Dispositivos finais (End Devices) distribuídos nos anéis
+  \node[ed] (ed1) at (25:0.70) {};
+  \node[ed] (ed2) at (155:0.70) {};
+  \node[ed] (ed3) at (210:1.15) {};
+  \node[ed] (ed4) at (320:1.18) {};
+  \node[ed] (ed5) at (145:1.62) {};
+  \node[ed] (ed6) at (260:1.68) {};
+
+  % Gateway Central
+  \node[gw] (gw) at (0,0) {Gateway};
+
+  % Enlaces de Uplink (ALOHA puro, modulação CSS)
+  \draw[->, black!70] (ed1) -- (gw);
+  \draw[->, black!70] (ed2) -- (gw);
+  \draw[->, black!70] (ed3) -- (gw);
+  \draw[->, black!70] (ed4) -- (gw);
+  \draw[->, black!70] (ed5) -- (gw);
+  \draw[->, black!70] (ed6) -- (gw);
+
+  % Network Server com ADR (Finnegan et al., 2020)
+  \node[ns] (ns) at (4.3,0) {Network\\ Server\\[0.5mm]\tiny(Módulo ADR)};
+
+  % Backhaul IP/Ethernet
+  \draw[<->, thick] (gw) -- node[above, font=\tiny]{Backhaul IP} node[below, font=\tiny]{Ideal (Sem perdas)} (ns);
+
+  % Legendas contextuais
+  \node[align=center, font=\tiny] at (-2.1, 1.55) {\textbf{End Devices}\\\textit{Classe A}};
+  \node[font=\tiny] at (0, -2.1) {Raio Celular: $R = 2\text{~km}$ ($6\text{~km}$ no ensaio E-R)};
+  \node[align=left, font=\tiny] at (3.1, -1.3) {$\longrightarrow$ \textit{Uplink} ALOHA (EU868)\\ \quad\quad Tráfego $T_{\text{app}} \in \{60\text{~s}, 600\text{~s}\}$};
+\end{tikzpicture}

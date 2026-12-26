@@ -258,13 +258,13 @@ sim-ns3/*/__pycache__/
 sim-ns3/ns-3.41/
 
 # LaTeX: intermediários (manter .tex, .bib, .sty, .bst e o PDF final)
-docs/sbc-papers/**/*.aux
-docs/sbc-papers/**/*.bbl
-docs/sbc-papers/**/*.blg
-docs/sbc-papers/**/*.out
-docs/sbc-papers/**/*.toc
-docs/sbc-papers/**/*.fls
-docs/sbc-papers/**/*.fdb_latexmk
+docs/trabalho/sbc-papers/**/*.aux
+docs/trabalho/sbc-papers/**/*.bbl
+docs/trabalho/sbc-papers/**/*.blg
+docs/trabalho/sbc-papers/**/*.out
+docs/trabalho/sbc-papers/**/*.toc
+docs/trabalho/sbc-papers/**/*.fls
+docs/trabalho/sbc-papers/**/*.fdb_latexmk
 
 
 # Simulador ns-3 e seus módulos externos (mantém model/, helper/ e scenarios/ rastreáveis)
