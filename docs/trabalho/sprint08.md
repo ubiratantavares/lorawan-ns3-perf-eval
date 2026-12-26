@@ -1,31 +1,54 @@
 # Sprint 8 (12/01/2027 a 18/01/2027) — Visualização Científica SBC (Raj Jain Cap. 10), Tabelas LaTeX e Seção 5 do Relatório Final
 
 - **Período:** 12/01/2027 a 18/01/2027
+
 - **Épicos:** `EP-06` (encerramento — visualização científica) e `EP-07` (início — Relatório Final SBC, 14 páginas)
+
 - **Status:** Planejada (especificação pronta para execução)
-- **Fontes Normativas:** [plan.md](plan.md), [backlog.md](backlog.md), [sdd-lorawan.md](sdd-lorawan.md), [estrutura_pasta.md](estrutura_pasta.md), [termos-tecnicos-lorawan.md](termos-tecnicos-lorawan.md), [verbos.md](verbos.md), [guia_revisao.md](guia_revisao.md), [nota.md](nota.md), [trcsf26-2v1.md](trcsf26-2v1.md), [proposta.tex](sbc-papers/proposta-parcial/proposta.tex), [ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](adr/002-desenho-experimental.md), [ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](adr/004-ambiente-build-cmake-e-ponte-scratch.md)
-- **Linha de Base Herdada (Sprints 1–7):** `ns-3.48` + `lorawan` 0.3.7 ([sprint01.md](sprint01.md)–[sprint03.md](sprint03.md)); plataforma Python hexagonal ([sprint04.md](sprint04.md)); calibração `adrHistoryRange = 4`, `3000/6600 s` e `CA-003`/`CA-006` ([sprint05.md](sprint05.md)); `1350` execuções oficiais (`4,80 GiB`, `git_commit = 33374154c4a7b613e5fed12df6ffa35421396c0e`, `git_dirty = false`, [sprint06.md](sprint06.md)); `RF-001..009` e `CA-001..007` homologados, `7` artefatos estatísticos em `data/processed/` (erro máximo $9{,}10 \\times 10^{-13}$ vs. `scipy`), `147` testes (`92,35%` de cobertura) e backup `~/backups/lorawan-ns3-perf-eval/sprint07_processed_tables.tar.zst` ([sprint07.md](sprint07.md)).
+
+- **Fontes Normativas:** [plan.md](plan.md), [backlog.md](backlog.md), [sdd-lorawan.md](sdd-lorawan.md), [estrutura_pasta.md](estrutura_pasta.md), 
+[termos-tecnicos-lorawan.md](termos-tecnicos-lorawan.md), [verbos.md](verbos.md), [guia_revisao.md](guia_revisao.md), [nota.md](nota.md), [trcsf26-2v1.md](trcsf26-2v1.md), 
+[proposta.tex](sbc-papers/proposta-parcial/proposta.tex), [ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](adr/002-desenho-experimental.md), 
+[ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](adr/004-ambiente-build-cmake-e-ponte-scratch.md)
+
+- **Linha de Base Herdada (Sprints 1–7):** `ns-3.48` + `lorawan` 0.3.7 ([sprint01.md](sprint01.md)–[sprint03.md](sprint03.md)); plataforma Python hexagonal ([sprint04.md](sprint04.md)); 
+calibração `adrHistoryRange = 4`, `3000/6600 s` e `CA-003`/`CA-006` ([sprint05.md](sprint05.md)); `1350` execuções oficiais 
+(`4,80 GiB`, `git_commit = 33374154c4a7b613e5fed12df6ffa35421396c0e`, `git_dirty = false`, [sprint06.md](sprint06.md)); `RF-001..009` e `CA-001..007` homologados, 
+`7` artefatos estatísticos em `data/processed/` (erro máximo $9{,}10 \\times 10^{-13}$ vs. `scipy`), `147` testes (`92,35%` de cobertura) e 
+backup `~/backups/lorawan-ns3-perf-eval/sprint07_processed_tables.tar.zst` ([sprint07.md](sprint07.md)).
 
 ## Objetivo e Escopo
 
-Converter os `7` artefatos estatísticos de `data/processed/` em `6` figuras PDF vetoriais e `2` tabelas LaTeX geradas programaticamente, estruturar o projeto LaTeX do Relatório Final SBC (`14` páginas) em `docs/trabalho/sbc-papers/relatorio-final/`, atualizar a Seção 4 com os parâmetros executados e redigir a **Seção 5 (*Avaliação de Desempenho e Resultados*, meta: 4,5 páginas)**.
+Converter os `7` artefatos estatísticos de `data/processed/` em `6` figuras PDF vetoriais e `2` tabelas LaTeX geradas programaticamente, estruturar o projeto LaTeX do Relatório Final SBC 
+(`14` páginas) em `docs/trabalho/sbc-papers/relatorio-final/`, atualizar a Seção 4 com os parâmetros executados e redigir a **Seção 5 (*Avaliação de Desempenho e Resultados*, meta: 4,5 páginas)**.
 
-**Restrições obrigatórias:** isolamento de `src/core/` e `src/ports/` (**RNF-007**); `mypy --strict` sem `# type: ignore` (**RNF-003**); determinismo SHA-256 byte-a-byte das saídas visuais e tabulares (**RNF-001**); leitura exclusiva de `data/processed/` (proibida releitura de `data/raw/`); conformidade SBC (`sbc-template.sty`, `sbc.bst`) e registro formal em voz passiva sintética/pronominal ([verbos.md](verbos.md)).
+**Restrições obrigatórias:** isolamento de `src/core/` e `src/ports/` (**RNF-007**); `mypy --strict` sem `# type: ignore` (**RNF-003**); 
+determinismo SHA-256 byte-a-byte das saídas visuais e tabulares (**RNF-001**); leitura exclusiva de `data/processed/` (proibida releitura de `data/raw/`); 
+conformidade SBC (`sbc-template.sty`, `sbc.bst`) e registro formal em voz passiva sintética/pronominal ([verbos.md](verbos.md)).
 
-**Fora do escopo (Sprint 9):** redação definitiva da Seção 6 (*Conclusões e Trabalhos Futuros* — mantida como esqueleto de ~1,0 página na Sprint 8 para aferição de orçamento), ajuste final para exatas `14` páginas (`STRICT_PAGES=1`), apresentação Beamer (20 min) e tag `v1.0-final` ([backlog.md](backlog.md)).
+**Fora do escopo (Sprint 9):** redação definitiva da Seção 6 (*Conclusões e Trabalhos Futuros* — mantida como esqueleto de ~1,0 página na Sprint 8 para aferição de orçamento), 
+ajuste final para exatas `14` páginas (`STRICT_PAGES=1`), apresentação Beamer (20 min) e tag `v1.0-final` ([backlog.md](backlog.md)).
 
 ## 1. Decisões de Engenharia e Arquitetura
 
 ### 1.1 Decisões Técnicas
 
 1. **`matplotlib` OO puro em `src/adapters/driven/` (`RNF-003`, `RNF-007`).** No ambiente (`Python 3.14.4`), `matplotlib 3.11.2` é tipado PEP-561 em `mypy --strict`, enquanto `seaborn 0.13.2` gera `import-untyped`. Emprega-se exclusivamente a API orientada a objetos (`matplotlib.figure.Figure` + `matplotlib.backends.backend_pdf.FigureCanvasPdf`), eliminando estado global de `pyplot`, dependências sem *stubs* e interferência entre testes paralelos.
+
 1. **Determinismo PDF byte-a-byte (`RNF-001`).** Toda gravação PDF fixa `pdf.fonttype = 42` (TrueType embutido) e `metadata={"CreationDate": None, "Producer": "lorawan-ns3-perf-eval", "Creator": "SbcFigureGenerator"}`, garantindo SHA-256 idêntico entre execuções. Gravações usam escrita atômica `.tmp_*` $\\to$ `Path.replace`.
+
 1. **Padrão gráfico SBC (Raj Jain Cap. 10).** Proibidos gráficos 3D ou pizza. Largura fixa de `6,2 in` (coluna útil SBC `15,7 cm`), fontes entre `8,5 pt` e `10 pt`, grade sutil (`alpha = 0.25`, `linestyle = ":"`), bordas superior/direita removidas, eixos em português com unidades entre colchetes e codificação dupla (paleta *Okabe-Ito* + marcador + estilo de linha) para legibilidade em escala de cinza:
+
    - `DISTANCE`: `#0072B2`, marcador `o`, linha `-`;
+
    - `RANDOM`: `#D55E00`, marcador `s`, linha `--`;
+
    - `ADR`: `#009E73`, marcador `^`, linha `-.`;
+
    - `DC_OFF` (`E-DC`): `#CC79A7`, marcador `D`, linha `:`.
+
 1. **Tabelas LaTeX programáticas (`guia_revisao.md §2.10`).** As Tabelas 3 e 4 são geradas diretamente de `data/processed/` com `booktabs` e vírgula decimal, incluídas via `\input{tables/...}` sem transcrição manual.
+
 1. **Integridade científica nas hipóteses (`guia_revisao.md §2.6`).** A Seção 5 relata os resultados observados sem ajuste narrativo: **$H_1$ refinada** (queda monotônica em `RANDOM`, porém ajuste linear superior ao log-linear); **$H_2$ refutada** no regime de gateway único com *duty cycle* de 1% (`ADR` inferior a `RANDOM` e `DISTANCE` pelo gargalo da fila de *downlink*); **$H_3$ confirmada** (bloqueios MAC de `12,75%` a `63,10%`, queda de $\\mathrm{PDR}_{\\text{e2e}}$, aumento de atraso e mascaramento parcial em $\\mathrm{PDR}_{\\text{phy}}$).
 
 ### 1.2 Matriz de Tarefas e Rastreabilidade
