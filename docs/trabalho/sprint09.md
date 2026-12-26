@@ -1,9 +1,13 @@
 # Sprint 9 (19/01/2027 a 25/01/2027) — Conclusões, Homologação SBC (14 Páginas), Apresentação Final (20 min) e Congelamento `v1.0-final`
 
 - **Período:** 19/01/2027 a 25/01/2027 (Marco 2 — entrega final em 25/01/2027)
+
 - **Épico:** `EP-07` (fechamento do Relatório Final SBC, apresentação de 20 min e congelamento reprodutível)
+
 - **Status:** Planejada (especificação pronta para execução)
+
 - **Fontes Normativas:** [plan.md](plan.md), [backlog.md](backlog.md), [sdd-lorawan.md](sdd-lorawan.md), [estrutura_pasta.md](estrutura_pasta.md), [termos-tecnicos-lorawan.md](termos-tecnicos-lorawan.md), [verbos.md](verbos.md), [guia_revisao.md](guia_revisao.md), [beamer.md](beamer.md), [nota.md](nota.md), [trcsf26-2v1.md](trcsf26-2v1.md), [ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](adr/002-desenho-experimental.md), [ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](adr/004-ambiente-build-cmake-e-ponte-scratch.md)
+
 - **Linha de Base (Sprints 1–8):** `EP-01..06`, `RF-001..009` e `CA-001..007` concluídos ([sprint01.md](sprint01.md)–[sprint08.md](sprint08.md)); `1350` execuções oficiais (`4,80 GiB`, commit `3337415`, `git_dirty = false`); `7` artefatos estatísticos em `data/processed/` (erro máximo `9,10 × 10⁻¹³` vs. `scipy`) e backup `zstd`; `6` PDFs vetoriais determinísticos (`fig03..fig08`, barras/faixas IC 95%) e `2` tabelas `booktabs` (`tab03`, `tab04`); `relatorio-final/relatorio.tex` compilando sem erros (`~13,1` páginas ocupadas, `0` `Overfull \hbox`); `153` testes `pytest` (`93,22%` de cobertura) e `./scripts/qa.sh` verde.
 
 ## Objetivo e Escopo
@@ -17,9 +21,13 @@ Encerrar o épico **`EP-07`** e entregar o **Marco 2 (25/01/2027)** conforme [tr
 ### 1.1 Decisões Editoriais e Operacionais
 
 1. **Orçamento líquido da Seção 6 (`~0,70–0,80` página).** Em `relatorio.pdf`, o esqueleto atual da Seção 6 deixa ~`90%` da página 14 vazia (apenas duas linhas finais de referências). A Seção 6 definitiva deve ocupar `~0,70–0,80` página, preenchendo harmonicamente a página 14 (`≥ 60%` de ocupação) sem estourar para 15 páginas.
+
 1. **Consistência transversal (`guia_revisao.md §2.5`).** Abstract, Resumo, Seções 4–6 e slides Beamer devem manter exatamente os mesmos valores de `data/processed/` e o mesmo veredito para as hipóteses: **`H1` refinada**, **`H2` refutada** (gargalo de *downlink* sob gateway único e DC 1%) e **`H3` confirmada**.
+
 1. **Apresentação Beamer de 20 minutos (`beamer.md`, `aspectratio=169`, UERJ).** Reutiliza `UERJpresentation.sty`, `beamerthemeFrankfurt.sty` e logos de [proposta-parcial/apresentacao/](sbc-papers/proposta-parcial/apresentacao/), com `18–22` quadros (`MAX_SLIDES=24`, ~`55–65 s`/quadro). Reutiliza `../figures/fig03..fig08.pdf` via `\includegraphics` e os diagramas TikZ via `\resizebox{...}{!}{\input{../figures/...}}`, evitando duplicação de ativos e `Overfull \vbox`.
+
 1. **Higiene de `.gitignore` para Beamer.** Incluir `docs/trabalho/sbc-papers/**/*.nav`, `**/*.snm` e `**/*.vrb` em [.gitignore](../../.gitignore).
+
 1. **Saneamento documental global.** Corrigir os `69` links relativos legados (`../adr/`, `../sbc-papers/`) identificados nos documentos anteriores (`plan.md`, `sdd-lorawan.md`, `sprint01..02.md`, `sprint04..06.md`) e auditar também `docs/trabalho/adr/*.md` antes da tag `v1.0-final`.
 
 ### 1.2 Matriz de Tarefas
@@ -61,11 +69,17 @@ test -f data/processed/sprint08_figures_manifest.json
 
 1. Substituir o esqueleto da Seção 6 em [relatorio.tex](sbc-papers/relatorio-final/relatorio.tex) por texto contínuo (`~0,70–0,80` página, sem subseções extras) em voz passiva sintética/pronominal ([verbos.md](verbos.md)), cobrindo:
    - **Síntese científica (`QP-01..QP-04` e `H1..H3`):**
+
      - `QP-01` / `H1` (refinada): queda monotônica em `RANDOM` (`0,7801 → 0,2597` em `60 s`; `0,9911 → 0,8784` em `600 s`), inflexão ALOHA entre `500` e `1000` nós (`60 s`), ajuste linear (`R²_lin = 0,9644` / `0,9997`) superior ao log-linear (`0,9516` / `0,8495`);
+
      - `QP-02` / `H2` (refutada sob gateway único + DC 1%): `ADR` inferior a `RANDOM` (`10/10` estratos) e `DISTANCE` (`15/15`), retenção de `96,29%` em `SF12` (`N = 1000`, `60 s`) pela saturação da fila de *downlink*, e fator `B: SF` explicando `35,64%` (`PDR`) e `40,46%` (`JFI`) na ANOVA;
+
      - `QP-03` / `H3` (confirmada): `R_dc` de `12,75%` a `63,10%`, queda de `PDR_e2e` até `-22,95` p.p., atraso `+1002..+2440 ms` (`PostponeTransmission`) e mascaramento físico em `N ≥ 500` (elevação de `PDR_phy` e redução de `E_pkt`);
+
      - `QP-04` / `E-R`: `DISTANCE` preserva equidade (`JFI = 0,6706` em `2 km, 60 s`; `0,9418` em `6 km, 600 s` para `N = 2000`) frente ao colapso do `ADR` (`0,0044` e `0,2791`) sob efeito de captura.
+
    - **Diretrizes práticas e contribuição metodológica:** priorizar alocação geométrica (`DISTANCE`) em células estacionárias densas de gateway único sob EU868 (1%) ou restringir `ADR` a regimes de baixa carga (`T_app ≥ 600 s`, `N ≤ 500`); destacar a plataforma hexagonal reprodutível (`CT-001..003`, `CA-001..007`, `153` testes).
+
    - **Limitações e trabalhos futuros:** gateway único, dispositivos estáticos, tráfego não confirmado Classe A e canal log-distância sem sombreamento (`realistic_channel = false`); continuidade em topologias *multi-gateway*, `realistic_channel = true`, Classes B/C e ADR ciente da fila de *downlink*.
 1. Executar a revisão nas 5 etapas de [guia_revisao.md §3](guia_revisao.md) (linguística, textual, estrutural, científica e editorial) sobre Abstract, Resumo e Seções 1–7, confirmando coerência terminológica ([termos-tecnicos-lorawan.md](termos-tecnicos-lorawan.md)) e numérica contra `data/processed/`.
 
@@ -86,10 +100,15 @@ Condições obrigatórias: `Pages: 14`, `0` citações/referências indefinidas,
 ### 4.1 Infraestrutura e `.gitignore`
 
 1. Adicionar em [.gitignore](../../.gitignore), junto às regras de `docs/trabalho/sbc-papers/**`:
+
    - `docs/trabalho/sbc-papers/**/*.nav`
+
    - `docs/trabalho/sbc-papers/**/*.snm`
+
    - `docs/trabalho/sbc-papers/**/*.vrb`
+
 1. Criar `docs/trabalho/sbc-papers/relatorio-final/apresentacao/` copiando `UERJpresentation.sty`, `beamerthemeFrankfurt.sty`, `Institutional/Logo-UERJ.jpg`, `Logo-UERJ-Square-round.png`, `sbc.bst` e `referencias.bib` de [proposta-parcial/apresentacao/](sbc-papers/proposta-parcial/apresentacao/).
+
 1. Criar `build_slides.sh` (`TARGET="apresentacao"`, `MAX_SLIDES=24`, saída com erro se houver citação/referência indefinida ou páginas $> 24$, reportando `Overfull \hbox` e `Overfull \vbox`).
 
 ### 4.2 Roteiro dos Quadros (`18–22` slides, ~`20 min`)
@@ -188,8 +207,11 @@ PY
 ## 6. Tarefa 9.5 — Fechamento Documental, Commit Final e Tag `v1.0-final`
 
 1. Preencher a Seção 8 deste documento (`sprint09.md`), atualizar o status para **Concluída** e marcar o checklist DoD `[9.1..9.5]`.
+
 1. Atualizar [backlog.md](backlog.md) (Sprint 9 **Concluída**), [estrutura_pasta.md](estrutura_pasta.md) (`relatorio-final/apresentacao/`, `entregas/relatorio-final-2027-01-25.pdf`, `entregas/apresentacao-final-2027-01-25.pdf`, `sprint09.md`) e [README.md](../../README.md) (status final **Concluído — tag `v1.0-final`**, comandos de compilação do relatório e slides e links para os artefatos finais).
+
 1. Executar `uv run mdformat README.md docs/trabalho/sprint09.md` e `./scripts/qa.sh`.
+
 1. Verificar `git status -s`, registrar o commit final e criar a tag anotada **`v1.0-final`**:
 
 ```bash
@@ -222,6 +244,10 @@ git show --stat --format= v1.0-final
 ## 8. Registro de Fechamento (Preencher na Conclusão)
 
 - **Relatório Final SBC (`entregas/relatorio-final-2027-01-25.pdf`):** `<páginas = 14, avisos BibTeX, Overfull \hbox, tamanho KiB, SHA-256>`.
+
 - **Apresentação Final Beamer (`entregas/apresentacao-final-2027-01-25.pdf`):** `<quadros, Overfull \hbox/\vbox, tamanho KiB, SHA-256>`.
+
 - **Auditoria Global (`./scripts/qa.sh` + links + backups):** `<testes, cobertura %, 0 links quebrados, sha256sum -c dos backups>`.
+
 - **Congelamento Git:** `<commit final e saída de git show --no-patch v1.0-final>`.
+
