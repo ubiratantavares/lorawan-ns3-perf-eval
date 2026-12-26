@@ -241,7 +241,7 @@ No domínio analítico puro em Python (\texttt{MetricsCalculator} e \texttt{Stat
 % =========================================================================
 \section{Avaliação de Desempenho e Resultados}\label{sec:resultados}
 
-Apresentam-se, nesta seção, os resultados consolidados das 1350 simulações oficiais (processadas em 117{,}34~s com integridade SHA-256 auditada), confrontando-os sistematicamente com as questões de pesquisa QP-01 a QP-04 e com as hipóteses $H_1$, $H_2$ e $H_3$.
+Apresentam-se, nesta seção, os resultados consolidados das 1350 simulações oficiais (processadas em 117{,}34~s com integridade SHA-256 auditada), confrontando-os sistematicamente com as questões de pesquisa QP-01 a QP-04 e com as hipóteses $H_1$, $H_2$ e $H_3$. Em todas as figuras experimentais, as barras de erro e faixas sombreadas representam intervalos de confiança de 95\% ($n = 30$ replicações); quando imperceptíveis, a meia-largura é inferior ao símbolo do marcador em virtude da elevada precisão amostral.
 
 \subsection{Escalabilidade ALOHA e Degradação sob Carga (QP-01 e $H_1$)}\label{subsec:res_h1}
 
@@ -250,7 +250,7 @@ A Figura~\ref{fig:pdr} apresenta a evolução da $\mathrm{PDR}_{\text{e2e}}$ (co
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/fig03_pdr_vs_density.pdf}
-\caption{Taxa de entrega fim a fim ($\mathrm{PDR}_{\text{e2e}}$, IC 95\%, $n=30$) em função da densidade $N$ (escala log) para $R=2$~km em (a)~$T_{\mathrm{app}}=60$~s e (b)~$T_{\mathrm{app}}=600$~s, com ajuste log-linear de $H_1$ sobre \texttt{RANDOM}.}
+\caption{Taxa de entrega fim a fim ($\mathrm{PDR}_{\text{e2e}}$, IC 95\%, $n=30$) em função da densidade $N$ (escala log) para $R=2$~km em (a)~$T_{\mathrm{app}}=60$~s e (b)~$T_{\mathrm{app}}=600$~s, com ajuste log-linear de $H_1$ sobre \texttt{RANDOM}. Barras de erro e faixas sombreadas indicam o IC 95\% (quando imperceptíveis, meia-largura $\le 0{,}016$, menor que o marcador).}
 \label{fig:pdr}
 \vspace{2pt}{\footnotesize Fonte: Autoria própria.}
 \end{figure}

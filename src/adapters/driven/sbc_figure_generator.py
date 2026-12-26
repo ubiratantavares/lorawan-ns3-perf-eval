@@ -47,8 +47,8 @@ def _sbc_rc_context() -> AbstractContextManager[None]:
             "grid.alpha": 0.25,
             "grid.linestyle": ":",
             "grid.linewidth": 0.6,
-            "lines.linewidth": 1.35,
-            "lines.markersize": 4.8,
+            "lines.linewidth": 1.25,
+            "lines.markersize": 3.0,
         }
     )
 
@@ -208,6 +208,64 @@ def _available_periods(rows: Sequence[dict[str, str]], block: str) -> list[float
     return sorted({float(r["app_period_s"]) for r in rows if r["block"] == block})
 
 
+def _plot_series_with_ci(
+    ax: Axes,
+    ns: Sequence[int],
+    means: Sequence[float],
+    lowers: Sequence[float],
+    uppers: Sequence[float],
+    *,
+    color: str,
+    marker: str,
+    linestyle: str,
+    label: str | None = None,
+    linewidth: float = 1.25,
+    markerfacecolor: str | None = None,
+    log_scale: bool = False,
+) -> None:
+    """Plot mean curve with translucent CI95 band and high-visibility error caps."""
+    if log_scale:
+        yerr = _safe_log_yerr(means, lowers, uppers)
+        band_lo = [
+            lo if lo > 0.0 else max(1.0e-12, 0.1 * m)
+            for m, lo in zip(means, lowers, strict=True)
+        ]
+    else:
+        yerr = (
+            [max(0.0, m - lo) for m, lo in zip(means, lowers, strict=True)],
+            [max(0.0, hi - m) for m, hi in zip(means, uppers, strict=True)],
+        )
+        band_lo = list(lowers)
+    band_hi = list(uppers)
+
+    ax.fill_between(
+        ns,
+        band_lo,
+        band_hi,
+        color=color,
+        alpha=0.18,
+        linewidth=0.0,
+        zorder=2,
+    )
+    ax.errorbar(
+        ns,
+        means,
+        yerr=yerr,
+        color=color,
+        marker=marker,
+        linestyle=linestyle,
+        linewidth=linewidth,
+        markersize=3.0,
+        markerfacecolor=color if markerfacecolor is None else markerfacecolor,
+        markeredgewidth=0.9,
+        capsize=3.2,
+        capthick=0.9,
+        elinewidth=1.0,
+        zorder=3,
+        label=label,
+    )
+
+
 def _configure_n_axis(ax: Axes, ns: Sequence[int]) -> None:
     if not ns:
         return
@@ -323,19 +381,15 @@ class SbcFigureGenerator:
                     continue
                 all_ns = ns
                 st = _STYLES[strat]
-                yerr = (
-                    [max(0.0, m - lo) for m, lo in zip(means, lowers, strict=True)],
-                    [max(0.0, hi - m) for m, hi in zip(means, uppers, strict=True)],
-                )
-                ax.errorbar(
+                _plot_series_with_ci(
+                    ax,
                     ns,
                     means,
-                    yerr=yerr,
+                    lowers,
+                    uppers,
                     color=st.color,
                     marker=st.marker,
                     linestyle=st.linestyle,
-                    capsize=2.5,
-                    elinewidth=0.9,
                     label=st.label if idx == 0 else None,
                 )
 
@@ -419,23 +473,18 @@ class SbcFigureGenerator:
                         continue
                     all_ns = ns
                     st = _STYLES[strat]
-                    yerr = (
-                        [max(0.0, m - lo) for m, lo in zip(means, lowers, strict=True)],
-                        [max(0.0, hi - m) for m, hi in zip(means, uppers, strict=True)],
-                    )
                     lbl = f"{st.label} ({int(period)} s)" if ax_idx == 0 else None
-                    ax.errorbar(
+                    _plot_series_with_ci(
+                        ax,
                         ns,
                         means,
-                        yerr=yerr,
+                        lowers,
+                        uppers,
                         color=st.color,
                         marker=st.marker,
                         linestyle=st.linestyle if is_fast else ":",
-                        linewidth=1.35 if is_fast else 1.0,
+                        linewidth=1.25 if is_fast else 1.0,
                         markerfacecolor=st.color if is_fast else "white",
-                        markeredgewidth=1.0,
-                        capsize=2.0,
-                        elinewidth=0.8,
                         label=lbl,
                     )
             _configure_n_axis(ax, all_ns)
@@ -599,22 +648,23 @@ class SbcFigureGenerator:
             app_period_s=period,
             metric_name="dc_block_rate",
         )
-        ax_a.errorbar(
+        _plot_series_with_ci(
+            ax_a,
             ns_on,
             m_on,
-            yerr=(
-                [max(0.0, m - lo) for m, lo in zip(m_on, lo_on, strict=True)],
-                [max(0.0, hi - m) for m, hi in zip(m_on, hi_on, strict=True)],
-            ),
+            lo_on,
+            hi_on,
             color=st_on.color,
             marker=st_on.marker,
             linestyle="-",
-            capsize=2.2,
             label="DC ligado (1%)",
         )
-        ax_a.errorbar(
+        _plot_series_with_ci(
+            ax_a,
             ns_off,
             m_off,
+            lo_off,
+            hi_off,
             color=st_off.color,
             marker=st_off.marker,
             linestyle=st_off.linestyle,
@@ -645,19 +695,17 @@ class SbcFigureGenerator:
                     app_period_s=period,
                     metric_name=metric,
                 )
-                ax_b.errorbar(
+                _plot_series_with_ci(
+                    ax_b,
                     ns,
                     ms,
-                    yerr=(
-                        [max(0.0, m - lo) for m, lo in zip(ms, los, strict=True)],
-                        [max(0.0, hi - m) for m, hi in zip(ms, his, strict=True)],
-                    ),
+                    los,
+                    his,
                     color=st.color,
                     marker=st.marker,
                     linestyle=m_ls,
                     linewidth=1.25 if fill else 1.0,
                     markerfacecolor=st.color if fill else "white",
-                    capsize=2.0,
                     label=f"{tag} ({suffix})",
                 )
         for n_v, y_a, y_b in zip(
@@ -711,29 +759,25 @@ class SbcFigureGenerator:
             app_period_s=period,
             metric_name="mean_e2e_delay_ms",
         )
-        ax_c.errorbar(
+        _plot_series_with_ci(
+            ax_c,
             ns_d1,
             md1,
-            yerr=(
-                [max(0.0, m - lo) for m, lo in zip(md1, lod1, strict=True)],
-                [max(0.0, hi - m) for m, hi in zip(md1, hid1, strict=True)],
-            ),
+            lod1,
+            hid1,
             color=st_on.color,
             marker=st_on.marker,
             linestyle="-",
-            capsize=2.2,
         )
-        ax_c.errorbar(
+        _plot_series_with_ci(
+            ax_c,
             ns_d0,
             md0,
-            yerr=(
-                [max(0.0, m - lo) for m, lo in zip(md0, lod0, strict=True)],
-                [max(0.0, hi - m) for m, hi in zip(md0, hid0, strict=True)],
-            ),
+            lod0,
+            hid0,
             color=st_off.color,
             marker=st_off.marker,
             linestyle=st_off.linestyle,
-            capsize=2.2,
         )
         y_span = max(hid1) if hid1 else 1.0
         for n_v, y_v in zip(ns_d1, hid1, strict=True):
@@ -767,23 +811,27 @@ class SbcFigureGenerator:
             app_period_s=period,
             metric_name="energy_per_delivered_packet_j",
         )
-        ax_d.errorbar(
+        _plot_series_with_ci(
+            ax_d,
             ns_e1,
             me1,
-            yerr=_safe_log_yerr(me1, loe1, hie1),
+            loe1,
+            hie1,
             color=st_on.color,
             marker=st_on.marker,
             linestyle="-",
-            capsize=2.2,
+            log_scale=True,
         )
-        ax_d.errorbar(
+        _plot_series_with_ci(
+            ax_d,
             ns_e0,
             me0,
-            yerr=_safe_log_yerr(me0, loe0, hie0),
+            loe0,
+            hie0,
             color=st_off.color,
             marker=st_off.marker,
             linestyle=st_off.linestyle,
-            capsize=2.2,
+            log_scale=True,
         )
         ax_d.set_yscale("log")
         all_e_pos = [v for v in (*me1, *me0, *hie1, *hie0) if v > 0.0]
@@ -844,16 +892,17 @@ class SbcFigureGenerator:
                     continue
                 all_ns = ns
                 st = _STYLES[strat]
-                ax.errorbar(
+                _plot_series_with_ci(
+                    ax,
                     ns,
                     means,
-                    yerr=_safe_log_yerr(means, lowers, uppers),
+                    lowers,
+                    uppers,
                     color=st.color,
                     marker=st.marker,
                     linestyle=st.linestyle,
-                    capsize=2.4,
-                    elinewidth=0.9,
                     label=st.label if idx == 0 else None,
+                    log_scale=True,
                 )
             ax.set_yscale("log")
             _configure_n_axis(ax, all_ns)
@@ -900,17 +949,15 @@ class SbcFigureGenerator:
                 continue
             all_ns = ns
             st = _STYLES[strat]
-            ax_a.errorbar(
+            _plot_series_with_ci(
+                ax_a,
                 ns,
                 ms,
-                yerr=(
-                    [max(0.0, m - lo) for m, lo in zip(ms, los, strict=True)],
-                    [max(0.0, hi - m) for m, hi in zip(ms, his, strict=True)],
-                ),
+                los,
+                his,
                 color=st.color,
                 marker=st.marker,
                 linestyle=st.linestyle,
-                capsize=2.0,
                 label=f"{st.label} (2 km, {int(fast_p)} s)",
             )
 
@@ -927,19 +974,17 @@ class SbcFigureGenerator:
             if not ns:
                 continue
             st = _STYLES[strat]
-            ax_a.errorbar(
+            _plot_series_with_ci(
+                ax_a,
                 ns,
                 ms,
-                yerr=(
-                    [max(0.0, m - lo) for m, lo in zip(ms, los, strict=True)],
-                    [max(0.0, hi - m) for m, hi in zip(ms, his, strict=True)],
-                ),
+                los,
+                his,
                 color=st.color,
                 marker=st.marker,
                 linestyle=":",
                 linewidth=1.0,
                 markerfacecolor="white",
-                capsize=2.0,
                 label=f"{st.label} (6 km, {int(er_p)} s)",
             )
         _configure_n_axis(ax_a, all_ns)
