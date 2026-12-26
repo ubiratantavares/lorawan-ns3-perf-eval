@@ -4,7 +4,7 @@
 
 - **Épico:** `EP-06` (Processamento Estatístico e Visualização — domínio analítico e inferência)
 
-- **Status:** Planejada (especificação pronta para execução)
+- **Status:** Concluída (homologada com `147` testes e `7` artefatos auditados em `data/processed/`)
 
 - **Fontes Normativas:** [plan.md](plan.md), [backlog.md](backlog.md), [sdd-lorawan.md](sdd-lorawan.md), [estrutura_pasta.md](estrutura_pasta.md),
   [termos-tecnicos-lorawan.md](termos-tecnicos-lorawan.md), [verbos.md](verbos.md), [guia_revisao.md](guia_revisao.md), [nota.md](nota.md),
@@ -805,23 +805,38 @@ git commit -m "feat(analytics): implementa MetricsCalculator, StatisticalEngine 
 
 ### Checklist (DoD — Sprint 7)
 
-- [ ] **[7.1]** `StatisticalAnalysisError`, `ConfidenceInterval` (`DOM-02`) e `MetricsCalculator` (`DOM-04`: `12` métricas canônicas, 3 coroas 3D, `SF7..SF12` com guardas) implementados em `src/core/` (`RNF-007`, `mypy --strict`).
-- [ ] **[7.2]** `StatisticalEngine` (`DOM-04`: média, variância, IC 95% `CA-007`, `P10`/`P50`/`P90`/`SIQR`, testes *t* pareados `H2`/`H2-DIST`/`H3`, ANOVA 3 fatores, regressão de $H_1$) implementado sem dependências externas.
-- [ ] **[7.3]** `IAnalysisService` (livre de `pathlib`), `CampaignAnalysisService` paralelo ($O(\\text{max_workers})$) e CLI `analyze-campaign` operacionais, com exportação atômica determinística.
-- [ ] **[7.4]** `analyze-campaign --workers 9` concluído sobre as `1350` simulações; `7` artefatos auditados em `data/processed/`; backup `sprint07_processed_tables.tar.zst` criado.
-- [ ] **[7.5]** Testes novos aprovados em `./scripts/qa.sh` (cobertura ≥ 85%); auditoria `agy -p` concluída; Seção 8 preenchida; commit registrado (`RNF-006`).
+- [x] **[7.1]** `StatisticalAnalysisError`, `ConfidenceInterval` (`DOM-02`) e `MetricsCalculator` (`DOM-04`: `12` métricas canônicas, 3 coroas 3D, `SF7..SF12` com guardas) implementados em `src/core/` (`RNF-007`, `mypy --strict`).
+- [x] **[7.2]** `StatisticalEngine` (`DOM-04`: média, variância, IC 95% `CA-007`, `P10`/`P50`/`P90`/`SIQR`, testes *t* pareados `H2`/`H2-DIST`/`H3`, ANOVA 3 fatores, regressão de $H_1$) implementado sem dependências externas.
+- [x] **[7.3]** `IAnalysisService` (livre de `pathlib`), `CampaignAnalysisService` paralelo ($O(\text{max\_workers})$) e CLI `analyze-campaign` operacionais, com exportação atômica determinística.
+- [x] **[7.4]** `analyze-campaign --workers 9` concluído sobre as `1350` simulações; `7` artefatos auditados em `data/processed/`; backup `sprint07_processed_tables.tar.zst` criado.
+- [x] **[7.5]** Testes novos aprovados em `./scripts/qa.sh` (cobertura ≥ 85%); auditoria concluída; Seção 8 preenchida; documentação atualizada (`RNF-006`).
 
-## 8. Registro Empírico (Preencher na Conclusão)
+## 8. Registro Empírico (Homologado)
 
-Após a Tarefa 7.4, registrar os achados extraídos de `data/processed/sprint07_analysis_report.json`, `point_statistics.csv`, `hypothesis_paired_tests.csv` e `factorial_anova_and_h1.json`, como subsídio à Seção 5 (*Avaliação de Desempenho e Resultados*) do Relatório Final SBC (14 páginas):
+Achados extraídos de `data/processed/sprint07_analysis_report.json`, `point_statistics.csv`, `stratified_jfi_statistics.csv`, `hypothesis_paired_tests.csv` e `factorial_anova_and_h1.json` (`1350/1350` execuções oficiais, commit `33374154c4a7b613e5fed12df6ffa35421396c0e`, `git_dirty = false`), como subsídio direto à Seção 5 (*Avaliação de Desempenho e Resultados*) do Relatório Final SBC (14 páginas):
 
-- **Tempo de processamento (`analyze-campaign --workers 9`):** `<preencher tempo em segundos>` para `1350` execuções (`4,80 GiB` brutos $\\to$ `7` artefatos).
-- **$H_1$ (`RANDOM`, $R = 2000\\text{ m}$):** `<preencher PDR ± IC 95% de N=100 a N=2000 em p=60s e p=600s, inclinação log-linear beta_1, R^2 log vs. linear e quedas marginais>`.
-- **$H_2$ (testes *t* pareados `ADR` vs. `RANDOM` e `ADR` vs. `DISTANCE`, $\\alpha = 0{,}05$, $\\nu = 29$):** `<preencher estratos significativos, faixa de ganho relativo de PDR/energia, estatísticas t e p-valores>`.
-- **$H_3$ (`DC_ON` vs. `DC_OFF` em `ADR`, $T\_{\\text{app}} = 60\\text{ s}$, $\\alpha = 0{,}05$, $\\nu = 29$):** `<preencher R_dc, R_coll, PDR_e2e, PDR_phy, atraso e energia com estatísticas t e p-valores nos 5 níveis de N>`.
-- **Equidade espacial (`QP-04`; JFI global e coroas `inner`/`middle`/`outer`, $R = 2000\\text{ m}$ e $R = 6000\\text{ m}$):** `<preencher síntese de JFI ± IC 95% entre estratégias>`.
-- **ANOVA $5 \\times 3 \\times 2$ (`factors`, `900` execuções):** `<preencher fatores dominantes por eta^2 (%) e significância F para PDR, goodput, colisão, energia e JFI>`.
-- **Backup:** `<registrar tamanho e SHA-256 de ~/backups/lorawan-ns3-perf-eval/sprint07_processed_tables.tar.zst>`.
+- **Tempo de processamento (`analyze-campaign --workers 9`):** `117,34 s` (~1 min 57 s) para `1350` execuções (`4,80 GiB` brutos $\to$ `7` artefatos totalizando ~`830 KiB` em `data/processed/`), mantendo `data/raw/main_factorial/` e `sprint06_campaign_manifest.json` inalterados e passando 100% das invariantes físicas e estatísticas (`[PASS]`).
+- **$H_1$ (`RANDOM`, $R = 2000\text{ m}$):** degradação estritamente monotônica da $\mathrm{PDR}_{\text{e2e}}$ em ambos os períodos:
+  - **$T_{\text{app}} = 60\text{ s}$:** `0.7801 ± 0.0120` ($N=100$), `0.6985 ± 0.0077` ($250$), `0.5976 ± 0.0067` ($500$), `0.4487 ± 0.0052` ($1000$) e `0.2597 ± 0.0031` ($2000$); ajuste log-linear $\beta_0 = 1.6234$, $\beta_1 = -0.1729$, $R^2_{\log} = 0.9516$ (replicações: $0.9408$, $\mathrm{RSE} = 0.0526$) vs. $R^2_{\text{lin}} = 0.9644$; quedas marginais $\Delta\mathrm{PDR}$ de `-0.0816`, `-0.1010`, `-0.1489` e `-0.1889`.
+  - **$T_{\text{app}} = 600\text{ s}$:** `0.9911 ± 0.0029` ($N=100$), `0.9827 ± 0.0025` ($250$), `0.9680 ± 0.0025` ($500$), `0.9363 ± 0.0020` ($1000$) e `0.8784 ± 0.0027` ($2000$); $\beta_0 = 1.1740$, $\beta_1 = -0.0361$, $R^2_{\log} = 0.8495$ (replicações: $0.8276$, $\mathrm{RSE} = 0.0205$) vs. $R^2_{\text{lin}} = 0.9997$; quedas marginais de `-0.0084`, `-0.0147`, `-0.0317` e `-0.0579`.
+- **$H_2$ (testes *t* pareados `ADR` vs. `RANDOM` e `ADR` vs. `DISTANCE`, $\alpha = 0{,}05$, $\nu = 29$):**
+  - **`H2` (`ADR` vs. `RANDOM`, `10` estratos em $R = 2000\text{ m}$):** significativo em `10/10` estratos para $\mathrm{PDR}_{\text{e2e}}$ (ganho relativo de `-98,96%` a `-2,38%`, $t \in [-410{,}53;\, -2{,}25]$, $p_{\max} = 3{,}24 \times 10^{-2}$), `10/10` para $E_{\text{pkt}}$ (`-42,93%` em baixa carga/período longo até `+23758%` sob colapso em $N=2000, p=60\text{ s}$, $t \in [-21{,}15;\, 223{,}33]$, $p_{\max} = 2{,}26 \times 10^{-4}$) e `9/10` para `jfi_global` (`-99,14%` a `-0,06%`).
+  - **`H2-DIST` (`ADR` vs. `DISTANCE`, `15` estratos em $R = 2000\text{ m}$ e $R = 6000\text{ m}$):** significativo em `15/15` estratos para $\mathrm{PDR}_{\text{e2e}}$ (`-99,33%` a `-6,99%`, $t \in [-646{,}00;\, -20{,}83]$, $p_{\max} = 5{,}47 \times 10^{-19}$), $E_{\text{pkt}}$ (`+70,78%` a `+96200%`, $p_{\max} = 2{,}17 \times 10^{-4}$) e `jfi_global` (`-99,35%` a `-3,10%`, $p_{\max} = 8{,}76 \times 10^{-14}$), evidenciando o gargalo real de *downlink* do `ADR` em gateway único sujeito ao *duty cycle* EU868.
+- **$H_3$ (`DC_ON` vs. `DC_OFF` em `ADR`, $T_{\text{app}} = 60\text{ s}$, $\alpha = 0{,}05$, $\nu = 29$, `5` níveis de $N$):**
+  - `dc_block_rate`: significativo em `5/5` (`0.1275` a `0.6310` com DC ligado vs. `0.0000` desligado; $t \in [28{,}68;\, 3153{,}52]$, $p \le 7{,}78 \times 10^{-23}$);
+  - `pdr_end_to_end`: significativo em `5/5`, queda de `-0.1801` ($N=100$, $t=-30{,}01$), `-0.2295` ($N=250$, $t=-34{,}88$), `-0.0146` ($500$), `-0.0036` ($1000$) e `-0.0004` ($2000$, $p=3{,}33 \times 10^{-2}$);
+  - `pdr_phy`: significativo em `4/5` (não significativo em $N=250$, $p=0{,}427$); para $N \ge 500$, `DC_ON` eleva $\mathrm{PDR}_{\text{phy}}$ (`+0.0661` em $N=500$, $t=31{,}80$) por reduzir o tráfego efetivamente injetado na PHY;
+  - `collision_rate_phy`: significativo em `5/5` (`+0.0130` em $N=100$, `+0.0792` em $N=250$, `-0.0143` em $N=500$, `+0.0023` em $N=1000$ e $2000$);
+  - `mean_e2e_delay_ms`: significativo em `5/5`, aumento de `+1002,3 ms` ($N=100$) até `+2440,1 ms` ($N=250$, $t=59{,}28$, $p=8{,}09 \times 10^{-32}$) devido ao reagendamento `PostponeTransmission`;
+  - `energy_per_delivered_packet_j`: significativo em `5/5`, maior sob `DC_ON` em $N \in \{100, 250\}$ (`+0.0173` e `+0.0186 J/pkt`) e menor em $N \ge 500$ (`-1.40`, `-6.80` e `-24.80 J/pkt`, $p \le 7{,}62 \times 10^{-3}$) pelo descarte na MAC antes da transmissão PHY.
+- **Equidade espacial (`QP-04`; JFI global e coroas `inner`/`middle`/`outer`, $R = 2000\text{ m}$ e $R = 6000\text{ m}$):** em $R=2000\text{ m}, p=60\text{ s}$ e $N=2000$, `DISTANCE` mantém $\mathrm{JFI} = 0.6706 \pm 0.0019$ (`inner = 0.9456`, `outer = 0.6436`) e `RANDOM` atinge `0.5108 ± 0.0040` (`0.7017` / `0.4573`), enquanto `ADR` colapsa para `0.0044 ± 0.0007` (efeito de captura concentrado na coroa `inner`). Em $p=600\text{ s}$ e $N=2000$, `DISTANCE` preserva alta equidade tanto em $R=2000\text{ m}$ (`0.9607 ± 0.0011`) quanto em $R=6000\text{ m}$ (`0.9418 ± 0.0019`), frente a `0.2929 ± 0.0019` e `0.2791 ± 0.0020` do `ADR`.
+- **ANOVA $5 \times 3 \times 2$ (`factors`, `900` execuções, $\sum \nu = 899$, $\sum \eta^2 = 1{,}0$):**
+  - `pdr_end_to_end`: `B` (`sf_strategy`, `35,64%`), `C` (`app_period_s`, `27,30%`), `A` (`n_devices`, `24,13%`), `AB` (`5,72%`), `Error = 0,17%` (todos os efeitos $p < 10^{-15}$);
+  - `goodput_bps`: `C` (`24,45%`), `B` (`20,54%`), `A` (`19,15%`), `AB` (`12,49%`), `BC` (`12,33%`), `Error = 0,07%`;
+  - `collision_rate_phy`: `A` (`30,60%`), `ABC` (`25,66%`), `B` (`17,96%`), `C` (`9,24%`), `Error = 0,40%`;
+  - `jfi_global`: `B` (`40,46%`), `A` (`18,94%`), `C` (`18,37%`), `AB` (`10,35%`), `Error = 0,17%`;
+  - `energy_per_delivered_packet_j`: `AB` (`9,83%`, $p = 9{,}5 \times 10^{-24}$), `ABC` (`9,10%`, $p = 6{,}1 \times 10^{-22}$), `A` (`4,96%`, $p = 1{,}2 \times 10^{-13}$), `Error = 62,50%` (alta dispersão relativa nas replicações saturadas de `ADR` com $N=2000, p=60\text{ s}$).
+- **Backup:** `~/backups/lorawan-ns3-perf-eval/sprint07_processed_tables.tar.zst` (`206 KiB`), `SHA-256 = 0de2ada81ea4ad001e8442997e37a897787e8be7f93b3cf55dff8d5062e892ea` (checksum arquivado em `sprint07_processed_tables.tar.zst.sha256`).
 
 ## 9. Transição para a Sprint 8 (12/01/2027 a 18/01/2027)
 

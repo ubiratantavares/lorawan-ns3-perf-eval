@@ -33,33 +33,36 @@ lorawan-ns3-perf-eval/
 │   └── processed/                          # Tabelas estatísticas consolidadas e IC 95%
 │       └── .gitkeep
 │
-├── docs/                                   # Governança técnica, decisões e produção acadêmica SBC
-│   ├── adr/                                # Architecture Decision Records
-│   │   ├── 001-versao-ns3-e-modulo-lorawan.md
-│   │   ├── 002-desenho-experimental.md
-│   │   ├── 003-mitigacao-riscos-simulacao-lorawan.md
-│   │   └── 004-ambiente-build-cmake-e-ponte-scratch.md
-│   ├── md/                                 # Especificação SDD, planejamento, backlog e registros de sprint
-│   │   ├── sdd-lorawan.md                  # Fonte única de verdade técnica (SDD v1.0)
-│   │   ├── plan.md                         # Planejamento estratégico, metodológico e editorial
-│   │   ├── backlog.md                      # Product Backlog e cronograma das 9 sprints
-│   │   ├── estrutura_pasta.md              # Este documento
-│   │   ├── sprint01.md                     # Registro técnico e homologação da Sprint 1
-│   │   ├── sprint02.md                     # Registro técnico e homologação da Sprint 2
-│   │   └── sprint03.md                     # Registro técnico da Sprint 3 (núcleo C++ no ns-3)
-│   └── sbc-papers/                         # Artigos no padrão oficial da SBC (LaTeX/PDF)
-│       ├── proposta-parcial/               # Marco 1 — Relatório Parcial (10 páginas, 08/12/2026)
-│       │   ├── build_paper.sh              # Compilação automatizada com auditoria STRICT_PAGES=1
-│       │   ├── proposta.tex
-│       │   ├── referencias.bib
-│       │   ├── sbc-template.sty
-│       │   ├── sbc.bst
-│       │   └── figures/
-│       │       ├── topologia.tex           # Figura 1 (TikZ) — topologia celular e anéis de SF
-│       │       └── arquitetura-hexagonal.tex # Figura 2 (TikZ) — Ports & Adapters e contratos
-│       ├── entregas/
-│       │   └── relatorio-parcial-2026-12-08.pdf # Artefato homologado (tag v0.2-proposta-parcial)
-│       └── relatorio-final/                # Marco 2 — Relatório Final (14 páginas, 25/01/2027) (planejado S8-S9)
+├── docs/                                   # Acervo bibliográfico, governança técnica e produção acadêmica SBC
+│   ├── artigos/                            # Artigos IEEE/literatura de referência (PDF)
+│   ├── livros/                             # Livros-texto de referência (PDF)
+│   ├── slides/                             # Slides da disciplina e de Raj Jain (PDF/MD)
+│   └── trabalho/                           # Especificação SDD, planejamento, ADRs, backlog, sprints e artigos SBC
+│       ├── adr/                            # Architecture Decision Records
+│       │   ├── 001-versao-ns3-e-modulo-lorawan.md
+│       │   ├── 002-desenho-experimental.md
+│       │   ├── 003-mitigacao-riscos-simulacao-lorawan.md
+│       │   └── 004-ambiente-build-cmake-e-ponte-scratch.md
+│       ├── bib/                            # Exportações bibliográficas IEEE Xplore
+│       ├── sbc-papers/                     # Artigos no padrão oficial da SBC (LaTeX/PDF)
+│       │   ├── proposta-parcial/           # Marco 1 — Relatório Parcial (10 páginas, 08/12/2026)
+│       │   │   ├── build_paper.sh          # Compilação automatizada com auditoria STRICT_PAGES=1
+│       │   │   ├── proposta.tex
+│       │   │   ├── referencias.bib
+│       │   │   ├── sbc-template.sty
+│       │   │   ├── sbc.bst
+│       │   │   └── figures/
+│       │   │       ├── topologia.tex       # Figura 1 (TikZ) — topologia celular e anéis de SF
+│       │   │       └── arquitetura-hexagonal.tex # Figura 2 (TikZ) — Ports & Adapters e contratos
+│       │   ├── entregas/
+│       │   │   └── relatorio-parcial-2026-12-08.pdf # Artefato homologado (tag v0.2-proposta-parcial)
+│       │   └── relatorio-final/            # Marco 2 — Relatório Final (14 páginas, 25/01/2027) (planejado S8-S9)
+│       ├── sdd-lorawan.md                  # Fonte única de verdade técnica (SDD v1.0)
+│       ├── plan.md                         # Planejamento estratégico, metodológico e editorial
+│       ├── backlog.md                      # Product Backlog e cronograma das 9 sprints
+│       ├── estrutura_pasta.md              # Este documento
+│       ├── nota.md                         # Caracterização de hardware e paralelismo híbrido
+│       └── sprint01.md .. sprint07.md      # Registros técnicos e homologação das Sprints 1 a 7
 │
 ├── sim-ns3/                                # Motor de simulação C++ (código autoral versionado; ns-3.48/ ignorado)
 │   ├── README.md                           # Uso, provisionamento e formatação (ADR-004)
@@ -80,35 +83,49 @@ lorawan-ns3-perf-eval/
 │
 ├── src/                                    # Plataforma Python (Arquitetura Hexagonal)
 │   ├── __init__.py
-│   ├── core/                               # INSIDE: domínio puro (zero dependência de E/S ou SO)
+│   ├── core/                               # INSIDE: domínio puro (zero dependência de E/S ou SO, RNF-007)
 │   │   ├── __init__.py
-│   │   ├── domain/                         # Entidades, Value Objects e Enums (DOM-01..03) (planejado S4)
-│   │   │   └── __init__.py
-│   │   └── services/                       # MetricsCalculator, StatisticalEngine (DOM-04) (planejado S4-S7)
-│   │       └── __init__.py
-│   ├── ports/                              # CONTRATOS: interfaces abstratas (DIP)
+│   │   ├── domain/                         # Entidades, Value Objects (ConfidenceInterval), Enums e Exceptions (DOM-01..03)
+│   │   │   ├── entities.py
+│   │   │   ├── enums.py
+│   │   │   ├── exceptions.py
+│   │   │   └── value_objects.py
+│   │   └── services/                       # Serviços puros de domínio (DOM-04)
+│   │       ├── calibration_auditor.py      # Validação degenerada CA-003 e calibração ADR-003
+│   │       ├── campaign_auditor.py         # Completude e proveniência CT-002
+│   │       ├── campaign_expander.py        # Expansão fatorial determinística
+│   │       ├── conservation_checker.py     # Conservação de pacotes CA-004
+│   │       ├── lora_toa.py                 # Cálculo analítico de ToA LoRa
+│   │       ├── metrics_calculator.py       # Métricas HB/LB/JFI 3 coroas 3D e SF7..SF12 (S7)
+│   │       ├── statistical_engine.py       # IC 95% CA-007, testes t pareados, ANOVA 3 fatores e H1 (S7)
+│   │       ├── warmup_filter.py            # Projeção estacionária CA-006 e steady_sf_drift
+│   │       └── workload_scheduler.py       # Escalonamento LPT
+│   ├── ports/                              # CONTRATOS: interfaces abstratas (DIP, RNF-007)
 │   │   ├── __init__.py
-│   │   ├── driving/                        # IExperimentOrchestrator, IAnalysisService (planejado S4)
-│   │   │   └── __init__.py
-│   │   └── driven/                         # INs3SimulationRunner, IResultsRepository (planejado S4)
-│   │       └── __init__.py
+│   │   ├── driving/                        # IExperimentOrchestrator, IAnalysisService
+│   │   │   ├── analysis_service.py
+│   │   │   └── experiment_orchestrator.py
+│   │   └── driven/                         # INs3SimulationRunner, IResultsRepository
+│   │       ├── results_repository.py
+│   │       └── simulation_runner.py
 │   └── adapters/                           # OUTSIDE: infraestrutura, CLI, persistência e gráficos
 │       ├── __init__.py
-│       ├── driving/                        # Adaptador CLI de orquestração e análise (planejado S4)
-│       │   └── __init__.py
-│       └── driven/                         # SubprocessNs3Adapter, FileSystemResultsAdapter, gerador SBC (planejado S4-S8)
-│           └── __init__.py
+│       ├── driving/                        # CLI, ExperimentOrchestrator e CampaignAnalysisService
+│       │   ├── analysis_service.py
+│       │   ├── cli.py
+│       │   └── orchestrator.py
+│       └── driven/                         # SubprocessNs3Adapter, FileSystemResultsAdapter, YAML/JSON Schema, gerador SBC (S8)
+│           ├── filesystem_results_adapter.py
+│           ├── schema_validator.py
+│           ├── subprocess_ns3_adapter.py
+│           └── yaml_config_loader.py
 │
 └── tests/                                  # Pirâmide de testes automatizados (pytest)
     ├── __init__.py
     ├── fixtures/
     │   └── ct003_packets_sample.csv        # Amostra canônica para validação do cabeçalho CT-003
-    ├── unit/
-    │   ├── __init__.py
-    │   └── test_smoke.py                   # Validação de importação dos pacotes hexagonais
-    └── integration/
-        ├── __init__.py
-        └── test_config_contract.py         # Validação JSON Schema CT-001/002/003 e CA-001
+    ├── unit/                               # Testes unitários de domínio, CA-003..007 e isolamento RNF-007
+    └── integration/                        # Contratos CT-001..003, CA-002 e pipeline E2E analyze-campaign
 ```
 
 ## 2. Regras de Isolamento Arquitetural
@@ -116,7 +133,7 @@ lorawan-ns3-perf-eval/
 1. **Isolamento do motor C++ (`sim-ns3/`):**
    - Concentra exclusivamente o código executado no simulador de eventos discretos ns-3.48.
    - Não possui dependências de bibliotecas estatísticas ou gráficas; toda comunicação com a plataforma Python ocorre via argumentos de linha de comando (CT-001) e arquivos estruturados (`packets.csv` e `nodes.csv`, CT-003).
-   - Apenas `/sim-ns3/ns-3.48/` é excluído do controle de versão via `.gitignore` (binários pesados); o código autoral em `sim-ns3/{model,helper,scenarios,cmake,scripts}` é versionado ([ADR-004](../adr/004-ambiente-build-cmake-e-ponte-scratch.md)).
+   - Apenas `/sim-ns3/ns-3.48/` é excluído do controle de versão via `.gitignore` (binários pesados); o código autoral em `sim-ns3/{model,helper,scenarios,cmake,scripts}` é versionado ([ADR-004](adr/004-ambiente-build-cmake-e-ponte-scratch.md)).
 
 2. **Núcleo hexagonal Python (`src/`):**
    - `src/core/`: domínio puro (RNF-007). Proibida a importação de `os`, `subprocess`, sistema de arquivos ou bibliotecas de interface externa. Implementa as entidades, os 6 valores de `PacketStatus` (CT-003), o cálculo das métricas HB/LB/JFI e o motor estatístico de Raj Jain.

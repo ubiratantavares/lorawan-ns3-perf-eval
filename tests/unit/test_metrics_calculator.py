@@ -285,3 +285,70 @@ def test_steady_sf_drift_matches_sprint05_definition() -> None:
     # empty second half -> 0.0
     only_first = _run(packets[:2], (_node(0, 10.0),))
     assert MetricsCalculator().compute(only_first).steady_sf_drift == 0.0
+
+
+def test_sf12_to_sf7_residual_mac_delay_and_p600_equality() -> None:
+    """SF12->SF7 with T_app=60s incurs residual MAC wait; T_app=600s has zero wait."""
+    # Window [1000, 2000]: SF12 at t=1100 locks sub-band for 100*ToA(12, 20B) ~ 131.9s
+    base = YamlConfigLoader().load_scenario(ROOT / "configs" / "default_scenario.yaml")
+    toa12 = LoraToaCalculator.time_on_air_s(12, base.traffic.payload_bytes)
+    toa7 = LoraToaCalculator.time_on_air_s(7, base.traffic.payload_bytes)
+    cycle12 = toa12 / 0.01  # ~131.89 s > 60 s, < 600 s
+
+    # Case A: next packet SF7 arrives 60s later -> residual wait = cycle12 - 60
+    p_fast = (
+        _pkt(1100.0, 1, 0, PacketStatus.SUCCESS, sf=12, dist=200.0),
+        _pkt(1160.0, 2, 0, PacketStatus.SUCCESS, sf=7, dist=200.0),
+    )
+    run_fast = _run(p_fast, (_node(0, 200.0, sf=12),), dc=True, radius=2000.0)
+    run_fast = replace(
+        run_fast,
+        scenario=replace(
+            run_fast.scenario, warmup_seconds=1000.0, duration_seconds=2000.0
+        ),
+    )
+    rep_fast = MetricsCalculator().compute(run_fast)
+    assert rep_fast.mean_e2e_delay_ms > rep_fast.mean_phy_delay_ms
+    expected_wait_ms = 1000.0 * (cycle12 - 60.0) / 2.0
+    assert (rep_fast.mean_e2e_delay_ms - rep_fast.mean_phy_delay_ms) == pytest.approx(
+        expected_wait_ms, rel=1e-9
+    )
+
+    # Case B: next packet SF7 arrives 600s later -> no wait (e2e == phy)
+    p_slow = (
+        _pkt(1100.0, 1, 0, PacketStatus.SUCCESS, sf=12, dist=200.0),
+        _pkt(1700.0, 2, 0, PacketStatus.SUCCESS, sf=7, dist=200.0),
+    )
+    run_slow = _run(p_slow, (_node(0, 200.0, sf=12),), dc=True, radius=2000.0)
+    run_slow = replace(
+        run_slow,
+        scenario=replace(
+            run_slow.scenario, warmup_seconds=1000.0, duration_seconds=2000.0
+        ),
+    )
+    rep_slow = MetricsCalculator().compute(run_slow)
+    assert rep_slow.mean_e2e_delay_ms == pytest.approx(
+        rep_slow.mean_phy_delay_ms, abs=1e-12
+    )
+    assert toa7 < toa12
+
+
+def test_distance_rings_include_3d_boundary_nodes_above_radius() -> None:
+    """Nodes at disk edge have d_3D = sqrt(R^2 + 13.8^2) > R and belong to outer."""
+    radius = 2000.0
+    d_edge_3d = math.sqrt(radius * radius + 13.8 * 13.8)
+    assert d_edge_3d > radius
+    nodes = (
+        _node(0, 200.0),
+        _node(1, 1000.0),
+        _node(2, d_edge_3d),
+    )
+    packets = (
+        _pkt(120.0, 1, 0, PacketStatus.SUCCESS, dist=200.0),
+        _pkt(130.0, 2, 1, PacketStatus.SUCCESS, dist=1000.0),
+        _pkt(140.0, 3, 2, PacketStatus.SUCCESS, dist=d_edge_3d),
+    )
+    rep = MetricsCalculator().compute(_run(packets, nodes, radius=radius))
+    inner, middle, outer = rep.distance_rings
+    assert (inner.node_count, middle.node_count, outer.node_count) == (1, 1, 1)
+    assert sum(r.node_count for r in rep.distance_rings) == 3

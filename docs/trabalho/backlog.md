@@ -154,19 +154,21 @@ Registro detalhado: [sprint06.md](sprint06.md).
 
 - **Entregável:** base completa de dados brutos consolidados para todos os 45 pontos experimentais.
 
-#### Sprint 7 (05/01/2027 a 11/01/2027) — Planejada
+#### Sprint 7 (05/01/2027 a 11/01/2027) — Concluída
 
-- **Objetivo:** implementar e executar o motor de cálculo de métricas e inferência estatística (Jain, caps. 12 e 13).
+Registro detalhado: [sprint07.md](sprint07.md).
+
+- **Objetivo:** implementar e executar o motor de cálculo de métricas e inferência estatística (Jain, caps. 12–15 e 22).
 
 - **Backlog:**
 
-  1. `[EP-06]` Implementar `MetricsCalculator` em `src/core/services/` computando PDR, *goodput*, atraso fim a fim, energia por pacote entregue, taxa de colisão, descartes por *duty cycle* e JFI.
+  1. `[EP-06]` Implementar `MetricsCalculator` em `src/core/services/` computando PDR, *goodput*, atraso fim a fim, energia por pacote entregue, taxa de colisão, descartes por *duty cycle*, decomposição `SF7..SF12` e JFI global/3 coroas 3D.
 
-  2. `[EP-06]` Implementar `StatisticalEngine` computando média, variância e IC 95% (*t*-Student), validado contra `scipy.stats.t.interval` (CA-007).
+  2. `[EP-06]` Implementar `StatisticalEngine` computando média, variância, IC 95% (*t*-Student) validado contra `scipy.stats.t.interval` (CA-007), quantis, ANOVA de três fatores e regressão log-linear de $H_1$.
 
-  3. `[EP-06]` Aplicar testes *t* pareados (mesmo `RngRun`, $\alpha = 0{,}05$) para `ADR` × `RANDOM` (H2) e *duty cycle* ligado × desligado (H3).
+  3. `[EP-06]` Aplicar testes *t* pareados (mesmo `RngRun`, $\alpha = 0{,}05$) para `ADR` × `RANDOM` (H2), `ADR` × `DISTANCE` (H2-DIST) e *duty cycle* ligado × desligado (H3), via `IAnalysisService` e CLI `analyze-campaign`.
 
-- **Entregável:** tabelas estatísticas consolidadas em `data/processed/` com significância verificada.
+- **Entregável:** `7` artefatos estatísticos consolidados e auditados em `data/processed/` com hashes SHA-256 verificados e backup comprimido `zstd`.
 
 #### Sprint 8 (12/01/2027 a 18/01/2027) — Planejada
 
@@ -206,6 +208,6 @@ Registro detalhado: [sprint06.md](sprint06.md).
 | **Sprint 4** | 15/12 a 21/12/2026 | Concluída | Orquestrador Python hexagonal e testes | Pipeline ponta a ponta com CT-001/002/003 |
 | **Sprint 5** | 22/12 a 28/12/2026 | Concluída | Calibração, testes degenerados e *warm-up* | Cenário base validado |
 | **Sprint 6** | 29/12 a 04/01/2027 | Concluída | Execução da campanha fatorial (1350 runs) | Dados brutos consolidados (`data/raw/`) |
-| **Sprint 7** | 05/01 a 11/01/2027 | Planejada | Estatística de Raj Jain (IC 95%, teste *t*) | Tabelas consolidadas (`data/processed/`) |
+| **Sprint 7** | 05/01 a 11/01/2027 | Concluída | Estatística de Raj Jain (IC 95%, teste *t*, ANOVA) | `7` artefatos consolidados (`data/processed/`) |
 | **Sprint 8** | 12/01 a 18/01/2027 | Planejada | Gráficos vetoriais SBC e Seção 5 | Análise experimental redigida |
 | **Sprint 9** | 19/01 a 25/01/2027 | Planejada | Conclusões, auditoria de 14 páginas e tag | **Marco 2: Relatório Final (14 págs) — 25/01/2027** |

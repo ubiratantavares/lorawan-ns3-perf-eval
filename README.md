@@ -20,21 +20,22 @@ tests/       Testes unitários, de integração (contratos) e fixtures (pytest)
 
 ## Documentação de referência
 
-- Especificação normativa (SDD): [docs/md/sdd-lorawan.md](docs/md/sdd-lorawan.md)
-- Planejamento estratégico e metodológico: [docs/md/plan.md](docs/md/plan.md)
-- Backlog e cronograma de sprints: [docs/md/backlog.md](docs/md/backlog.md)
-- Arquitetura de diretórios: [docs/md/estrutura_pasta.md](docs/md/estrutura_pasta.md)
-- Caracterização de hardware e paralelismo híbrido: [docs/md/nota.md](docs/md/nota.md)
+- Especificação normativa (SDD): [docs/trabalho/sdd-lorawan.md](docs/trabalho/sdd-lorawan.md)
+- Planejamento estratégico e metodológico: [docs/trabalho/plan.md](docs/trabalho/plan.md)
+- Backlog e cronograma de sprints: [docs/trabalho/backlog.md](docs/trabalho/backlog.md)
+- Arquitetura de diretórios: [docs/trabalho/estrutura_pasta.md](docs/trabalho/estrutura_pasta.md)
+- Caracterização de hardware e paralelismo híbrido: [docs/trabalho/nota.md](docs/trabalho/nota.md)
 - Decisões arquiteturais:
-  [ADR-001](docs/adr/001-versao-ns3-e-modulo-lorawan.md),
-  [ADR-002](docs/adr/002-desenho-experimental.md),
-  [ADR-003](docs/adr/003-mitigacao-riscos-simulacao-lorawan.md),
-  [ADR-004](docs/adr/004-ambiente-build-cmake-e-ponte-scratch.md)
+  [ADR-001](docs/trabalho/adr/001-versao-ns3-e-modulo-lorawan.md),
+  [ADR-002](docs/trabalho/adr/002-desenho-experimental.md),
+  [ADR-003](docs/trabalho/adr/003-mitigacao-riscos-simulacao-lorawan.md),
+  [ADR-004](docs/trabalho/adr/004-ambiente-build-cmake-e-ponte-scratch.md)
 - Motor de simulação C++: [sim-ns3/README.md](sim-ns3/README.md)
 - Registros de execução:
-  [Sprint 1](docs/md/sprint01.md), [Sprint 2](docs/md/sprint02.md),
-  [Sprint 3](docs/md/sprint03.md), [Sprint 4](docs/md/sprint04.md),
-  [Sprint 5](docs/md/sprint05.md), [Sprint 6](docs/md/sprint06.md)
+  [Sprint 1](docs/trabalho/sprint01.md), [Sprint 2](docs/trabalho/sprint02.md),
+  [Sprint 3](docs/trabalho/sprint03.md), [Sprint 4](docs/trabalho/sprint04.md),
+  [Sprint 5](docs/trabalho/sprint05.md), [Sprint 6](docs/trabalho/sprint06.md),
+  [Sprint 7](docs/trabalho/sprint07.md)
 
 ## Requisitos
 
@@ -65,7 +66,7 @@ uv run mdformat --check README.md
 ## Simulador ns-3
 
 Compilação e validação do módulo `lorawan` 0.3.7 sobre o ns-3.48 (ver
-[ADR-001](docs/adr/001-versao-ns3-e-modulo-lorawan.md)):
+[ADR-001](docs/trabalho/adr/001-versao-ns3-e-modulo-lorawan.md)):
 
 ```bash
 cd sim-ns3/ns-3.48
@@ -78,7 +79,7 @@ cd sim-ns3/ns-3.48
 Nota de compatibilidade: o módulo `lorawan` 0.3.7 exige `#include "ns3/log.h"` em
 `src/lorawan/model/logical-lora-channel.cc` e inclusões explícitas nas suítes de teste
 para compilação no ns-3.48. Em hosts com `cmake` < 3.25 (ex.: Ubuntu 22.04), o mínimo do
-CMake raiz do ns-3 é reduzido para 3.22 ([ADR-004](docs/adr/004-ambiente-build-cmake-e-ponte-scratch.md)).
+CMake raiz do ns-3 é reduzido para 3.22 ([ADR-004](docs/trabalho/adr/004-ambiente-build-cmake-e-ponte-scratch.md)).
 
 Provisionamento reprodutível e cenário parametrizado pelo CT-001 (Sprint 3):
 
@@ -91,13 +92,15 @@ cd sim-ns3/ns-3.48
 cd ../.. && .venv/bin/python sim-ns3/scripts/smoke_sprint3.py   # auditoria CT-003/CA-001..006
 ```
 
-Orquestração de campanhas (Sprint 4 — despacho LPT e dimensionamento por núcleos físicos via `--workers 0`, ver [nota.md](docs/md/nota.md)):
+Orquestração e análise estatística de campanhas (Sprints 4–7 — despacho LPT, dimensionamento por núcleos físicos via `--workers 0` e consolidação paralela $O(\\text{max_workers})$, ver [nota.md](docs/trabalho/nota.md)):
 
 ```bash
 uv run python -m src.adapters.driving.cli validate-campaign \
   --campaign configs/campaigns/main_factorial.yaml --include-degenerate
 uv run python -m src.adapters.driving.cli run-campaign \
   --campaign configs/campaigns/main_factorial.yaml --only-degenerate --workers 0 --output-root /tmp/lorawan_deg
+uv run python -m src.adapters.driving.cli analyze-campaign \
+  --campaign configs/campaigns/main_factorial.yaml --campaign-dir data/raw/main_factorial --output-dir data/processed --workers 9
 ```
 
 ## Relatório parcial (SBC)
@@ -105,12 +108,12 @@ uv run python -m src.adapters.driving.cli run-campaign \
 Compilação com auditoria estrita de citações e contagem exata de 10 páginas:
 
 ```bash
-cd docs/sbc-papers/proposta-parcial
+cd docs/trabalho/sbc-papers/proposta-parcial
 STRICT_PAGES=1 ./build_paper.sh
 ```
 
 Artefato homologado:
-[relatorio-parcial-2026-12-08.pdf](docs/sbc-papers/entregas/relatorio-parcial-2026-12-08.pdf).
+[relatorio-parcial-2026-12-08.pdf](docs/trabalho/sbc-papers/entregas/relatorio-parcial-2026-12-08.pdf).
 
 ## Status do projeto
 
@@ -122,21 +125,28 @@ Artefato homologado:
 - **Sprint 3 (concluída):** `lorawan-eval-scenario` (CLI = CT-001) com estratégias de SF
   (`RANDOM`, `DISTANCE`, `ADR`, `FIXED_SF12`), `DutyCycleEnforcer`, `MetricsTracker`
   (`packets.csv`/`nodes.csv` — CT-003) e auditoria de CA-001..004/CA-006
-  ([sprint03.md](docs/md/sprint03.md), [ADR-004](docs/adr/004-ambiente-build-cmake-e-ponte-scratch.md)).
+  ([sprint03.md](docs/trabalho/sprint03.md), [ADR-004](docs/trabalho/adr/004-ambiente-build-cmake-e-ponte-scratch.md)).
 - **Sprint 4 (concluída):** plataforma Python hexagonal (`SubprocessNs3Adapter`,
   `FileSystemResultsAdapter`, `ExperimentOrchestrator` com memória $O(\\text{max_workers})$,
   despacho LPT e `--workers 0`) e expansão fatorial (`CampaignExpander`, `CT-002`).
 - **Sprint 5 (concluída):** `WarmupFilter` (`CA-006`), `LoraToaCalculator`, `CalibrationAuditor`
   (`CA-003`), calibração do `ADR` (`adrHistoryRange = 4`, `3000/6600 s`), subcomando
   `audit-calibration` e aferição `RNF-002` (`--workers 9` ótimo no `i7-1355U`,
-  [sprint05.md](docs/md/sprint05.md), [nota.md](docs/md/nota.md)).
+  [sprint05.md](docs/trabalho/sprint05.md), [nota.md](docs/trabalho/nota.md)).
 - **Sprint 6 (concluída):** execução integral sob despacho LPT (`--workers 9`,
   `--require-clean-git`) e auditoria paralela (`audit-campaign`) das 1350 simulações de
   `configs/campaigns/main_factorial.yaml` (`900` `factors` + `150` `E-DC` + `300` `E-R`,
   `4,80 GiB` em `data/raw/main_factorial/`, `git_commit` único `3337415`,
   `git_dirty = false`), determinismo `CA-002` homologado, manifesto SHA-256 em
   `data/processed/sprint06_campaign_manifest.json` e backup local comprimido `zstd`
-  ([sprint06.md](docs/md/sprint06.md)).
-- **Próxima etapa (Sprint 7):** implementação de `MetricsCalculator` (PDR, *goodput*,
-  atraso, energia, colisão, *duty cycle* e JFI estratificado) e `StatisticalEngine`
-  (IC 95% *t*-Student `CA-007` e testes *t* pareados de $H_2$ e $H_3$).
+  ([sprint06.md](docs/trabalho/sprint06.md)).
+- **Sprint 7 (concluída):** `ConfidenceInterval` (`DOM-02`), `MetricsCalculator` e
+  `StatisticalEngine` (`DOM-04`, pure stdlib `RNF-007`), `IAnalysisService`,
+  `CampaignAnalysisService` paralelo (`analyze-campaign --workers 9`, `117,34 s`),
+  homologação de `RF-009` e `CA-007` (IC 95% vs. `scipy.stats.t.interval` com erro
+  $< 10^{-9}$), testes *t* pareados (`H2`, `H2-DIST`, `H3`), ANOVA $5 \\times 3 \\times 2$,
+  regressão de $H_1$ e `7` artefatos determinísticos auditados em `data/processed/` com
+  backup comprimido `zstd` ([sprint07.md](docs/trabalho/sprint07.md)).
+- **Próxima etapa (Sprint 8):** adaptador de visualização científica SBC
+  (`matplotlib`/`seaborn`, PDF vetorial em alto contraste/escala de cinza) e redação da
+  Seção 5 do Relatório Final SBC (14 páginas).
