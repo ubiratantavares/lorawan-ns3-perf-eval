@@ -2,7 +2,7 @@
 
 Este documento define a organização de diretórios e módulos do repositório **`lorawan-ns3-perf-eval`**, estruturado segundo **Arquitetura Hexagonal (*Ports & Adapters*)**, **SOLID**, **Clean Code** e **Specification-Driven Development (SDD)**, com isolamento estrito entre o motor de simulação em C++ (`sim-ns3/`) e a plataforma analítica/orquestradora em Python (`src/`).
 
-Artefatos marcados com `(planejado Sx)` correspondem a entregas previstas para a Sprint indicada no [backlog.md](backlog.md).
+Todas as 9 sprints planejadas no [backlog.md](backlog.md) encontram-se concluídas (tag `v1.0-final`).
 
 ## 1. Árvore do Repositório
 
@@ -55,21 +55,25 @@ lorawan-ns3-perf-eval/
 │       │   │       ├── topologia.tex       # Figura 1 (TikZ) — topologia celular e anéis de SF
 │       │   │       └── arquitetura-hexagonal.tex # Figura 2 (TikZ) — Ports & Adapters e contratos
 │       │   ├── entregas/
-│       │   │   └── relatorio-parcial-2026-12-08.pdf # Artefato homologado (tag v0.2-proposta-parcial)
-│       │   └── relatorio-final/            # Marco 2 — Relatório Final (14 páginas, 25/01/2027) (S8–S9)
+│       │   │   ├── relatorio-parcial-2026-12-08.pdf # Marco 1 homologado (tag v0.2-proposta-parcial)
+│       │   │   ├── relatorio-final-2027-01-25.pdf   # Marco 2 homologado — 14 páginas SBC (tag v1.0-final)
+│       │   │   └── apresentacao-final-2027-01-25.pdf # Marco 2 homologado — 21 quadros Beamer UERJ (20 min)
+│       │   └── relatorio-final/            # Marco 2 — Relatório Final (14 páginas) e Apresentação (S8–S9)
 │       │       ├── build_paper.sh          # Compilação automatizada com auditoria STRICT_PAGES=1 (14 págs)
 │       │       ├── relatorio.tex
+│       │       ├── relatorio.pdf
 │       │       ├── referencias.bib
 │       │       ├── sbc-template.sty
 │       │       ├── sbc.bst
 │       │       ├── figures/                # topologia.tex, arquitetura-hexagonal.tex, fig03..fig08.pdf
-│       │       └── tables/                 # tab03_paired_tests_summary.tex, tab04_three_way_anova.tex
+│       │       ├── tables/                 # tab03_paired_tests_summary.tex, tab04_three_way_anova.tex
+│       │       └── apresentacao/           # Beamer UERJ (16:9, 20 min): apresentacao.{tex,pdf}, build_slides.sh, UERJpresentation.sty
 │       ├── sdd-lorawan.md                  # Fonte única de verdade técnica (SDD v1.0)
 │       ├── plan.md                         # Planejamento estratégico, metodológico e editorial
 │       ├── backlog.md                      # Product Backlog e cronograma das 9 sprints
 │       ├── estrutura_pasta.md              # Este documento
 │       ├── nota.md                         # Caracterização de hardware e paralelismo híbrido
-│       └── sprint01.md .. sprint08.md      # Registros técnicos e homologação das Sprints 1 a 8
+│       └── sprint01.md .. sprint09.md      # Registros técnicos e homologação das Sprints 1 a 9
 │
 ├── sim-ns3/                                # Motor de simulação C++ (código autoral versionado; ns-3.48/ ignorado)
 │   ├── README.md                           # Uso, provisionamento e formatação (ADR-004)
@@ -148,7 +152,7 @@ lorawan-ns3-perf-eval/
 2. **Núcleo hexagonal Python (`src/`):**
    - `src/core/`: domínio puro (RNF-007). Proibida a importação de `os`, `subprocess`, sistema de arquivos ou bibliotecas de interface externa. Implementa as entidades, os 6 valores de `PacketStatus` (CT-003), o cálculo das métricas HB/LB/JFI e o motor estatístico de Raj Jain.
    - `src/ports/`: define contratos abstratos (`typing.Protocol` ou `abc.ABC`) invertendo a direção das dependências (DIP).
-   - `src/adapters/`: isola detalhes de execução externa (`SubprocessNs3Adapter`), persistência imutável em disco (`FileSystemResultsAdapter`, critério CA-005) e geração de figuras em padrão SBC (`matplotlib`/`seaborn`).
+   - `src/adapters/`: isola detalhes de execução externa (`SubprocessNs3Adapter`), persistência imutável em disco (`FileSystemResultsAdapter`, critério CA-005), geração determinística de figuras em padrão SBC (`SbcFigureGenerator`, `matplotlib` OO puro) e exportação de tabelas LaTeX (`LaTeXTableGenerator`).
 
 3. **Governança e rastreabilidade (`docs/` e `configs/`):**
    - [sdd-lorawan.md](sdd-lorawan.md) é a referência normativa central; divergências entre especificação e implementação exigem atualização prévia do SDD (e criação de ADR quando envolverem decisão arquitetural).

@@ -35,7 +35,8 @@ tests/       Testes unitários, de integração (contratos) e fixtures (pytest)
   [Sprint 1](docs/trabalho/sprint01.md), [Sprint 2](docs/trabalho/sprint02.md),
   [Sprint 3](docs/trabalho/sprint03.md), [Sprint 4](docs/trabalho/sprint04.md),
   [Sprint 5](docs/trabalho/sprint05.md), [Sprint 6](docs/trabalho/sprint06.md),
-  [Sprint 7](docs/trabalho/sprint07.md), [Sprint 8](docs/trabalho/sprint08.md)
+  [Sprint 7](docs/trabalho/sprint07.md), [Sprint 8](docs/trabalho/sprint08.md),
+  [Sprint 9](docs/trabalho/sprint09.md)
 
 ## Requisitos
 
@@ -105,19 +106,20 @@ uv run python -m src.adapters.driving.cli plot-campaign \
   --processed-dir data/processed --figures-dir docs/trabalho/sbc-papers/relatorio-final/figures --tables-dir docs/trabalho/sbc-papers/relatorio-final/tables
 ```
 
-## Relatórios SBC (Parcial e Final)
+## Relatórios SBC e Apresentação Final
 
-Compilação do Relatório Parcial (10 páginas — Marco 1) e do Relatório Final (14 páginas — Marco 2):
+Compilação do Relatório Parcial (10 páginas — Marco 1), do Relatório Final (14 páginas — Marco 2) e da Apresentação Final Beamer (20 minutos — padrão UERJ):
 
 ```bash
 cd docs/trabalho/sbc-papers/proposta-parcial && STRICT_PAGES=1 ./build_paper.sh
-cd docs/trabalho/sbc-papers/relatorio-final && ./build_paper.sh
+cd docs/trabalho/sbc-papers/relatorio-final && STRICT_PAGES=1 ./build_paper.sh
+cd docs/trabalho/sbc-papers/relatorio-final/apresentacao && ./build_slides.sh
 ```
 
-Artefato homologado do Marco 1:
-[relatorio-parcial-2026-12-08.pdf](docs/trabalho/sbc-papers/entregas/relatorio-parcial-2026-12-08.pdf).
-Manuscrito do Marco 2 (Seções 1–5 consolidadas):
-[relatorio.pdf](docs/trabalho/sbc-papers/relatorio-final/relatorio.pdf).
+Artefatos homologados:
+
+- Marco 1 (`v0.2-proposta-parcial`): [relatorio-parcial-2026-12-08.pdf](docs/trabalho/sbc-papers/entregas/relatorio-parcial-2026-12-08.pdf) (10 páginas SBC).
+- Marco 2 (`v1.0-final`): [relatorio-final-2027-01-25.pdf](docs/trabalho/sbc-papers/entregas/relatorio-final-2027-01-25.pdf) (14 páginas SBC, `0` avisos BibTeX, `0` `Overfull \hbox`) e [apresentacao-final-2027-01-25.pdf](docs/trabalho/sbc-papers/entregas/apresentacao-final-2027-01-25.pdf) (`21` quadros Beamer UERJ 16:9, `0` `Overfull \hbox/\vbox`).
 
 ## Status do projeto
 
@@ -158,6 +160,14 @@ Manuscrito do Marco 2 (Seções 1–5 consolidadas):
   byte-idêntico `RNF-001`), projeto LaTeX `docs/trabalho/sbc-papers/relatorio-final/`,
   Seção 4 atualizada e Seção 5 (*Avaliação de Desempenho e Resultados*) redigida e
   compilada sem erros (`0` `Overfull \hbox`, `14` páginas, [sprint08.md](docs/trabalho/sprint08.md)).
-- **Próxima etapa (Sprint 9):** redação definitiva da Seção 6 (*Conclusões e Trabalhos
-  Futuros*), ajuste fino `STRICT_PAGES=1` para exatas 14 páginas SBC, apresentação
-  Beamer de 20 minutos e congelamento sob a tag `v1.0-final`.
+- **Sprint 9 (concluída — tag `v1.0-final`):** redação definitiva da Seção 6
+  (*Conclusões e Trabalhos Futuros*), revisão nas 5 etapas (`guia_revisao.md`),
+  homologação estrita (`STRICT_PAGES=1 ./build_paper.sh`, exatas `14` páginas SBC, `0`
+  avisos BibTeX, `0` `Overfull \hbox`, página 14 ocupada em `~93%`), apresentação final
+  Beamer de 20 minutos (`21` quadros 16:9, padrão UERJ, `0` `Overfull \hbox/\vbox`),
+  auditoria global (`./scripts/qa.sh` com `153` testes e `93,22%` de cobertura, `0`
+  `# type: ignore`, cadeia SHA-256 `S6→S7→S8` e backups `zstd` íntegros, `0` links
+  quebrados em `24` documentos Markdown) e congelamento do Marco 2 sob a tag anotada
+  `v1.0-final` ([sprint09.md](docs/trabalho/sprint09.md)).
+
+**Estado final:** **Concluído — tag `v1.0-final`** (todos os épicos `EP-01..07`, requisitos `RF-001..009`, `RNF-001..007` e critérios `CA-001..007` homologados).

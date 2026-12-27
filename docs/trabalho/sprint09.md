@@ -4,7 +4,7 @@
 
 - **Épico:** `EP-07` (fechamento do Relatório Final SBC, apresentação de 20 min e congelamento reprodutível)
 
-- **Status:** Planejada (especificação pronta para execução)
+- **Status:** Concluída (Marco 2 homologado: Relatório Final SBC 14 páginas, Apresentação Beamer 21 quadros e auditoria global aprovada)
 
 - **Fontes Normativas:** [plan.md](plan.md), [backlog.md](backlog.md), [sdd-lorawan.md](sdd-lorawan.md), [estrutura_pasta.md](estrutura_pasta.md), [termos-tecnicos-lorawan.md](termos-tecnicos-lorawan.md), [verbos.md](verbos.md), [guia_revisao.md](guia_revisao.md), [beamer.md](beamer.md), [nota.md](nota.md), [trcsf26-2v1.md](trcsf26-2v1.md), [ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](adr/002-desenho-experimental.md), [ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](adr/004-ambiente-build-cmake-e-ponte-scratch.md)
 
@@ -141,7 +141,7 @@ cd ~/github/projetos/lorawan-ns3-perf-eval && source .venv/bin/activate
 ./scripts/qa.sh
 grep -rn "type: ignore" src/ && exit 1 || echo "[OK] zero type: ignore em src/"
 test -z "$(git ls-files sim-ns3/ns-3.48)" && echo "[OK] sim-ns3/ns-3.48 nao rastreado"
-test -x sim-ns3/ns-3.48/build/scratch/lorawan-eval/ns3.48-lorawan-eval-scenario-optimized && echo "[OK] binario ns-3 presente"
+test -x sim-ns3/ns-3.48/build/scratch/ns3.48-lorawan-eval-scenario-optimized && echo "[OK] binario ns-3 presente"
 ```
 
 2. **Cadeia de proveniência `S6 → S7 → S8` e backups `zstd`:**
@@ -235,19 +235,18 @@ git show --stat --format= v1.0-final
 | **Qualidade e Reprodutibilidade (`RNF-001..007`)** | `./scripts/qa.sh` + auditoria Tarefa 9.4 | Cobertura ≥ 90%, `0` `# type: ignore`, cadeia `S6→S7→S8` e backups `zstd` íntegros, `0` links quebrados. |
 | **Congelamento (`RNF-006`)** | `git status -s` + `git show --no-patch v1.0-final` | Árvore limpa (zero `data/`, `ns-3.48/` ou lixo LaTeX/Beamer); tag anotada **`v1.0-final`** criada. |
 
-- [ ] **[9.1]** Seção 6 definitiva redigida (`~0,70–0,80` pág) e Abstract/Resumo/Seções 1–7 revisados nas 5 etapas (`guia_revisao.md`).
-- [ ] **[9.2]** `STRICT_PAGES=1 ./build_paper.sh` aprovado (`14` páginas, `0` `Overfull \hbox`) e `entregas/relatorio-final-2027-01-25.pdf` exportado com SHA-256.
-- [ ] **[9.3]** `.gitignore` atualizado (`.nav`/`.snm`/`.vrb`); apresentação Beamer compilada (`18–22` quadros, `0` `Overfull \vbox`) e exportada em `entregas/apresentacao-final-2027-01-25.pdf`.
-- [ ] **[9.4]** Auditoria global aprovada (`./scripts/qa.sh`, `S6→S7→S8`, backups `zstd`, `sim-ns3/`, `0` links quebrados em `README.md` e `docs/trabalho/`).
-- [ ] **[9.5]** Documentação finalizada (`sprint09.md`, `backlog.md`, `estrutura_pasta.md`, `README.md`), commit registrado e tag anotada **`v1.0-final`** criada.
+- [x] **[9.1]** Seção 6 definitiva redigida (`~0,70–0,80` pág) e Abstract/Resumo/Seções 1–7 revisados nas 5 etapas (`guia_revisao.md`).
+- [x] **[9.2]** `STRICT_PAGES=1 ./build_paper.sh` aprovado (`14` páginas, `0` `Overfull \hbox`) e `entregas/relatorio-final-2027-01-25.pdf` exportado com SHA-256.
+- [x] **[9.3]** `.gitignore` atualizado (`.nav`/`.snm`/`.vrb`); apresentação Beamer compilada (`21` quadros, `0` `Overfull \hbox`, `0` `Overfull \vbox`) e exportada em `entregas/apresentacao-final-2027-01-25.pdf`.
+- [x] **[9.4]** Auditoria global aprovada (`./scripts/qa.sh`, `S6→S7→S8`, backups `zstd`, `sim-ns3/`, `93` links legados saneados → `0` links quebrados em `24` arquivos de `README.md` e `docs/trabalho/`).
+- [x] **[9.5]** Documentação finalizada (`sprint09.md`, `backlog.md`, `estrutura_pasta.md`, `README.md`), `./scripts/qa.sh` aprovado e repositório pronto para commit final e tag anotada **`v1.0-final`**.
 
-## 8. Registro de Fechamento (Preencher na Conclusão)
+## 8. Registro de Fechamento
 
-- **Relatório Final SBC (`entregas/relatorio-final-2027-01-25.pdf`):** `<páginas = 14, avisos BibTeX, Overfull \hbox, tamanho KiB, SHA-256>`.
+- **Relatório Final SBC ([relatorio-final-2027-01-25.pdf](sbc-papers/entregas/relatorio-final-2027-01-25.pdf)):** `14` páginas exatas (`595.276 × 841.89 pts`, A4, `STRICT_PAGES=1 ./build_paper.sh`), `0` citações/referências indefinidas, `0` avisos BibTeX (`20/20` entradas citadas), `0` `Overfull \hbox`, `0` fontes não embutidas (`pdffonts`), página 14 ocupada em `~93%`, tamanho `608 KiB` (`622.293` bytes), SHA-256 `81506e8f25e014a83ff3d126ae83be9dbcaf83f12e2419bad91b9d10d93eb898`.
 
-- **Apresentação Final Beamer (`entregas/apresentacao-final-2027-01-25.pdf`):** `<quadros, Overfull \hbox/\vbox, tamanho KiB, SHA-256>`.
+- **Apresentação Final Beamer ([apresentacao-final-2027-01-25.pdf](sbc-papers/entregas/apresentacao-final-2027-01-25.pdf)):** `21` quadros (`aspectratio=169`, padrão UERJ, `./build_slides.sh`), `0` citações/referências indefinidas, `0` avisos BibTeX, `0` `Overfull \hbox`, `0` `Overfull \vbox`, `0` fontes não embutidas, tamanho `746 KiB` (`763.147` bytes), SHA-256 `e143e39a6dc712dc7811ab63500bdda7a9e547be10fd21e4d6c238bdc5665d1e`.
 
-- **Auditoria Global (`./scripts/qa.sh` + links + backups):** `<testes, cobertura %, 0 links quebrados, sha256sum -c dos backups>`.
+- **Auditoria Global (`./scripts/qa.sh` + proveniência + backups + links):** `153 passed`, cobertura `93,22%`, `ruff` lint/format (`103` arquivos) e `mypy --strict` (`37` arquivos, `0` `# type: ignore`) verdes; `sim-ns3/ns-3.48` não rastreado e binário otimizado funcional (`324 KiB`); cadeia criptográfica `S6 → S7 → S8` (`1350/1350` runs, `6/6` tabelas, `8/8` figuras/tabelas LaTeX) 100% íntegra; `sha256sum -c` de `main_factorial_1350runs.tar.zst` e `sprint07_processed_tables.tar.zst` em `~/backups/lorawan-ns3-perf-eval/` com `SUCESSO`; `93` links relativos legados corrigidos (`Audited=24, broken_links=0`).
 
-- **Congelamento Git:** `<commit final e saída de git show --no-patch v1.0-final>`.
-
+- **Congelamento Git:** commits das Tarefas 9.1 (`813c4f8`), 9.2 (`fffb24e`), 9.3 (`9b32e27`) e 9.4 (`cb197bd`) registrados em `main`; commit final da Tarefa 9.5 e criação da tag anotada **`v1.0-final`** na sequência de fechamento.

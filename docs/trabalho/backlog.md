@@ -4,7 +4,7 @@ O cronograma abrange o período de **23/11/2026 a 25/01/2027**, organizado em **
 
 - **Marco 1 — Proposta / Relatório Parcial (10 páginas SBC):** 08/12/2026 (conclusão da Sprint 2 — **homologado na tag `v0.2-proposta-parcial`**).
 
-- **Marco 2 — Relatório Final (14 páginas SBC):** 25/01/2027 (conclusão da Sprint 9).
+- **Marco 2 — Relatório Final (14 páginas SBC) e Apresentação (20 min):** 25/01/2027 (conclusão da Sprint 9 — **homologado na tag `v1.0-final`**).
 
 Referências normativas: [sdd-lorawan.md](sdd-lorawan.md), [plan.md](plan.md), [ADR-001](adr/001-versao-ns3-e-modulo-lorawan.md), [ADR-002](adr/002-desenho-experimental.md), 
 [ADR-003](adr/003-mitigacao-riscos-simulacao-lorawan.md), [ADR-004](adr/004-ambiente-build-cmake-e-ponte-scratch.md).
@@ -87,7 +87,7 @@ Registro detalhado: [sprint02.md](sprint02.md).
 
 - **Entregável:** [relatorio-parcial-2026-12-08.pdf](sbc-papers/entregas/relatorio-parcial-2026-12-08.pdf) (exatamente 10 páginas SBC) e especificação SDD versionada.
 
-### Fase 2: Desenvolvimento, Simulação e Relatório Final (Em Execução)
+### Fase 2: Desenvolvimento, Simulação e Relatório Final (Concluída)
 
 #### Sprint 3 (08/12/2026 a 14/12/2026) — Concluída
 
@@ -186,19 +186,23 @@ Registro detalhado: [sprint08.md](sprint08.md).
 
 - **Entregável:** `6` PDFs vetoriais determinísticos, `2` tabelas LaTeX e Relatório Final SBC compilando com `0` erros (`14` páginas com esqueleto da Seção 6).
 
-#### Sprint 9 (19/01/2027 a 25/01/2027) — Planejada
+#### Sprint 9 (19/01/2027 a 25/01/2027) — Concluída (`v1.0-final`)
 
-- **Objetivo:** finalizar conclusões, revisar integralmente o artigo e entregar o Relatório Final de 14 páginas SBC.
+Registro detalhado: [sprint09.md](sprint09.md).
 
-- **Backlog:**
+- **Objetivo:** finalizar conclusões, revisar integralmente o artigo, entregar o Relatório Final de 14 páginas SBC, a apresentação Beamer de 20 minutos e congelar o repositório sob `v1.0-final`.
 
-  1. `[EP-07]` Redigir a Seção 6 (Conclusões e Trabalhos Futuros) e revisar as seções herdadas da proposta parcial.
+- **Itens executados:**
 
-  2. `[EP-07]` Auditar conformidade normativa com `trcsf26-2v1.pdf`: exatamente 14 páginas SBC e referências 100% resolvidas.
+  1. `[EP-07]` Redação definitiva da Seção 6 (*Conclusões e Trabalhos Futuros*) e revisão nas 5 etapas (`guia_revisao.md`) de Abstract, Resumo e Seções 1–7 de `relatorio.tex`.
 
-  3. `[EP-07]` Executar `./scripts/qa.sh`, atualizar o [README.md](../../README.md) e congelar o repositório sob a tag `v1.0-final`.
+  2. `[EP-07]` Homologação em modo estrito (`STRICT_PAGES=1 ./build_paper.sh`): exatamente 14 páginas SBC, `0` citações/referências indefinidas, `0` avisos BibTeX, `0` `Overfull \hbox` e exportação com SHA-256.
 
-- **Entregável:** PDF do Relatório Final (14 páginas SBC) submetido em 25/01/2027 e repositório congelado.
+  3. `[EP-07]` Construção e compilação da apresentação Beamer final de 20 minutos (`21` quadros, `aspectratio=169`, padrão UERJ, `0` `Overfull \hbox/\vbox`) e atualização do `.gitignore` (`.nav`/`.snm`/`.vrb`).
+
+  4. `[EP-07]` Auditoria global (`./scripts/qa.sh` com `153` testes e `93,22%` de cobertura, cadeia `S6→S7→S8`, backups `zstd`, saneamento de `93` links legados → `0` quebrados), atualização documental e congelamento na tag `v1.0-final`.
+
+- **Entregáveis:** [relatorio-final-2027-01-25.pdf](sbc-papers/entregas/relatorio-final-2027-01-25.pdf) (`14` páginas SBC), [apresentacao-final-2027-01-25.pdf](sbc-papers/entregas/apresentacao-final-2027-01-25.pdf) (`21` quadros) e repositório congelado sob `v1.0-final`.
 
 ## 4. Quadro Resumo de Marcos e Rastreabilidade
 
@@ -212,4 +216,4 @@ Registro detalhado: [sprint08.md](sprint08.md).
 | **Sprint 6** | 29/12 a 04/01/2027 | Concluída | Execução da campanha fatorial (1350 runs) | Dados brutos consolidados (`data/raw/`) |
 | **Sprint 7** | 05/01 a 11/01/2027 | Concluída | Estatística de Raj Jain (IC 95%, teste *t*, ANOVA) | `7` artefatos consolidados (`data/processed/`) |
 | **Sprint 8** | 12/01 a 18/01/2027 | Concluída | Gráficos vetoriais SBC, tabelas LaTeX e Seção 5 | `6` PDFs + `2` `.tex` + `relatorio.pdf` |
-| **Sprint 9** | 19/01 a 25/01/2027 | Planejada | Conclusões, auditoria de 14 páginas e tag | **Marco 2: Relatório Final (14 págs) — 25/01/2027** |
+| **Sprint 9** | 19/01 a 25/01/2027 | Concluída | Conclusões, auditoria 14 págs, Beamer 20 min e tag | **Marco 2: Relatório Final (14 págs) + Slides (21 quadros) — `v1.0-final`** |
